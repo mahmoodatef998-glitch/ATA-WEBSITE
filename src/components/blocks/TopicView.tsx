@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -30,6 +31,8 @@ export async function TopicView(props: {
   childPages?: { href: string; label: string; summary: string; art: ArtKind }[];
   related: { href: string; label: string; summary?: string }[];
   extraLd?: object[];
+  /** Rendered after the sections/RFQ list, before brands and FAQ (e.g. an enquiry form). */
+  slot?: ReactNode;
 }) {
   const { locale, page } = props;
   const t = await getTranslations({ locale, namespace: "common" });
@@ -117,6 +120,8 @@ export async function TopicView(props: {
               </Link>
             </section>
           )}
+
+          {props.slot}
 
           {props.brands && props.brands.length > 0 && (
             <section aria-labelledby="brands" className="mt-10">

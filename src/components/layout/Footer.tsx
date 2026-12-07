@@ -15,7 +15,7 @@ export async function Footer({ locale }: { locale: Locale }) {
 
   return (
     <footer className="mt-16 bg-brand-900 pb-24 text-slate-200 md:pb-0">
-      <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
+      <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-5">
         <div>
           <div className="[&_.text-heading]:text-white [&_.text-muted]:text-slate-300">
             <Logo tagline={site.tagline.en} />
@@ -44,6 +44,17 @@ export async function Footer({ locale }: { locale: Locale }) {
                 <Link href={l.href} className={col}>{l.label}</Link>
               </li>
             ))}
+          </ul>
+        </div>
+
+        <div>
+          <h2 className="mb-3 text-sm font-bold text-white">{n("more")}</h2>
+          <ul className="space-y-2">
+            <li><Link href="/generators" className={col}>{n("generators")}</Link></li>
+            <li><Link href="/components" className={col}>{n("components")}</Link></li>
+            <li><Link href="/brands" className={col}>{n("brands")}</Link></li>
+            <li><Link href="/industries" className={col}>{n("industries")}</Link></li>
+            <li><Link href="/locations" className={col}>{n("locations")}</Link></li>
           </ul>
           <h2 className="mt-6 mb-3 text-sm font-bold text-white">{n("tools")}</h2>
           <ul className="space-y-2">

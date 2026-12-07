@@ -65,11 +65,11 @@ html[lang="ar"] body { line-height: 1.75; }
 :focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; border-radius: 4px; }
 
 /* Long-form content */
-.prose-ata h2 { color: var(--color-heading); font-weight: 700; font-size: 1.5rem; line-height: 1.3; margin-top: 2.5rem; margin-bottom: 0.75rem; scroll-margin-top: 6rem; }
-.prose-ata p { color: var(--color-fg); margin-block: 0.75rem; line-height: 1.75; }
-.prose-ata ul { margin-block: 0.75rem; padding-inline-start: 1.25rem; list-style: disc; }
-.prose-ata li { margin-block: 0.35rem; line-height: 1.7; }
-.prose-ata li::marker { color: var(--color-brand-500); }
+.prose-ata h2:not(.not-prose *) { color: var(--color-heading); font-weight: 700; font-size: 1.5rem; line-height: 1.3; margin-top: 2.5rem; margin-bottom: 0.75rem; scroll-margin-top: 6rem; }
+.prose-ata p:not(.not-prose *) { color: var(--color-fg); margin-block: 0.75rem; line-height: 1.75; }
+.prose-ata ul:not(.not-prose *) { margin-block: 0.75rem; padding-inline-start: 1.25rem; list-style: disc; }
+.prose-ata li:not(.not-prose *) { margin-block: 0.35rem; line-height: 1.7; }
+.prose-ata li:not(.not-prose *)::marker { color: var(--color-brand-500); }
 
 /* Mirror directional icons in RTL */
 [dir="rtl"] .rtl-flip { transform: scaleX(-1); }

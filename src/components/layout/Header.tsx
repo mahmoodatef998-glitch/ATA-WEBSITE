@@ -2,24 +2,35 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { Container, buttonClass } from "@/components/ui/primitives";
-import { ChevronIcon, MenuIcon, PhoneIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { ChevronIcon, MenuIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { cableLinks, switchgearLinks, type NavLink } from "@/lib/nav";
-import { site, telLink, waLink } from "@/lib/site";
+import { site, waLink } from "@/lib/site";
 
 export async function Header({ locale, pathname }: { locale: Locale; pathname: string }) {
   const t = await getTranslations({ locale, namespace: "nav" });
   const tc = await getTranslations({ locale, namespace: "cta" });
   const other: Locale = locale === "en" ? "ar" : "en";
-  const groups: { label: string; hub: NavLink; links: NavLink[] }[] = [
-    { label: t("switchgear"), hub: { href: "/switchgear", label: t("allSwitchgear") }, links: switchgearLinks(locale) },
-    { label: t("cables"), hub: { href: "/cables", label: t("allCables") }, links: cableLinks(locale) },
+  // `short` labels keep the desktop bar on one line at 1024 px; the mobile menu uses the full ones.
+  const groups: { label: string; short: string; hub: NavLink; links: NavLink[] }[] = [
+    { label: t("switchgear"), short: t("switchgearShort"), hub: { href: "/switchgear", label: t("allSwitchgear") }, links: switchgearLinks(locale) },
+    { label: t("cables"), short: t("cablesShort"), hub: { href: "/cables", label: t("allCables") }, links: cableLinks(locale) },
   ];
   const tools: NavLink[] = [
     { href: "/tools/cable-size-calculator", label: t("cableCalc") },
     { href: "/tools/panel-rfq-builder", label: t("panelBuilder") },
   ];
+  // "More" menu: breadth pages, About, then tools after a divider (keeps the desktop bar on one line).
+  const pages: NavLink[] = [
+    { href: "/components", label: t("components") },
+    { href: "/brands", label: t("brands") },
+    { href: "/industries", label: t("industries") },
+    { href: "/locations", label: t("locations") },
+    { href: "/about", label: t("about") },
+  ];
+  const more: NavLink[] = [...pages, ...tools];
+  const navItem = "inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-lg px-2.5 text-sm font-semibold hover:text-primary xl:px-3";
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg/90 backdrop-blur supports-[backdrop-filter]:bg-bg/75">
@@ -34,8 +45,8 @@ export async function Header({ locale, pathname }: { locale: Locale; pathname: s
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {groups.map((g) => (
             <div key={g.hub.href} className="group relative">
-              <Link href={g.hub.href} className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-lg px-3 text-sm font-semibold text-fg hover:text-primary">
-                {g.label}
+              <Link href={g.hub.href} className={`${navItem} text-fg`}>
+                {g.short}
                 <ChevronIcon className="h-4 w-4 opacity-60" />
               </Link>
               <div className="invisible absolute start-0 top-full w-72 translate-y-1 rounded-xl border border-border bg-elevated p-2 opacity-0 shadow-xl transition group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
@@ -50,23 +61,23 @@ export async function Header({ locale, pathname }: { locale: Locale; pathname: s
               </div>
             </div>
           ))}
+          <Link href="/generators" className={navItem}>
+            {t("generators")}
+          </Link>
           <div className="group relative">
-            <span tabIndex={0} className="inline-flex min-h-11 cursor-default items-center gap-1 whitespace-nowrap rounded-lg px-3 text-sm font-semibold">
-              {t("tools")}
+            <span tabIndex={0} className={`${navItem} cursor-default`}>
+              {t("more")}
               <ChevronIcon className="h-4 w-4 opacity-60" />
             </span>
             <div className="invisible absolute start-0 top-full w-64 translate-y-1 rounded-xl border border-border bg-elevated p-2 opacity-0 shadow-xl transition group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
-              {tools.map((l) => (
-                <Link key={l.href} href={l.href} className="block rounded-lg px-3 py-2 text-sm hover:bg-surface">
+              {more.map((l, i) => (
+                <Link key={l.href} href={l.href} className={`block rounded-lg px-3 py-2 text-sm hover:bg-surface${i === pages.length ? " mt-1 border-t border-border pt-3" : ""}`}>
                   {l.label}
                 </Link>
               ))}
             </div>
           </div>
-          <Link href="/about" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-3 text-sm font-semibold hover:text-primary">
-            {t("about")}
-          </Link>
-          <Link href="/contact" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-3 text-sm font-semibold hover:text-primary">
+          <Link href="/contact" className={navItem}>
             {t("contact")}
           </Link>
         </nav>
@@ -82,10 +93,6 @@ export async function Header({ locale, pathname }: { locale: Locale; pathname: s
             {t("language")}
           </a>
           <ThemeToggle label={t("theme")} />
-          <a href={telLink} data-track="call" data-label="header" className="hidden min-h-11 items-center gap-2 whitespace-nowrap px-2 text-sm font-semibold 2xl:inline-flex" dir="ltr">
-            <PhoneIcon className="h-4 w-4" />
-            {site.phone.display}
-          </a>
           <a href={waLink()} data-track="whatsapp" data-label="header" rel="nofollow noopener" target="_blank" className={buttonClass("whatsapp", "hidden sm:inline-flex lg:hidden xl:inline-flex")}>
             <WhatsAppIcon className="h-4 w-4" />
             {tc("whatsapp")}
@@ -114,7 +121,7 @@ export async function Header({ locale, pathname }: { locale: Locale; pathname: s
                     </div>
                   </div>
                 ))}
-                {[...tools, { href: "/about", label: t("about") }, { href: "/contact", label: t("contact") }].map((l) => (
+                {[{ href: "/generators", label: t("generators") }, ...more, { href: "/contact", label: t("contact") }].map((l) => (
                   <Link key={l.href} href={l.href} className="block border-t border-border py-3 text-base font-semibold">
                     {l.label}
                   </Link>

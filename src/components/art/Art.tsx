@@ -219,4 +219,68 @@ const DRAWINGS: Record<ArtKind, React.ReactNode> = {
       ))}
     </g>
   ),
+  genset: (
+    <g>
+      <rect x="20" y="50" width="280" height="130" rx="8" />
+      <path d="M20 180h280M40 180v20M280 180v20M30 200h260" />
+      {[70, 82, 94, 106, 118, 130, 142].map((y) => (
+        <path key={y} d={`M40 ${y}h70`} />
+      ))}
+      <rect x="130" y="70" width="90" height="70" rx="6" />
+      <circle cx="175" cy="105" r="22" />
+      <circle cx="175" cy="105" r="8" stroke={volt} />
+      <rect x="235" y="70" width="45" height="55" rx="4" />
+      <circle cx="250" cy="88" r="5" stroke={volt} />
+      <circle cx="266" cy="88" r="5" />
+      <path d="M245 108h26M245 116h18" />
+      <path d="M250 50v-22h30v22" />
+    </g>
+  ),
+  breaker: (
+    <g>
+      {[40, 110, 180, 250].map((x, i) => (
+        <g key={x}>
+          <rect x={x} y="40" width="50" height="140" rx="4" />
+          <rect x={x + 15} y="85" width="20" height="40" rx="2" stroke={i === 1 ? volt : "currentColor"} />
+          <path d={`M${x + 25} 85v-20M${x + 10} 160h30M${x + 10} 55h30`} />
+        </g>
+      ))}
+      <path d="M30 40h280M30 180h280" strokeDasharray="4 6" />
+    </g>
+  ),
+  building: (
+    <g>
+      <rect x="60" y="30" width="110" height="170" rx="4" />
+      <rect x="190" y="80" width="80" height="120" rx="4" />
+      {[50, 75, 100, 125, 150].map((y) => (
+        <g key={y}>
+          <rect x="78" y={y} width="20" height="14" rx="2" />
+          <rect x="108" y={y} width="20" height="14" rx="2" />
+          <rect x="138" y={y} width="20" height="14" rx="2" />
+        </g>
+      ))}
+      {[100, 128, 156].map((y) => (
+        <path key={y} d={`M205 ${y}h50`} />
+      ))}
+      <path d="M40 200h250" />
+      <path d="M115 30V12" stroke={volt} />
+      <circle cx="115" cy="10" r="3" stroke={volt} />
+    </g>
+  ),
+  map: (
+    <g>
+      <path d="M40 60l70-25 80 25 90-25v140l-90 25-80-25-70 25z" />
+      <path d="M110 35v140M190 60v140" strokeDasharray="4 6" />
+      {[
+        [90, 120],
+        [160, 95],
+        [230, 130],
+      ].map(([x, y], i) => (
+        <g key={x}>
+          <path d={`M${x} ${y}c0-14 22-14 22 0 0 12-11 24-11 24s-11-12-11-24z`} stroke={i === 1 ? volt : "currentColor"} />
+          <circle cx={x + 11} cy={y} r="4" />
+        </g>
+      ))}
+    </g>
+  ),
 };

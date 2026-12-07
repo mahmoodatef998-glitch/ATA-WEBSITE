@@ -29,18 +29,9 @@ export const home = {
     ],
     brandsHeading: "Brands we supply",
     brandsBody: "We source from the brands consultants and contractors specify most often in the UAE. Tell us what your specification names and we quote that, or propose an approved equivalent.",
-    sectorsHeading: "Who we work with",
-    sectors: [
-      { title: "MEP & electrical contractors", body: "Panels and cables quoted against the tender BOQ, with submittals support." },
-      { title: "Consultants & designers", body: "Budget checks, alternatives and technical data for specifications." },
-      { title: "Facility & building owners", body: "Replacements, upgrades, ATS and capacitor banks for existing buildings." },
-      { title: "Industrial sites & workshops", body: "MCCs, control panels and motor feeders for process and utility loads." },
-      { title: "Fit-out & retail", body: "Distribution boards, SMDBs and building wires for shops, offices and hotels." },
-      { title: "Generator & backup power", body: "AMF, ATS and synchronizing panels to pair with standby generators." },
-    ],
+    sectorsHeading: "Industries we serve",
     coverageHeading: "Supply across the UAE",
     coverageBody: "Based in SAIF Zone, Sharjah, next to Sharjah International Airport. We supply projects in all seven emirates.",
-    emirates: ["Abu Dhabi", "Dubai", "Sharjah", "Ajman", "Umm Al Quwain", "Ras Al Khaimah", "Fujairah"],
     toolsHeading: "Free engineering tools",
     tools: [
       { href: "/tools/cable-size-calculator", title: "Cable size calculator", body: "Design current, breaker, derating and voltage drop for 230/400 V circuits." },
@@ -73,18 +64,9 @@ export const home = {
     ],
     brandsHeading: "علامات تجارية نوردها",
     brandsBody: "نورّد من العلامات التي يحددها الاستشاريون والمقاولون في الإمارات غالباً. أخبرنا بما تنص عليه مواصفاتك ونسعّره، أو نقترح بديلاً مكافئاً معتمداً.",
-    sectorsHeading: "من نخدم",
-    sectors: [
-      { title: "مقاولو الأعمال الكهروميكانيكية", body: "تسعير اللوحات والكابلات وفق جدول كميات المناقصة مع دعم مستندات الاعتماد." },
-      { title: "الاستشاريون والمصممون", body: "مراجعة الميزانية والبدائل والبيانات الفنية للمواصفات." },
-      { title: "مالكو المباني وإدارة المرافق", body: "الاستبدال والتحديث ولوحات ATS ومكثفات تحسين معامل القدرة للمباني القائمة." },
-      { title: "المواقع الصناعية والورش", body: "لوحات MCC ولوحات التحكم ومغذيات المحركات لأحمال التشغيل والمرافق." },
-      { title: "التشطيبات والمحلات", body: "لوحات التوزيع ولوحات SMDB وأسلاك المباني للمحلات والمكاتب والفنادق." },
-      { title: "المولدات والطاقة الاحتياطية", body: "لوحات AMF وATS والتزامن لتعمل مع المولدات الاحتياطية." },
-    ],
+    sectorsHeading: "القطاعات التي نخدمها",
     coverageHeading: "توريد في جميع الإمارات",
     coverageBody: "مقرنا في المنطقة الحرة لمطار الشارقة الدولي (سيف زون) بجوار مطار الشارقة الدولي، ونورّد للمشاريع في الإمارات السبع.",
-    emirates: ["أبوظبي", "دبي", "الشارقة", "عجمان", "أم القيوين", "رأس الخيمة", "الفجيرة"],
     toolsHeading: "أدوات هندسية مجانية",
     tools: [
       { href: "/tools/cable-size-calculator", title: "حاسبة مقاس الكابل", body: "تيار التصميم والقاطع ومعاملات التصحيح وهبوط الجهد لدوائر 230/400 فولت." },
@@ -393,7 +375,11 @@ export const privacy: L<StaticPage & { updated: string }> = {
       },
       { heading: "Your choices", paragraphs: ["Email info@ataswg.com to access, correct or delete your data, or to object to its use. We reply within a reasonable time."] },
     ],
-    faqs: [],
+    faqs: [
+      { q: "Do you sell or share my details?", a: "No. Your details and files are used only to answer your request and prepare quotations. We do not sell personal data or share it for advertising." },
+      { q: "Who can open the files I upload?", a: "Only authorised ATA staff. Files sit in a private store and are opened through short-lived links from our admin area." },
+      { q: "How do I ask you to delete my data?", a: "Email info@ataswg.com with the email address or phone number you used. We will confirm once the data is deleted." },
+    ],
   },
   ar: {
     h1: "إشعار الخصوصية",
@@ -438,7 +424,11 @@ export const privacy: L<StaticPage & { updated: string }> = {
       },
       { heading: "خياراتك", paragraphs: ["راسل info@ataswg.com للاطلاع على بياناتك أو تصحيحها أو حذفها أو الاعتراض على استخدامها، وسنرد خلال مدة معقولة."] },
     ],
-    faqs: [],
+    faqs: [
+      { q: "هل تبيعون بياناتي أو تشاركونها؟", a: "لا. تُستخدم بياناتك وملفاتك فقط للرد على طلبك وإعداد عروض الأسعار، ولا نبيع البيانات الشخصية ولا نشاركها لأغراض إعلانية." },
+      { q: "من يمكنه فتح الملفات التي أرفعها؟", a: "موظفو ATA المخوّلون فقط. تُحفظ الملفات في مخزن خاص وتُفتح عبر روابط قصيرة الصلاحية من منطقة الإدارة." },
+      { q: "كيف أطلب حذف بياناتي؟", a: "راسل info@ataswg.com بالبريد الإلكتروني أو رقم الهاتف الذي استخدمته، وسنؤكد لك بعد حذف البيانات." },
+    ],
   },
 };
 
@@ -476,7 +466,11 @@ export const terms: L<StaticPage & { updated: string }> = {
       { heading: "Liability", paragraphs: ["To the extent the law allows, ATA is not liable for losses arising from the use of the site or its tools. Nothing in these terms limits liability that cannot be limited by law."] },
       { heading: "Law", paragraphs: ["These terms are governed by the laws of the Emirate of Sharjah and the federal laws of the UAE."] },
     ],
-    faqs: [],
+    faqs: [
+      { q: "Is the calculator result a design?", a: "No. It is an indicative estimate based on stated assumptions. A qualified engineer must check it against the project specification before anything is ordered." },
+      { q: "When does a price or lead time become binding?", a: "Only when ATA confirms it to you in a written quotation. Nothing on the website is an offer." },
+      { q: "Does showing a brand mean ATA is its distributor?", a: "No. Brand names identify products we supply. We do not claim authorised distribution unless stated with proof." },
+    ],
   },
   ar: {
     h1: "شروط استخدام الموقع",
@@ -511,6 +505,10 @@ export const terms: L<StaticPage & { updated: string }> = {
       { heading: "المسؤولية", paragraphs: ["في الحدود التي يسمح بها القانون، لا تتحمل ATA المسؤولية عن الخسائر الناتجة عن استخدام الموقع أو أدواته، ولا يحدّ أي شيء في هذه الشروط من مسؤولية لا يجوز تحديدها قانوناً."] },
       { heading: "القانون", paragraphs: ["تخضع هذه الشروط لقوانين إمارة الشارقة والقوانين الاتحادية لدولة الإمارات."] },
     ],
-    faqs: [],
+    faqs: [
+      { q: "هل نتيجة الحاسبة تصميم معتمد؟", a: "لا. إنها تقدير استرشادي وفق افتراضات معلنة، ويجب أن يتحقق منها مهندس مؤهل مقابل مواصفات المشروع قبل أي طلب." },
+      { q: "متى يصبح السعر أو مدة التوريد ملزماً؟", a: "فقط عندما تؤكده ATA لك في عرض سعر مكتوب، ولا يُعد أي شيء على الموقع عرضاً." },
+      { q: "هل يعني عرض علامة تجارية أن ATA موزعها؟", a: "لا. أسماء العلامات تعرّف بالمنتجات التي نوردها، ولا ندّعي توزيعاً معتمداً ما لم يُذكر ذلك مع إثبات." },
+    ],
   },
 };

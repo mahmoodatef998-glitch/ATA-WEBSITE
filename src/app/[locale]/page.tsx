@@ -16,6 +16,7 @@ import { Showcase, type Slide } from "@/components/home/Showcase";
 import { site, waLink } from "@/lib/site";
 import { urlFor, webPageLd } from "@/lib/seo";
 import { pageMeta } from "@/content/pages";
+import { familyByKey } from "@/content/families";
 
 type P = { params: Promise<{ locale: string }> };
 
@@ -147,11 +148,13 @@ export default async function Home({ params }: P) {
       <Section>
         <Container>
           <h2 className="text-3xl font-bold text-heading">{c.sectorsHeading}</h2>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {c.sectors.map((s) => (
-              <li key={s.title} className="rounded-card border border-border bg-elevated p-5">
-                <h3 className="font-bold text-heading">{s.title}</h3>
-                <p className="mt-1 text-sm text-muted">{s.body}</p>
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {familyByKey("industries").entries.map((e) => (
+              <li key={e.slug}>
+                <Link href={`/industries/${e.slug}`} className="group block h-full rounded-card border border-border bg-elevated p-5 transition hover:border-brand-500">
+                  <h3 className="font-bold text-heading group-hover:text-primary">{e.content[locale].navLabel}</h3>
+                  <p className="mt-1 text-sm text-muted">{e.content[locale].summary}</p>
+                </Link>
               </li>
             ))}
           </ul>
@@ -165,10 +168,12 @@ export default async function Home({ params }: P) {
             <h2 className="text-3xl font-bold text-heading">{c.coverageHeading}</h2>
             <p className="mt-3 text-muted">{c.coverageBody}</p>
             <ul className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {c.emirates.map((e) => (
-                <li key={e} className="flex items-center gap-2 rounded-lg border border-border bg-elevated px-3 py-2 text-sm font-semibold">
-                  <PinIcon className="h-4 w-4 shrink-0 text-brand-500" />
-                  {e}
+              {familyByKey("locations").entries.map((e) => (
+                <li key={e.slug}>
+                  <Link href={`/locations/${e.slug}`} className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-elevated px-3 py-2 text-sm font-semibold hover:border-brand-500 hover:text-primary">
+                    <PinIcon className="h-4 w-4 shrink-0 text-brand-500" />
+                    {e.content[locale].navLabel}
+                  </Link>
                 </li>
               ))}
             </ul>

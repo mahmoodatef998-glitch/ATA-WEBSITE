@@ -5,8 +5,7 @@
  */
 import type { L, Meta, TopicPage } from "@/content/types";
 import { pageMeta } from "@/content/pages";
-import { switchgearHub, switchgearTypes } from "@/content/switchgear";
-import { cablesHub, cableTypes } from "@/content/cables";
+import { families, standalones } from "@/content/families";
 
 export type RouteKind = "home" | "hub" | "child" | "tool" | "page" | "legal";
 
@@ -28,27 +27,23 @@ const fixed = (path: string, kind: RouteKind, meta: L<Meta>, priority: number, i
   index,
 });
 
+const metaOf = (c: L<TopicPage>): L<Meta> => ({ en: c.en.meta, ar: c.ar.meta });
+
 export function getRoutes(): RouteEntry[] {
   return [
     fixed("/", "home", pageMeta.home, 1),
-    { path: switchgearHub.path, kind: "hub", meta: { en: switchgearHub.content.en.meta, ar: switchgearHub.content.ar.meta }, priority: 0.9, index: true, content: switchgearHub.content },
-    ...switchgearTypes.map((t) => ({
-      path: `/switchgear/${t.slug}`,
-      kind: "child" as const,
-      meta: { en: t.content.en.meta, ar: t.content.ar.meta },
-      priority: 0.8,
-      index: true,
-      content: t.content,
-    })),
-    { path: cablesHub.path, kind: "hub", meta: { en: cablesHub.content.en.meta, ar: cablesHub.content.ar.meta }, priority: 0.9, index: true, content: cablesHub.content },
-    ...cableTypes.map((t) => ({
-      path: `/cables/${t.slug}`,
-      kind: "child" as const,
-      meta: { en: t.content.en.meta, ar: t.content.ar.meta },
-      priority: 0.8,
-      index: true,
-      content: t.content,
-    })),
+    ...families.flatMap((f) => [
+      { path: f.hub.path, kind: "hub" as const, meta: metaOf(f.hub.content), priority: f.priority.hub, index: true, content: f.hub.content },
+      ...f.entries.map((e) => ({
+        path: `${f.hub.path}/${e.slug}`,
+        kind: "child" as const,
+        meta: metaOf(e.content),
+        priority: f.priority.child,
+        index: true,
+        content: e.content,
+      })),
+    ]),
+    ...standalones.map((s) => ({ path: s.path, kind: "hub" as const, meta: metaOf(s.content), priority: 0.8, index: true, content: s.content })),
     fixed("/tools/cable-size-calculator", "tool", pageMeta.cableCalc, 0.8),
     fixed("/tools/panel-rfq-builder", "tool", pageMeta.panelBuilder, 0.7),
     fixed("/request-quote", "page", pageMeta.rfq, 0.8),
@@ -61,14 +56,4 @@ export function getRoutes(): RouteEntry[] {
 
 export const routeFor = (path: string) => getRoutes().find((r) => r.path === path);
 
-/** Plain text of a long-form page, for word counts and llms.txt. */
-export function pageText(p: TopicPage): string {
-  const parts: string[] = [p.h1, p.intro];
-  for (const s of p.sections) {
-    parts.push(s.heading, ...(s.paragraphs ?? []), ...(s.bullets ?? []));
-    if (s.table) parts.push(s.table.caption, ...s.table.head, ...s.table.rows.flat(), s.table.note ?? "");
-  }
-  if (p.rfq) parts.push(p.rfq.heading, ...p.rfq.items);
-  for (const f of p.faqs) parts.push(f.q, f.a);
-  return parts.join(" ");
-}
+export { pageText } from "./page-text";

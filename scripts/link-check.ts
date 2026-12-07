@@ -2,7 +2,8 @@
  * Crawls a running build (BASE_URL, default http://localhost:3000) starting from every
  * registered route in both locales. Fails on: non-200 pages, internal links that
  * redirect or 404, canonicals that don't point at the page itself (with SITE_URL
- * swapped for BASE_URL), and noindex on pages the registry marks indexable.
+ * swapped for BASE_URL), noindex on pages the registry marks indexable, a missing
+ * FAQPage JSON-LD block, and any H1 count other than one.
  */
 import { getRoutes } from "../src/lib/routes";
 import { locales } from "../src/i18n/routing";
@@ -42,6 +43,9 @@ async function visit(path: string) {
 
   const robots = attr(html, /<meta name="robots" content="([^"]+)"/g)[0] ?? "";
   if (indexable.has(path) && /noindex/.test(robots)) errors.push(`${path}: noindex on an indexable page`);
+
+  // Every page carries FAQ JSON-LD (brief: phase 4 acceptance).
+  if (!/"@type":"FAQPage"/.test(html)) errors.push(`${path}: no FAQPage JSON-LD`);
 
   const h1 = (html.match(/<h1[\s>]/g) ?? []).length;
   if (h1 !== 1) errors.push(`${path}: ${h1} <h1> elements`);

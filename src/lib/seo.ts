@@ -149,3 +149,12 @@ export function webPageLd(opts: { url: string; name: string; description: string
     about: { "@id": ORG_ID },
   };
 }
+
+/** Non-product hubs (industries, locations, brands): a plain ItemList of pages. */
+export function pageListLd(items: { name: string; url: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, url: it.url })),
+  };
+}

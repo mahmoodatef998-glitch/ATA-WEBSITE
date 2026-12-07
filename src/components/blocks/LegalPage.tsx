@@ -4,6 +4,7 @@ import type { StaticPage } from "@/content/static";
 import { Container } from "@/components/ui/primitives";
 import { PageHero, Prose } from "./PageHero";
 import { RelatedLinks } from "./RelatedLinks";
+import { FaqBlock } from "./FaqBlock";
 
 export async function LegalPage({ locale, path, page }: { locale: Locale; path: string; page: StaticPage & { updated: string } }) {
   const tn = await getTranslations({ locale, namespace: "nav" });
@@ -15,6 +16,7 @@ export async function LegalPage({ locale, path, page }: { locale: Locale; path: 
       </PageHero>
       <Container className="mt-4 max-w-3xl">
         <Prose sections={page.sections} />
+        <FaqBlock heading={tc("faq")} faqs={page.faqs} />
         <RelatedLinks
           heading={tc("related")}
           links={[

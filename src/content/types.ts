@@ -27,7 +27,7 @@ export type TopicPage = {
   faqs: Faq[];
 };
 
-export type Art = "panel" | "sld" | "mcc" | "ats" | "sync" | "capacitor" | "cable" | "armour" | "flex" | "control" | "fire" | "wire" | "db";
+export type Art = "panel" | "sld" | "mcc" | "ats" | "sync" | "capacitor" | "cable" | "armour" | "flex" | "control" | "fire" | "wire" | "db" | "genset" | "breaker" | "building" | "map";
 
 export type TopicEntry = {
   slug: string;
@@ -35,6 +35,17 @@ export type TopicEntry = {
   brands: string[];
   /** Sibling slugs to cross-link (3). */
   siblings: string[];
+  /** Extra related paths outside the family (e.g. product pages an industry needs). */
+  related?: string[];
+  content: L<TopicPage>;
+};
+
+/** A one-off long-form page (components, generators). */
+export type Standalone = {
+  path: string;
+  art: Art;
+  brands: string[];
+  related: string[];
   content: L<TopicPage>;
 };
 

@@ -3,6 +3,8 @@
     "home": "Home",
     "switchgear": "Switchgear & Panels",
     "cables": "Cables & Wires",
+    "switchgearShort": "Switchgear",
+    "cablesShort": "Cables",
     "tools": "Tools",
     "cableCalc": "Cable size calculator",
     "panelBuilder": "Panel RFQ builder",
@@ -16,7 +18,16 @@
     "languageLabel": "Switch to Arabic",
     "theme": "Toggle dark mode",
     "allSwitchgear": "All switchgear & panels",
-    "allCables": "All cables & wires"
+    "allCables": "All cables & wires",
+    "generators": "Generators",
+    "components": "Components",
+    "brands": "Brands",
+    "industries": "Industries",
+    "locations": "Service areas",
+    "more": "More",
+    "allIndustries": "All industries",
+    "allLocations": "All service areas",
+    "allBrands": "All brands"
   },
   "cta": {
     "sendBoq": "Send your BOQ",
@@ -209,5 +220,34 @@
     "pause": "Pause",
     "play": "Play",
     "label": "Product showcase"
+  },
+  "generator": {
+    "heading": "Generator enquiry",
+    "intro": "Tell us the size and duty. An engineer confirms the set, the canopy and the changeover panel, then sends a quotation.",
+    "kva": "Required rating (kVA)",
+    "units": "Number of sets",
+    "duty": "Duty",
+    "canopy": "Canopy",
+    "supply": "Output",
+    "panel": "Changeover panel",
+    "engine": "Engine preference",
+    "alternator": "Alternator preference",
+    "site": "Site location",
+    "sitePlaceholder": "e.g. Al Quoz, Dubai",
+    "any": "Any / per specification",
+    "unsure": "Not sure",
+    "summaryLabel": "Generator enquiry",
+    "opt": {
+      "standby": "Standby",
+      "prime": "Prime",
+      "silent": "Silent (acoustic)",
+      "open": "Open skid",
+      "3ph": "3-phase 400 V",
+      "1ph": "1-phase 230 V",
+      "ats": "ATS",
+      "amf": "AMF",
+      "sync": "Synchronizing",
+      "none": "None"
+    }
   }
 }
