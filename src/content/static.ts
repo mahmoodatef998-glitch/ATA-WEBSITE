@@ -1,0 +1,516 @@
+/**
+ * Copy for fixed pages (home, about, contact, RFQ, tools, legal). Server-only.
+ * Facts come from src/lib/site.ts. No prices, stock, manufacturing, client or
+ * certification claims (see CLAUDE.md).
+ */
+import type { Faq, L, Section } from "./types";
+
+export type StaticPage = { h1: string; intro: string; sections: Section[]; faqs: Faq[] };
+
+/* --------------------------------- Home --------------------------------- */
+
+export const home = {
+  en: {
+    eyebrow: "Switchgear · Control panels · Cables",
+    h1: "Switchgear, control panels and power cables for UAE projects",
+    intro:
+      "ATA handles the design, supply and integration of LV switchgear and control panels, and supplies power, control and fire-resistant cables to contractors, consultants and facility teams across the UAE. Send a BOQ or SLD and get a clear, itemised quotation.",
+    families: [
+      { href: "/switchgear", title: "Switchgear & control panels", body: "MDB, SMDB, MCC, ATS, AMF, synchronizing, capacitor banks, control panels and distribution boards, built around the brands your specification names." },
+      { href: "/cables", title: "Cables & wires", body: "LV power cables, armoured cables, building wires, flexible, control and instrumentation, and fire-resistant LSZH cables, sized and sourced to your schedule." },
+    ],
+    showcaseHeading: "What we supply",
+    stepsHeading: "How a quotation works",
+    steps: [
+      { title: "Send your documents", body: "BOQ, SLD, panel schedule or cable schedule. PDF, Excel and DWG are all fine, or describe the load on WhatsApp." },
+      { title: "Engineering review", body: "An engineer checks ratings, breaking capacity, forms of separation, IP and cable sizes against your specification and flags gaps." },
+      { title: "Itemised quotation", body: "You get a clear offer per item with brand, rating and lead time on request, plus any alternatives worth considering." },
+      { title: "Supply and coordination", body: "We coordinate drawings, approvals paperwork you need from us, and delivery to site anywhere in the UAE." },
+    ],
+    brandsHeading: "Brands we supply",
+    brandsBody: "We source from the brands consultants and contractors specify most often in the UAE. Tell us what your specification names and we quote that, or propose an approved equivalent.",
+    sectorsHeading: "Who we work with",
+    sectors: [
+      { title: "MEP & electrical contractors", body: "Panels and cables quoted against the tender BOQ, with submittals support." },
+      { title: "Consultants & designers", body: "Budget checks, alternatives and technical data for specifications." },
+      { title: "Facility & building owners", body: "Replacements, upgrades, ATS and capacitor banks for existing buildings." },
+      { title: "Industrial sites & workshops", body: "MCCs, control panels and motor feeders for process and utility loads." },
+      { title: "Fit-out & retail", body: "Distribution boards, SMDBs and building wires for shops, offices and hotels." },
+      { title: "Generator & backup power", body: "AMF, ATS and synchronizing panels to pair with standby generators." },
+    ],
+    coverageHeading: "Supply across the UAE",
+    coverageBody: "Based in SAIF Zone, Sharjah, next to Sharjah International Airport. We supply projects in all seven emirates.",
+    emirates: ["Abu Dhabi", "Dubai", "Sharjah", "Ajman", "Umm Al Quwain", "Ras Al Khaimah", "Fujairah"],
+    toolsHeading: "Free engineering tools",
+    tools: [
+      { href: "/tools/cable-size-calculator", title: "Cable size calculator", body: "Design current, breaker, derating and voltage drop for 230/400 V circuits." },
+      { href: "/tools/panel-rfq-builder", title: "Panel RFQ builder", body: "Specify panel type, incomer, feeders, form and IP in a few steps, then attach your SLD." },
+    ],
+    faqs: [
+      { q: "What does ATA supply?", a: "LV switchgear and control panels (MDB, SMDB, MCC, ATS, AMF, synchronizing panels, capacitor banks, distribution boards) and cables (LV power, armoured, building wires, flexible, control and fire-resistant). Generator-related panels are supplied too." },
+      { q: "Do you work from a consultant's BOQ?", a: "Yes. Most requests arrive as a BOQ or SLD. We price each line against the specification and call out anything missing or inconsistent before you place an order." },
+      { q: "Which brands can you quote?", a: "We regularly quote Schneider Electric, ABB, Eaton, LS, Legrand and EKF for switchgear and LS and RR Kabel for cables, among others. All trademarks belong to their respective owners." },
+      { q: "Do you deliver outside Sharjah?", a: "Yes. We supply projects in Abu Dhabi, Dubai, Sharjah, Ajman, Umm Al Quwain, Ras Al Khaimah and Fujairah. Lead time and delivery are confirmed on each quotation." },
+      { q: "How do I send drawings?", a: "Use the request-a-quote form to upload up to five files (PDF, Excel, Word, DWG or images, 20 MB each), email sales@ataswg.com, or share them on WhatsApp." },
+    ],
+  },
+  ar: {
+    eyebrow: "لوحات كهربائية · لوحات تحكم · كابلات",
+    h1: "لوحات كهربائية ولوحات تحكم وكابلات طاقة لمشاريع الإمارات",
+    intro:
+      "تتولى ATA تصميم وتوريد وتجميع لوحات الجهد المنخفض ولوحات التحكم، وتورّد كابلات الطاقة والتحكم والكابلات المقاومة للحريق للمقاولين والاستشاريين وفرق إدارة المرافق في كل الإمارات. أرسل جدول الكميات أو المخطط أحادي الخط واحصل على عرض سعر واضح ومفصّل.",
+    families: [
+      { href: "/switchgear", title: "اللوحات الكهربائية ولوحات التحكم", body: "لوحات MDB وSMDB وMCC وATS وAMF ولوحات التزامن ومكثفات تحسين معامل القدرة ولوحات التحكم ولوحات التوزيع، وفق العلامات التجارية المحددة في مواصفاتك." },
+      { href: "/cables", title: "الكابلات والأسلاك", body: "كابلات الجهد المنخفض والكابلات المسلحة وأسلاك المباني والكابلات المرنة وكابلات التحكم والقياس والكابلات المقاومة للحريق LSZH، بالمقاسات المطلوبة في جدولك." },
+    ],
+    showcaseHeading: "ما الذي نورّده",
+    stepsHeading: "كيف نُعدّ عرض السعر",
+    steps: [
+      { title: "أرسل مستنداتك", body: "جدول الكميات أو المخطط أحادي الخط أو جدول اللوحات أو الكابلات. نقبل PDF وExcel وDWG، أو صف الحمل عبر واتساب." },
+      { title: "مراجعة هندسية", body: "يراجع مهندس القيم الاسمية وسعة القطع وأشكال الفصل ودرجة الحماية ومقاسات الكابلات مقابل مواصفاتك وينبّه إلى أي نقص." },
+      { title: "عرض سعر مفصّل", body: "تحصل على عرض واضح لكل بند يتضمن العلامة التجارية والقيمة الاسمية ومدة التوريد عند الطلب، مع بدائل تستحق النظر." },
+      { title: "التوريد والتنسيق", body: "ننسّق المخططات والمستندات المطلوبة منا للاعتماد، والتسليم إلى الموقع في أي إمارة." },
+    ],
+    brandsHeading: "علامات تجارية نوردها",
+    brandsBody: "نورّد من العلامات التي يحددها الاستشاريون والمقاولون في الإمارات غالباً. أخبرنا بما تنص عليه مواصفاتك ونسعّره، أو نقترح بديلاً مكافئاً معتمداً.",
+    sectorsHeading: "من نخدم",
+    sectors: [
+      { title: "مقاولو الأعمال الكهروميكانيكية", body: "تسعير اللوحات والكابلات وفق جدول كميات المناقصة مع دعم مستندات الاعتماد." },
+      { title: "الاستشاريون والمصممون", body: "مراجعة الميزانية والبدائل والبيانات الفنية للمواصفات." },
+      { title: "مالكو المباني وإدارة المرافق", body: "الاستبدال والتحديث ولوحات ATS ومكثفات تحسين معامل القدرة للمباني القائمة." },
+      { title: "المواقع الصناعية والورش", body: "لوحات MCC ولوحات التحكم ومغذيات المحركات لأحمال التشغيل والمرافق." },
+      { title: "التشطيبات والمحلات", body: "لوحات التوزيع ولوحات SMDB وأسلاك المباني للمحلات والمكاتب والفنادق." },
+      { title: "المولدات والطاقة الاحتياطية", body: "لوحات AMF وATS والتزامن لتعمل مع المولدات الاحتياطية." },
+    ],
+    coverageHeading: "توريد في جميع الإمارات",
+    coverageBody: "مقرنا في المنطقة الحرة لمطار الشارقة الدولي (سيف زون) بجوار مطار الشارقة الدولي، ونورّد للمشاريع في الإمارات السبع.",
+    emirates: ["أبوظبي", "دبي", "الشارقة", "عجمان", "أم القيوين", "رأس الخيمة", "الفجيرة"],
+    toolsHeading: "أدوات هندسية مجانية",
+    tools: [
+      { href: "/tools/cable-size-calculator", title: "حاسبة مقاس الكابل", body: "تيار التصميم والقاطع ومعاملات التصحيح وهبوط الجهد لدوائر 230/400 فولت." },
+      { href: "/tools/panel-rfq-builder", title: "منشئ طلب عرض سعر اللوحة", body: "حدّد نوع اللوحة والقاطع الرئيسي والمخارج وشكل الفصل ودرجة الحماية بخطوات قليلة، ثم أرفق المخطط." },
+    ],
+    faqs: [
+      { q: "ماذا تورّد ATA؟", a: "لوحات الجهد المنخفض ولوحات التحكم (MDB وSMDB وMCC وATS وAMF ولوحات التزامن ومكثفات تحسين معامل القدرة ولوحات التوزيع) والكابلات (كابلات الطاقة والمسلحة وأسلاك المباني والمرنة وكابلات التحكم والمقاومة للحريق)، إضافة إلى اللوحات المرتبطة بالمولدات." },
+      { q: "هل تعملون من جدول كميات الاستشاري؟", a: "نعم. تصلنا معظم الطلبات كجدول كميات أو مخطط أحادي الخط. نسعّر كل بند وفق المواصفات وننبّه إلى أي نقص أو تعارض قبل تأكيد الطلب." },
+      { q: "ما العلامات التجارية التي تسعّرونها؟", a: "نسعّر بانتظام Schneider Electric وABB وEaton وLS وLegrand وEKF للوحات، وLS وRR Kabel للكابلات، وغيرها. جميع العلامات التجارية مملوكة لأصحابها." },
+      { q: "هل توردون خارج الشارقة؟", a: "نعم. نورّد للمشاريع في أبوظبي ودبي والشارقة وعجمان وأم القيوين ورأس الخيمة والفجيرة، وتُؤكَّد مدة التوريد والتسليم في كل عرض سعر." },
+      { q: "كيف أرسل المخططات؟", a: "استخدم نموذج طلب عرض السعر لرفع حتى خمسة ملفات (PDF أو Excel أو Word أو DWG أو صور، حتى 20 ميغابايت لكل ملف)، أو راسل sales@ataswg.com، أو شاركها عبر واتساب." },
+    ],
+  },
+};
+
+/* --------------------------------- About -------------------------------- */
+
+export const about: L<StaticPage & { licenceHeading: string; verify: string; labels: Record<string, string> }> = {
+  en: {
+    h1: "About ATA",
+    intro:
+      "ATA (AL TAQA AL MALAWNA GENERATORS & SWITCHGEAR SOLUTIONS FZC) is a SAIF Zone, Sharjah company that handles the design, supply and integration of switchgear and control panels and supplies power and control cables for projects across the UAE.",
+    sections: [
+      {
+        heading: "What we do",
+        paragraphs: [
+          "We work from the documents you already have: the BOQ, the single-line diagram, the panel schedule or the cable schedule. Each line is checked against the specification for ratings, breaking capacity, form of separation, IP rating and cable size, then quoted with the brand and lead time stated clearly.",
+          "Our scope covers LV switchgear (MDB, SMDB, MCC, distribution boards), changeover and generator panels (ATS, AMF, synchronizing), power factor correction, control panels, and LV power, armoured, flexible, control and fire-resistant cables.",
+        ],
+      },
+      {
+        heading: "How we work",
+        bullets: [
+          "One point of contact from enquiry to delivery, in English or Arabic.",
+          "Itemised quotations: brand, rating and lead time per line, no bundled lump sums.",
+          "Alternatives flagged openly when a specified item has a long lead time or a better-value equivalent.",
+          "Supply to site in all seven emirates, coordinated with your programme.",
+        ],
+      },
+      {
+        heading: "What we will and will not claim",
+        paragraphs: [
+          "We list brands we supply, not brands we represent: we do not describe ourselves as an authorised dealer or distributor of any brand unless we hold the letter to prove it. We quote lead times per order rather than advertising stock, and we never publish prices on the website. Ask and we will give you a written quotation.",
+        ],
+      },
+    ],
+    faqs: [
+      { q: "Where is ATA located?", a: "Saif Suite X4-57, SAIF Zone, Sharjah, United Arab Emirates (P.O. Box 120144), next to Sharjah International Airport." },
+      { q: "Is ATA a licensed company?", a: "Yes. ATA holds SAIF Zone Commercial Licence No. 25442 for power generation, transmission and distribution equipment trading and wires and cables trading." },
+      { q: "Which languages do you work in?", a: "English and Arabic, for quotations, technical clarifications and site coordination." },
+    ],
+    licenceHeading: "Company registration",
+    verify: "Verify with SAIF Zone",
+    labels: { legalName: "Legal name", legalForm: "Legal form", authority: "Licensing authority", type: "Licence type", number: "Licence number", activities: "Licensed activities", address: "Registered address" },
+  },
+  ar: {
+    h1: "من نحن",
+    intro:
+      "ATA (الطاقة الملونة جينيريتورز اند سويتشجير سوليوشنز ش.م.ح) شركة في المنطقة الحرة لمطار الشارقة الدولي (سيف زون) تتولى تصميم وتوريد وتجميع اللوحات الكهربائية ولوحات التحكم، وتورّد كابلات الطاقة والتحكم للمشاريع في كل الإمارات.",
+    sections: [
+      {
+        heading: "ماذا نفعل",
+        paragraphs: [
+          "نعمل من المستندات المتوفرة لديك: جدول الكميات أو المخطط أحادي الخط أو جدول اللوحات أو جدول الكابلات. نراجع كل بند مقابل المواصفات من حيث القيمة الاسمية وسعة القطع وشكل الفصل ودرجة الحماية ومقاس الكابل، ثم نسعّره مع توضيح العلامة التجارية ومدة التوريد.",
+          "يشمل نطاقنا لوحات الجهد المنخفض (MDB وSMDB وMCC ولوحات التوزيع)، ولوحات التحويل والمولدات (ATS وAMF والتزامن)، وتحسين معامل القدرة، ولوحات التحكم، وكابلات الجهد المنخفض والمسلحة والمرنة وكابلات التحكم والمقاومة للحريق.",
+        ],
+      },
+      {
+        heading: "كيف نعمل",
+        bullets: [
+          "جهة تواصل واحدة من الاستفسار حتى التسليم، بالعربية أو الإنجليزية.",
+          "عروض أسعار مفصّلة: العلامة والقيمة الاسمية ومدة التوريد لكل بند، دون مبالغ إجمالية مجمّعة.",
+          "نوضح البدائل بشفافية عندما تكون مدة توريد البند المحدد طويلة أو يتوفر مكافئ أنسب.",
+          "التوريد إلى الموقع في الإمارات السبع بالتنسيق مع برنامج مشروعك.",
+        ],
+      },
+      {
+        heading: "ما نقوله وما لا نقوله",
+        paragraphs: [
+          "نذكر العلامات التي نوردها لا العلامات التي نمثّلها: لا نصف أنفسنا بوكيل أو موزع معتمد لأي علامة ما لم نملك خطاباً يثبت ذلك. نحدد مدة التوريد لكل طلب بدلاً من الإعلان عن مخزون، ولا ننشر الأسعار على الموقع. اطلب عرض سعر وسنرسله مكتوباً.",
+        ],
+      },
+    ],
+    faqs: [
+      { q: "أين تقع ATA؟", a: "سيف سويت X4-57، المنطقة الحرة لمطار الشارقة الدولي، الشارقة، الإمارات العربية المتحدة (ص.ب 120144)، بجوار مطار الشارقة الدولي." },
+      { q: "هل ATA شركة مرخّصة؟", a: "نعم. تحمل ATA رخصة تجارية من سيف زون رقم 25442 لتجارة معدات توليد ونقل وتوزيع الطاقة وتجارة الأسلاك والكابلات." },
+      { q: "ما اللغات التي تعملون بها؟", a: "العربية والإنجليزية، لعروض الأسعار والاستيضاحات الفنية والتنسيق في الموقع." },
+    ],
+    licenceHeading: "بيانات التسجيل",
+    verify: "تحقق لدى سيف زون",
+    labels: { legalName: "الاسم القانوني", legalForm: "الشكل القانوني", authority: "جهة الترخيص", type: "نوع الرخصة", number: "رقم الرخصة", activities: "الأنشطة المرخّصة", address: "العنوان المسجل" },
+  },
+};
+
+/* -------------------------------- Contact ------------------------------- */
+
+export const contact: L<StaticPage & { labels: Record<string, string>; formHeading: string; mapLoad: string; mapNote: string }> = {
+  en: {
+    h1: "Contact ATA",
+    intro: "Call or WhatsApp +971 50 940 3180, or email sales@ataswg.com with your BOQ or SLD. We are in SAIF Zone, Sharjah and supply projects across the UAE.",
+    sections: [],
+    faqs: [
+      { q: "What is the fastest way to get a quotation?", a: "Upload your BOQ or SLD on the request-a-quote page or send it on WhatsApp. Clear documents let an engineer price every line without back-and-forth." },
+      { q: "Can I visit your office?", a: "Yes, by appointment. Call or WhatsApp first so the right engineer is available. Our address is Saif Suite X4-57, SAIF Zone, Sharjah." },
+      { q: "Which email should I use?", a: "sales@ataswg.com for quotations and orders, info@ataswg.com for everything else." },
+    ],
+    labels: { phone: "Phone", whatsapp: "WhatsApp", sales: "Quotations & orders", info: "General enquiries", address: "Address" },
+    formHeading: "Send us a message",
+    mapLoad: "Show map",
+    mapNote: "Loads Google Maps (Google may set cookies).",
+  },
+  ar: {
+    h1: "تواصل مع ATA",
+    intro: "اتصل أو راسلنا عبر واتساب على ‎+971 50 940 3180، أو أرسل جدول الكميات أو المخطط إلى sales@ataswg.com. مقرنا في سيف زون بالشارقة ونورّد للمشاريع في كل الإمارات.",
+    sections: [],
+    faqs: [
+      { q: "ما أسرع طريقة للحصول على عرض سعر؟", a: "ارفع جدول الكميات أو المخطط في صفحة طلب عرض السعر أو أرسله عبر واتساب. المستندات الواضحة تتيح للمهندس تسعير كل بند دون مراسلات إضافية." },
+      { q: "هل يمكنني زيارة مكتبكم؟", a: "نعم، بموعد مسبق. اتصل أو راسلنا عبر واتساب أولاً ليكون المهندس المختص متاحاً. عنواننا: سيف سويت X4-57، سيف زون، الشارقة." },
+      { q: "أي بريد إلكتروني أستخدم؟", a: "sales@ataswg.com لعروض الأسعار والطلبات، وinfo@ataswg.com لأي استفسار آخر." },
+    ],
+    labels: { phone: "الهاتف", whatsapp: "واتساب", sales: "عروض الأسعار والطلبات", info: "الاستفسارات العامة", address: "العنوان" },
+    formHeading: "أرسل لنا رسالة",
+    mapLoad: "عرض الخريطة",
+    mapNote: "يحمّل خرائط Google (قد تضع Google ملفات تعريف الارتباط).",
+  },
+};
+
+/* ------------------------------ Request quote --------------------------- */
+
+export const rfq: L<StaticPage & { checklistHeading: string; checklist: string[]; formHeading: string }> = {
+  en: {
+    h1: "Request a quote",
+    intro: "Upload your BOQ, SLD, panel schedule or cable schedule and an engineer reviews ratings, brands and quantities, then sends a clear, itemised quotation.",
+    sections: [],
+    checklistHeading: "What helps us quote accurately",
+    checklist: [
+      "BOQ or panel schedule with quantities",
+      "Single-line diagram (SLD) for panels",
+      "Preferred brands or the consultant's approved list",
+      "Form of separation, IP rating and indoor/outdoor",
+      "Cable sizes, cores, armour and lengths",
+      "Project location (emirate) and required delivery date",
+    ],
+    formHeading: "Your details and documents",
+    faqs: [
+      { q: "Which file types can I upload?", a: "PDF, Excel (XLSX), Word (DOCX), AutoCAD (DWG), PNG, JPG and WebP. Up to five files, 20 MB each. Files are stored privately and only our team can open them." },
+      { q: "Do I need a complete BOQ?", a: "No. A partial schedule, a sketch or a photo of an existing panel nameplate is enough to start. We will ask for anything missing." },
+      { q: "Will you publish or share my drawings?", a: "No. Uploaded documents are kept in a private store, used only to prepare your quotation and deleted on request. See the privacy notice." },
+      { q: "Can you quote an alternative brand?", a: "Yes. Tell us if alternatives are acceptable and we will quote the specified brand and an equivalent side by side." },
+    ],
+  },
+  ar: {
+    h1: "اطلب عرض سعر",
+    intro: "ارفع جدول الكميات أو المخطط أحادي الخط أو جدول اللوحات أو الكابلات ليراجع مهندس القيم الاسمية والعلامات والكميات ويرسل عرض سعر واضحاً ومفصّلاً.",
+    sections: [],
+    checklistHeading: "ما يساعدنا على التسعير بدقة",
+    checklist: [
+      "جدول الكميات أو جدول اللوحات مع الكميات",
+      "المخطط أحادي الخط (SLD) للوحات",
+      "العلامات المفضلة أو قائمة الاستشاري المعتمدة",
+      "شكل الفصل ودرجة الحماية والتركيب الداخلي أو الخارجي",
+      "مقاسات الكابلات وعدد الأقطاب والتسليح والأطوال",
+      "موقع المشروع (الإمارة) وتاريخ التسليم المطلوب",
+    ],
+    formHeading: "بياناتك ومستنداتك",
+    faqs: [
+      { q: "ما أنواع الملفات التي يمكنني رفعها؟", a: "PDF وExcel (XLSX) وWord (DOCX) وAutoCAD (DWG) وPNG وJPG وWebP. حتى خمسة ملفات بحد أقصى 20 ميغابايت لكل ملف. تُحفظ الملفات بشكل خاص ولا يطّلع عليها إلا فريقنا." },
+      { q: "هل أحتاج إلى جدول كميات كامل؟", a: "لا. يكفي جدول جزئي أو رسم تخطيطي أو صورة للوحة البيانات على لوحة قائمة للبدء، وسنطلب أي معلومات ناقصة." },
+      { q: "هل تنشرون مخططاتي أو تشاركونها؟", a: "لا. تُحفظ المستندات في مخزن خاص وتُستخدم فقط لإعداد عرض السعر وتُحذف عند الطلب. راجع إشعار الخصوصية." },
+      { q: "هل يمكن تسعير علامة بديلة؟", a: "نعم. أخبرنا إن كانت البدائل مقبولة وسنسعّر العلامة المحددة ومكافئاً لها جنباً إلى جنب." },
+    ],
+  },
+};
+
+/* --------------------------------- Tools -------------------------------- */
+
+export const cableCalcPage: L<StaticPage> = {
+  en: {
+    h1: "Cable size calculator for 230/400 V circuits",
+    intro:
+      "Enter the load, run length and installation conditions to get an indicative copper or aluminium cable size, the protective device rating and the voltage drop. Results follow IEC 60364-5-52 / BS 7671 tables for armoured XLPE cables and must be verified by an engineer.",
+    sections: [
+      {
+        heading: "How the calculator sizes a cable",
+        bullets: [
+          "Design current Ib from kW and power factor (or entered directly in amps).",
+          "Protective device In: the next standard rating at or above Ib.",
+          "Required tabulated rating It = In ÷ (Ca × Cg), using ambient temperature (Ca) and grouping (Cg) factors.",
+          "Smallest size whose tabulated rating meets It, then increased if voltage drop exceeds your limit.",
+          "Voltage drop = √3 × Ib × L × (R cosφ + X sinφ) for three-phase; 2 × Ib × L × (…) for single-phase, with R at 90 °C.",
+        ],
+      },
+      {
+        heading: "Assumptions and limits",
+        paragraphs: [
+          "Ratings are for multicore armoured XLPE (90 °C) cables, clipped direct (method C) or on perforated tray (method E), at a 30 °C reference ambient. Aluminium is estimated from copper by conductivity ratio and offered from 16 mm². The tool does not check short-circuit withstand, earth fault loop impedance, harmonics, buried installation or authority-specific requirements.",
+        ],
+      },
+    ],
+    faqs: [
+      { q: "Is the result enough to order cable?", a: "No. It is an indicative starting point. Final sizes depend on fault level, disconnection times, installation details and the consultant's specification. Use “Get this verified” and an engineer will check it." },
+      { q: "What ambient temperature should I use in the UAE?", a: "Many UAE specifications use 40–50 °C for cables in air. Use the figure from your project specification; the calculator applies the matching correction factor." },
+      { q: "What voltage drop limit should I use?", a: "Common design limits are 3% for lighting and 5% for other uses from the origin of the installation, but your specification governs. The default here is 4% for a single circuit." },
+      { q: "Why does the size jump when I increase the length?", a: "Long runs are often limited by voltage drop rather than current. The result tells you which one governed the selected size." },
+    ],
+  },
+  ar: {
+    h1: "حاسبة مقاس الكابل لدوائر 230/400 فولت",
+    intro:
+      "أدخل الحمل وطول المسار وظروف التمديد لتحصل على مقاس كابل نحاس أو ألمنيوم استرشادي، والقيمة الاسمية لجهاز الحماية، ونسبة هبوط الجهد. تعتمد النتائج على جداول IEC 60364-5-52 / BS 7671 للكابلات المسلحة XLPE ويجب أن يتحقق منها مهندس.",
+    sections: [
+      {
+        heading: "كيف تحدد الحاسبة مقاس الكابل",
+        bullets: [
+          "تيار التصميم Ib من القدرة بالكيلوواط ومعامل القدرة (أو يُدخل مباشرة بالأمبير).",
+          "جهاز الحماية In: أول قيمة قياسية تساوي Ib أو تزيد عليه.",
+          "القيمة الجدولية المطلوبة It = In ÷ (Ca × Cg) باستخدام معاملي درجة الحرارة المحيطة (Ca) والتجميع (Cg).",
+          "أصغر مقاس تحقق قيمته الجدولية It، ثم يُكبَّر إذا تجاوز هبوط الجهد الحد المحدد.",
+          "هبوط الجهد = √3 × Ib × L × (R cosφ + X sinφ) للثلاثي الطور، و2 × Ib × L × (…) للأحادي، مع R عند 90 درجة.",
+        ],
+      },
+      {
+        heading: "الافتراضات والحدود",
+        paragraphs: [
+          "القيم لكابلات مسلحة متعددة الأقطاب بعزل XLPE (90 درجة)، مثبتة مباشرة (الطريقة C) أو على حامل كابلات مثقب (الطريقة E)، عند درجة حرارة مرجعية 30 درجة. تُقدَّر قيم الألمنيوم من النحاس بنسبة الموصلية وتبدأ من 16 مم². لا تتحقق الأداة من تحمّل القصر أو معاوقة حلقة العطل الأرضي أو التوافقيات أو الدفن المباشر أو متطلبات الجهات المختصة.",
+        ],
+      },
+    ],
+    faqs: [
+      { q: "هل تكفي النتيجة لطلب الكابل؟", a: "لا. إنها نقطة بداية استرشادية، ويعتمد المقاس النهائي على مستوى القصر وأزمنة الفصل وتفاصيل التمديد ومواصفات الاستشاري. استخدم «اطلب مراجعة النتيجة» وسيتحقق منها مهندس." },
+      { q: "ما درجة الحرارة المحيطة المناسبة في الإمارات؟", a: "تعتمد كثير من المواصفات في الإمارات 40 إلى 50 درجة للكابلات في الهواء. استخدم القيمة الواردة في مواصفات مشروعك وستطبق الحاسبة معامل التصحيح المقابل." },
+      { q: "ما حد هبوط الجهد المناسب؟", a: "الحدود الشائعة 3% للإنارة و5% للاستخدامات الأخرى من بداية التركيب، لكن مواصفاتك هي المرجع. القيمة الافتراضية هنا 4% للدائرة الواحدة." },
+      { q: "لماذا يكبر المقاس عند زيادة الطول؟", a: "غالباً ما يحكم هبوط الجهد المسارات الطويلة وليس التيار. توضح النتيجة أيهما حدد المقاس المختار." },
+    ],
+  },
+};
+
+export const panelBuilderPage: L<StaticPage> = {
+  en: {
+    h1: "Panel RFQ builder: specify your switchgear in five steps",
+    intro:
+      "Choose the panel type, incomer, feeders and construction details, attach your SLD or BOQ, and send a structured request our engineers can price without back-and-forth.",
+    sections: [],
+    faqs: [
+      { q: "What if I don't know the form of separation or IP rating?", a: "Choose “Not sure”. The engineer reviewing your request will recommend one based on the application and the specification." },
+      { q: "Can I specify several panels in one request?", a: "Describe the additional panels in the notes field or upload the panel schedule. We will price each panel separately." },
+      { q: "Does the builder give me a price?", a: "No. It produces a structured request. Pricing depends on brand, rating and lead time, so every quotation is prepared by an engineer." },
+    ],
+  },
+  ar: {
+    h1: "منشئ طلب عرض سعر اللوحة: حدّد مواصفاتك في خمس خطوات",
+    intro:
+      "اختر نوع اللوحة والقاطع الرئيسي والمخارج وتفاصيل البناء، وأرفق المخطط أحادي الخط أو جدول الكميات، وأرسل طلباً منظماً يمكن لمهندسينا تسعيره دون مراسلات إضافية.",
+    sections: [],
+    faqs: [
+      { q: "ماذا لو لم أعرف شكل الفصل أو درجة الحماية؟", a: "اختر «غير متأكد». سيوصي المهندس الذي يراجع طلبك بالخيار المناسب وفق الاستخدام والمواصفات." },
+      { q: "هل يمكنني تحديد أكثر من لوحة في طلب واحد؟", a: "صف اللوحات الإضافية في خانة الملاحظات أو ارفع جدول اللوحات، وسنسعّر كل لوحة على حدة." },
+      { q: "هل يعطيني المنشئ سعراً؟", a: "لا. إنه يُنشئ طلباً منظماً. يعتمد السعر على العلامة والقيمة الاسمية ومدة التوريد، لذلك يُعدّ مهندس كل عرض سعر." },
+    ],
+  },
+};
+
+/* --------------------------------- Legal -------------------------------- */
+
+export const privacy: L<StaticPage & { updated: string }> = {
+  en: {
+    h1: "Privacy notice",
+    intro: "This notice explains what personal data ATA collects through ataswg.com, why, how long we keep it and how to contact us about it.",
+    updated: "Last updated: 7 December 2026",
+    sections: [
+      { heading: "Who we are", paragraphs: ["AL TAQA AL MALAWNA GENERATORS & SWITCHGEAR SOLUTIONS (FZC), Saif Suite X4-57, SAIF Zone, Sharjah, UAE, P.O. Box 120144. Contact: info@ataswg.com."] },
+      {
+        heading: "What we collect",
+        bullets: [
+          "Details you type into our forms: name, company, email, phone, message and the technical details of your request.",
+          "Files you upload (BOQs, drawings, schedules).",
+          "Basic technical data used to protect the site: a one-way hash of your IP address, the page you submitted from, and campaign parameters (such as utm_source) from the link you arrived by.",
+          "Clicks on our WhatsApp and phone buttons (page and button only, no personal data).",
+        ],
+      },
+      {
+        heading: "Why we use it",
+        bullets: [
+          "To answer your enquiry and prepare quotations (steps taken at your request before a contract).",
+          "To keep the site secure and stop spam and abuse (legitimate interest).",
+          "To understand which pages and campaigns bring enquiries (legitimate interest, aggregated).",
+        ],
+      },
+      {
+        heading: "Where it is stored and who sees it",
+        paragraphs: [
+          "Form data and files are stored with our database and storage provider in a private store that only authorised ATA staff can access. Notification emails are sent through our email provider. If enabled, Cloudflare Turnstile checks that a form is sent by a person. We do not sell personal data or share it for advertising.",
+        ],
+      },
+      {
+        heading: "How long we keep it",
+        paragraphs: [
+          "Enquiries and files are kept for as long as needed to answer and follow up on your request and for our business records, then deleted. Security logs are kept for a short period. You can ask us to delete your data at any time.",
+        ],
+      },
+      {
+        heading: "Cookies",
+        paragraphs: [
+          "We set one first-party cookie (ata_utm, 90 days) that remembers the campaign you arrived from so we can attribute enquiries. Your theme choice is stored in your browser. The map on the contact page loads only when you click it, and Google may then set its own cookies.",
+        ],
+      },
+      { heading: "Your choices", paragraphs: ["Email info@ataswg.com to access, correct or delete your data, or to object to its use. We reply within a reasonable time."] },
+    ],
+    faqs: [],
+  },
+  ar: {
+    h1: "إشعار الخصوصية",
+    intro: "يوضح هذا الإشعار البيانات الشخصية التي تجمعها ATA عبر موقع ataswg.com وسبب جمعها ومدة الاحتفاظ بها وكيفية التواصل معنا بشأنها.",
+    updated: "آخر تحديث: 7 ديسمبر 2026",
+    sections: [
+      { heading: "من نحن", paragraphs: ["الطاقة الملونة جينيريتورز اند سويتشجير سوليوشنز (ش.م.ح)، سيف سويت X4-57، المنطقة الحرة لمطار الشارقة الدولي، الشارقة، الإمارات، ص.ب 120144. للتواصل: info@ataswg.com."] },
+      {
+        heading: "ما الذي نجمعه",
+        bullets: [
+          "البيانات التي تكتبها في نماذجنا: الاسم والشركة والبريد الإلكتروني والهاتف والرسالة والتفاصيل الفنية لطلبك.",
+          "الملفات التي ترفعها (جداول الكميات والمخططات والجداول).",
+          "بيانات فنية أساسية لحماية الموقع: تجزئة أحادية الاتجاه لعنوان IP، والصفحة التي أرسلت منها، ومعاملات الحملة (مثل utm_source) من الرابط الذي وصلت عبره.",
+          "النقرات على أزرار واتساب والاتصال (الصفحة والزر فقط، دون بيانات شخصية).",
+        ],
+      },
+      {
+        heading: "لماذا نستخدمها",
+        bullets: [
+          "للرد على استفسارك وإعداد عروض الأسعار (إجراءات بطلبك قبل التعاقد).",
+          "لحماية الموقع ومنع الرسائل المزعجة وإساءة الاستخدام (مصلحة مشروعة).",
+          "لمعرفة الصفحات والحملات التي تجلب الاستفسارات (مصلحة مشروعة، بشكل إجمالي).",
+        ],
+      },
+      {
+        heading: "أين تُحفظ ومن يطّلع عليها",
+        paragraphs: [
+          "تُحفظ بيانات النماذج والملفات لدى مزوّد قاعدة البيانات والتخزين في مخزن خاص لا يصل إليه إلا موظفو ATA المخوّلون. تُرسل رسائل التنبيه عبر مزوّد البريد الإلكتروني. وعند تفعيله، يتحقق Cloudflare Turnstile من أن النموذج مُرسل من شخص. لا نبيع البيانات الشخصية ولا نشاركها لأغراض إعلانية.",
+        ],
+      },
+      {
+        heading: "مدة الاحتفاظ",
+        paragraphs: [
+          "نحتفظ بالاستفسارات والملفات طوال المدة اللازمة للرد على طلبك ومتابعته ولسجلاتنا التجارية، ثم نحذفها. تُحفظ سجلات الأمان لفترة قصيرة. يمكنك طلب حذف بياناتك في أي وقت.",
+        ],
+      },
+      {
+        heading: "ملفات تعريف الارتباط",
+        paragraphs: [
+          "نضع ملف تعريف ارتباط واحداً خاصاً بنا (ata_utm لمدة 90 يوماً) يتذكر الحملة التي وصلت منها لنعرف مصدر الاستفسارات. يُحفظ اختيارك للمظهر في متصفحك. لا تُحمَّل الخريطة في صفحة التواصل إلا عند النقر عليها، وقد تضع Google حينها ملفاتها الخاصة.",
+        ],
+      },
+      { heading: "خياراتك", paragraphs: ["راسل info@ataswg.com للاطلاع على بياناتك أو تصحيحها أو حذفها أو الاعتراض على استخدامها، وسنرد خلال مدة معقولة."] },
+    ],
+    faqs: [],
+  },
+};
+
+export const terms: L<StaticPage & { updated: string }> = {
+  en: {
+    h1: "Website terms of use",
+    intro: "These terms apply when you use ataswg.com and its tools. By using the site you accept them.",
+    updated: "Last updated: 7 December 2026",
+    sections: [
+      { heading: "About these terms", paragraphs: ["The site is operated by AL TAQA AL MALAWNA GENERATORS & SWITCHGEAR SOLUTIONS (FZC), SAIF Zone Commercial Licence No. 25442, Sharjah, UAE."] },
+      {
+        heading: "Information on the site",
+        paragraphs: [
+          "Product and technical information is general guidance. It is not an offer, a specification or a guarantee of availability. Quotations, prices, lead times and warranties apply only when we confirm them to you in writing.",
+        ],
+      },
+      {
+        heading: "Calculators and tools",
+        paragraphs: [
+          "The cable size calculator and panel RFQ builder give indicative results based on stated assumptions. They do not replace a design by a qualified engineer or the requirements of the project specification and the relevant authority. You use the results at your own risk.",
+        ],
+      },
+      {
+        heading: "Trademarks",
+        paragraphs: ["Brand names and logos shown on the site belong to their respective owners. Their use identifies products we supply and does not imply endorsement, partnership or authorised distribution unless stated."],
+      },
+      {
+        heading: "Acceptable use",
+        bullets: [
+          "Do not upload files you have no right to share, or files containing malware.",
+          "Do not attempt to probe, overload or bypass the site's security controls.",
+          "Automated scraping of the site is not permitted.",
+        ],
+      },
+      { heading: "Liability", paragraphs: ["To the extent the law allows, ATA is not liable for losses arising from the use of the site or its tools. Nothing in these terms limits liability that cannot be limited by law."] },
+      { heading: "Law", paragraphs: ["These terms are governed by the laws of the Emirate of Sharjah and the federal laws of the UAE."] },
+    ],
+    faqs: [],
+  },
+  ar: {
+    h1: "شروط استخدام الموقع",
+    intro: "تنطبق هذه الشروط عند استخدامك موقع ataswg.com وأدواته، وباستخدامك للموقع فإنك توافق عليها.",
+    updated: "آخر تحديث: 7 ديسمبر 2026",
+    sections: [
+      { heading: "عن هذه الشروط", paragraphs: ["يُدار الموقع من قبل الطاقة الملونة جينيريتورز اند سويتشجير سوليوشنز (ش.م.ح)، رخصة سيف زون التجارية رقم 25442، الشارقة، الإمارات."] },
+      {
+        heading: "المعلومات على الموقع",
+        paragraphs: [
+          "المعلومات الفنية ومعلومات المنتجات إرشادات عامة، وليست عرضاً أو مواصفة أو ضماناً للتوفر. لا تسري عروض الأسعار والأسعار ومدد التوريد والضمانات إلا عند تأكيدها لك كتابياً.",
+        ],
+      },
+      {
+        heading: "الحاسبات والأدوات",
+        paragraphs: [
+          "تقدّم حاسبة مقاس الكابل ومنشئ طلب عرض سعر اللوحة نتائج استرشادية وفق افتراضات معلنة، ولا تغني عن تصميم يعدّه مهندس مؤهل أو عن متطلبات مواصفات المشروع والجهة المختصة. تستخدم النتائج على مسؤوليتك.",
+        ],
+      },
+      {
+        heading: "العلامات التجارية",
+        paragraphs: ["أسماء العلامات وشعاراتها المعروضة على الموقع مملوكة لأصحابها، ويقتصر استخدامها على تعريف المنتجات التي نوردها، ولا يعني تأييداً أو شراكة أو توزيعاً معتمداً ما لم يُذكر ذلك."],
+      },
+      {
+        heading: "الاستخدام المقبول",
+        bullets: [
+          "لا ترفع ملفات لا يحق لك مشاركتها أو ملفات تحتوي على برمجيات خبيثة.",
+          "لا تحاول فحص الموقع أو إثقاله أو تجاوز ضوابط الأمان فيه.",
+          "لا يُسمح بالاستخراج الآلي لمحتوى الموقع.",
+        ],
+      },
+      { heading: "المسؤولية", paragraphs: ["في الحدود التي يسمح بها القانون، لا تتحمل ATA المسؤولية عن الخسائر الناتجة عن استخدام الموقع أو أدواته، ولا يحدّ أي شيء في هذه الشروط من مسؤولية لا يجوز تحديدها قانوناً."] },
+      { heading: "القانون", paragraphs: ["تخضع هذه الشروط لقوانين إمارة الشارقة والقوانين الاتحادية لدولة الإمارات."] },
+    ],
+    faqs: [],
+  },
+};

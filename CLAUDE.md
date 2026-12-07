@@ -1,0 +1,23 @@
+# ATA website: working rules
+- Bilingual EN/AR Next.js 15 site. `main` deploys production.
+- Facts come only from src/lib/site.ts. No invented clients, projects, certifications, stock, delivery times,
+  warranty or "manufacturer/authorised dealer" claims.
+- No prices in git or HTML. Prices live in Supabase (admin only).
+- Never commit the licence, MOA, tenancy contract, letterhead or terms PDFs.
+- Brand logos = "Brands we supply" + trademark disclaimer.
+- Legal name: AL TAQA AL MALAWNA GENERATORS & SWITCHGEAR SOLUTIONS (FZC), SAIF Zone licence 25442.
+- Regulatory/tariff articles need the owner's review (⚠️ in docs/content-calendar.md).
+- Checks: tsc, eslint, npm test, npm run check:seo, link check.
+
+## Project notes
+- Wording defaults: "design, supply and integration of switchgear and control panels" (not "manufacture");
+  "supply / sourcing / lead time on request" (not "in stock"). Change only when `site.scope` says so.
+- Never show passport numbers, nationalities, share capital, shareholding or rent. Owner names only after approval.
+- `[OWNER]` items stay `null`/`false` in `src/lib/site.ts`; `npm run check:launch` lists what is still open.
+- Pages: add to `src/lib/routes.ts` (feeds sitemap, metadata, check:seo, link check). Long-form copy lives in
+  `src/content/**` as `{ en, ar }`. Each page: one H1, answer-first intro, trust strip, 3–7 FAQs, ≥4 related links.
+- Titles 45–62 chars (after " | ATA"), descriptions 130–158. Hubs/children ≥600 words in EN and AR.
+- Write copy fresh in both languages; no copy-paste from the sister site; no cross-links unless approved.
+- Secrets only in Vercel env. `SUPABASE_SERVICE_ROLE_KEY` is server-only (never `NEXT_PUBLIC_`).
+- JS budget: content pages < 150 kB first load. Keep client islands small; no animation libraries.
+- Never run Prettier over whole files (huge diffs). Format only what you touch.
