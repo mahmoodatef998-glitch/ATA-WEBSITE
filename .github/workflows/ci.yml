@@ -28,6 +28,8 @@ jobs:
       - run: npm test
       - run: npm run check:seo
       - run: npm run build
+      - name: Admin e2e (geo-lock, auto-ban, CRUD) against a fake Supabase
+        run: npm run check:admin
       - name: Link check (built site)
         run: |
           npx next start -p 3100 &

@@ -6,6 +6,7 @@ import { isProbePath } from "@/lib/security/probe-paths";
 import { blockIp, isBlocked } from "@/lib/security/ip-block";
 import { clientIp, hashIp } from "@/lib/security/hash";
 import { hit } from "@/lib/security/rate-limit";
+import { SESSION_COOKIE, adminCountryAllowed, sessionSecret, verifySession } from "@/lib/admin/session";
 
 const intl = createIntlMiddleware(routing);
 
@@ -29,15 +30,11 @@ export default async function middleware(req: NextRequest, event: NextFetchEvent
     return notFound();
   }
 
-  // 3. Admin is UAE-only. Everywhere else it does not exist.
-  if (pathname.startsWith("/admin")) {
-    const country = req.headers.get("x-vercel-ip-country");
-    const devBypass = process.env.NODE_ENV !== "production" && !country;
-    if (country !== "AE" && !devBypass) return notFound();
-  }
+  // 3. Admin: UAE-only (404 elsewhere), then a valid session for everything but the login page.
+  if (/^\/admin(\/|$)/.test(pathname)) return admin(req, pathname);
 
   // API routes: no locale handling, no CSP needed (JSON responses).
-  if (pathname.startsWith("/api") || pathname.startsWith("/admin")) return NextResponse.next();
+  if (pathname.startsWith("/api")) return NextResponse.next();
 
   // 4. Nonce-based CSP. Next reads the nonce from the request CSP header and applies it to its scripts.
   const nonce = btoa(crypto.randomUUID());
@@ -48,6 +45,28 @@ export default async function middleware(req: NextRequest, event: NextFetchEvent
 
   const res = intl(req); // next-intl forwards req.headers to the render
   res.headers.set("Content-Security-Policy", csp);
+  return res;
+}
+
+async function admin(req: NextRequest, pathname: string) {
+  if (!adminCountryAllowed(req.headers)) return notFound();
+  if (pathname !== "/admin/login") {
+    const session = await verifySession(req.cookies.get(SESSION_COOKIE)?.value, sessionSecret());
+    if (!session) {
+      const url = new URL("/admin/login", req.url);
+      if (req.method === "GET" && pathname !== "/admin") url.searchParams.set("next", pathname);
+      return NextResponse.redirect(url, 303);
+    }
+  }
+  const nonce = btoa(crypto.randomUUID());
+  const csp = buildCsp(nonce, { admin: true });
+  const reqHeaders = new Headers(req.headers);
+  reqHeaders.set("x-nonce", nonce);
+  reqHeaders.set("Content-Security-Policy", csp);
+  const res = NextResponse.next({ request: { headers: reqHeaders } });
+  res.headers.set("Content-Security-Policy", csp);
+  res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  res.headers.set("Cache-Control", "no-store");
   return res;
 }
 

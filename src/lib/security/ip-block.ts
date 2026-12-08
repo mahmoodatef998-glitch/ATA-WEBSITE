@@ -5,12 +5,12 @@ import { hashIp } from "./hash";
 const STATIC_BLOCKED = new Set<string>([]);
 
 let cache: { at: number; ips: Set<string> } = { at: 0, ips: new Set() };
-const TTL_MS = 60_000;
+const TTL_MS = Number(process.env.BLOCKLIST_TTL_MS ?? 60_000);
 
-/** DB blocklist of salted IP hashes (no raw IPs stored), cached per instance for 60 s. */
-async function dbBlocked(): Promise<Set<string>> {
+/** DB blocklist of salted IP hashes (no raw IPs stored), cached per instance for 60 s unless `fresh`. */
+async function dbBlocked(fresh = false): Promise<Set<string>> {
   if (!supabaseConfigured()) return cache.ips;
-  if (Date.now() - cache.at < TTL_MS) return cache.ips;
+  if (!fresh && Date.now() - cache.at < TTL_MS) return cache.ips;
   try {
     const rows = await db.select<{ ip_hash: string }>(
       "blocked_ips",
@@ -24,9 +24,9 @@ async function dbBlocked(): Promise<Set<string>> {
   return cache.ips;
 }
 
-export async function isBlocked(ip: string): Promise<boolean> {
+export async function isBlocked(ip: string, opts: { fresh?: boolean } = {}): Promise<boolean> {
   if (STATIC_BLOCKED.has(ip)) return true;
-  const ips = await dbBlocked();
+  const ips = await dbBlocked(opts.fresh);
   return ips.size > 0 && ips.has(await hashIp(ip));
 }
 

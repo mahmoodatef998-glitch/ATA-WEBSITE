@@ -7,7 +7,7 @@ export const LIMITS = {
   upload: { perMinute: 15, perDay: 60 },
   track: { perMinute: 30, perDay: 500 },
   probe: { perMinute: 3, perDay: 3 }, // 3 probe hits → ban
-  adminLogin: { perMinute: 5, perDay: 5 },
+  adminLogin: { perMinute: 4, perDay: 4 }, // counts failures only: the 5th failed login in 24 h → ban
 } satisfies Record<string, Limit>;
 
 // In-memory fallback (dev / Supabase not configured). Per instance only.

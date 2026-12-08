@@ -11,10 +11,14 @@
     "test": "vitest run",
     "check:seo": "tsx scripts/check-seo.ts",
     "check:launch": "tsx scripts/check-launch.ts",
-    "check:links": "tsx scripts/link-check.ts"
+    "check:links": "tsx scripts/link-check.ts",
+    "check:admin": "tsx scripts/admin-check.ts",
+    "admin:hash": "tsx scripts/admin-hash.ts"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
+    "fflate": "^0.8.4",
     "lucide-react": "^1.88.0",
     "next": "^15.5.29",
     "next-intl": "^4.16.4",

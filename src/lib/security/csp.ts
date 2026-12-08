@@ -1,4 +1,4 @@
-export function buildCsp(nonce: string): string {
+export function buildCsp(nonce: string, opts: { admin?: boolean } = {}): string {
   const dev = process.env.NODE_ENV !== "production";
   const supabase = process.env.SUPABASE_URL ?? "";
   const turnstile = "https://challenges.cloudflare.com";
@@ -6,7 +6,8 @@ export function buildCsp(nonce: string): string {
     "default-src": ["'self'"],
     "script-src": ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", ...(dev ? ["'unsafe-eval'"] : [])],
     "style-src": ["'self'", "'unsafe-inline'"],
-    "img-src": ["'self'", "data:", "blob:"],
+    // Admin shows project images from the public Supabase bucket.
+    "img-src": ["'self'", "data:", "blob:", ...(opts.admin && supabase ? [supabase] : [])],
     "font-src": ["'self'"],
     "connect-src": ["'self'", supabase, turnstile, ...(dev ? ["ws:"] : [])].filter(Boolean),
     "frame-src": [turnstile, "https://www.google.com"],
