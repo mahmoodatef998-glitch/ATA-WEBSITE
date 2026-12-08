@@ -9,7 +9,9 @@
 | Hub/child copy + meta | `src/content/switchgear/*`, `src/content/cables/*` |
 | Fixed-page meta | `src/content/pages.ts` |
 | Fixed-page copy | `src/content/static.ts` |
-| 301s | `src/lib/redirects.ts` |
+| Redirects (308, aliases) | `src/lib/redirects.ts` |
+| Articles (git) + auto-linking | `src/content/articles/*`, `src/lib/autolink.ts` |
+| IndexNow | `src/lib/indexnow.ts`, `npm run indexnow` |
 
 ## Rules (enforced by `npm run check:seo`)
 - Title 45–62 chars after `fitTitle()` (appends ` | ATA` when it fits). Description 130–158.
@@ -29,6 +31,25 @@
 ## Other outputs
 - `/sitemap.xml` (indexable routes × 2 locales, with alternates), `/robots.txt` (blocks all on preview deployments),
   `/llms.txt`, `/api/og?p=<path>` (share image by registered path, EN title).
+
+## Indexing controls
+- Metadata is always rendered in the initial `<head>` (`htmlLimitedBots: /.*/` in `next.config.ts`), so every
+  crawler and SEO tool sees title, description, canonical and hreflang without running JavaScript.
+- Only the canonical host is indexable: production on any other host (e.g. `*.vercel.app`) sends
+  `X-Robots-Tag: noindex, nofollow` (middleware).
+- Search Console / Bing ownership meta tags come from `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION`
+  (DNS verification is preferred). Launch steps: [launch.md](launch.md).
+
+## Articles
+- `/news` lists git articles and published DB articles (admin). Article JSON-LD, OG type `article`.
+- Body links: explicit `[label](/path)` plus auto-links on the first mention of a key term, max 3 per article,
+  each target once (`src/lib/autolink.ts`).
+- Product children link 1 article (the one written about them, else their hub's); hubs link up to 2.
+
+## Performance and accessibility
+- Fonts: Inter via next/font; IBM Plex Sans Arabic self-hosted (`public/fonts`, Arabic glyphs only, 400/600/700)
+  and preloaded on AR pages only. Greek letters come from the system font. Don't animate hero text (it is the LCP).
+- CI gates: Lighthouse mobile (`lighthouserc.json`) and axe (`npm run check:a11y`). See [launch.md](launch.md).
 
 ## Link check
 `npm run build && npx next start -p 3100 & BASE_URL=http://localhost:3100 npm run check:links`

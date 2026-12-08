@@ -27,6 +27,7 @@ export async function Header({ locale, pathname }: { locale: Locale; pathname: s
     { href: "/brands", label: t("brands") },
     { href: "/industries", label: t("industries") },
     { href: "/locations", label: t("locations") },
+    { href: "/news", label: t("news") },
     { href: "/about", label: t("about") },
   ];
   const more: NavLink[] = [...pages, ...tools];
@@ -38,8 +39,9 @@ export async function Header({ locale, pathname }: { locale: Locale; pathname: s
         {t("skip")}
       </a>
       <Container className="flex h-16 items-center justify-between gap-4">
-        <Link href="/" aria-label={`${site.brand} – ${t("home")}`} className="shrink-0">
+        <Link href="/" className="shrink-0">
           <Logo tagline={site.tagline.en} />
+          <span className="sr-only"> – {t("home")}</span>
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
@@ -87,7 +89,7 @@ export async function Header({ locale, pathname }: { locale: Locale; pathname: s
             href={`/${other}${pathname === "/" ? "" : pathname}`}
             hrefLang={other}
             lang={other}
-            aria-label={t("languageLabel")}
+            title={t("languageLabel")}
             className="inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-3 text-sm font-semibold hover:text-primary"
           >
             {t("language")}

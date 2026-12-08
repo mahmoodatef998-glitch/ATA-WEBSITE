@@ -13,3 +13,5 @@
 9. Email provider for notifications (Resend/SMTP) and new Supabase + Vercel projects, separate from the sister site.
 10. Reply-time wording for form success screens (currently none promised).
 11. Google Business Profile for ATA.
+12. GA4: create a property (or give access) so `NEXT_PUBLIC_GA4_ID` can be set; or decide to launch with Vercel Analytics only.
+13. Old website URLs on ataswg.com, if there was one, so each gets a redirect (see docs/launch.md §9).

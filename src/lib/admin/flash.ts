@@ -8,6 +8,7 @@ const MESSAGES: Record<string, string> = {
   imported: "Import finished.",
   invalid: "Some fields are not valid. Check them and try again.",
   slug: "That slug is already used by another item.",
+  slugsite: "That slug belongs to an article that is built into the website. Choose another slug.",
   review: "A ⚠️ article needs the owner's review before it can be published. Your changes were saved as a draft.",
   notfound: "That item no longer exists.",
   db: "The database did not accept the change. Try again; if it keeps failing, check the Supabase logs.",

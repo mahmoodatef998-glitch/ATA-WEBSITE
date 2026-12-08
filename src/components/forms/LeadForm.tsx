@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 import { useLocale, useTranslations } from "next-intl";
 import { ACCEPT_ATTR, MAX_FILE_BYTES, MAX_FILES, kindFromDeclared } from "@/lib/security/upload-sniff";
 import { EMAIL_RE, PHONE_RE, type FormType } from "@/lib/forms/patterns";
@@ -150,6 +151,7 @@ export function LeadForm({ formType, withFiles = false, payload, initialMessage,
       try { localStorage.removeItem(draftKey); } catch {}
       setRef(data.ref ?? "");
       setStatus("done");
+      trackEvent("generate_lead", { form_type: formType });
     } catch (err) {
       const m = (err as Error).message;
       setErrors({

@@ -12,7 +12,7 @@ export function Section({ className, ...p }: ComponentProps<"section">) {
 const variants = {
   primary: "bg-primary text-primary-fg hover:brightness-110 shadow-sm",
   secondary: "border border-border bg-elevated text-fg hover:border-brand-500",
-  whatsapp: "bg-[#128C4A] text-white hover:brightness-110 shadow-sm",
+  whatsapp: "bg-[#0E7A3E] text-white hover:brightness-110 shadow-sm",
   ghost: "text-primary hover:underline",
 } as const;
 

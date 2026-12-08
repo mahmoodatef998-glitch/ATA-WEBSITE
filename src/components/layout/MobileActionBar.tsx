@@ -10,7 +10,7 @@ export async function MobileActionBar({ locale }: { locale: Locale }) {
   const item = "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold";
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-      <a href={waLink()} data-track="whatsapp" data-label="mobile-bar" rel="nofollow noopener" target="_blank" className={`${item} text-[#128C4A]`}>
+      <a href={waLink()} data-track="whatsapp" data-label="mobile-bar" rel="nofollow noopener" target="_blank" className={`${item} text-[#0E7A3E] dark:text-[#4ADE80]`}>
         <WhatsAppIcon className="h-5 w-5" />
         {t("whatsapp")}
       </a>

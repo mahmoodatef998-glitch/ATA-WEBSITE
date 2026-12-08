@@ -8,7 +8,7 @@ export function PageHero({ locale, crumbs, eyebrow, h1, intro, children }: { loc
   return (
     <div className="border-b border-border bg-surface">
       <Container className="py-10 lg:py-12">
-        <div className="animate-rise max-w-3xl">
+        <div className="max-w-3xl">
           <Breadcrumbs locale={locale} items={crumbs} />
           {eyebrow && <div className="mt-6"><Eyebrow>{eyebrow}</Eyebrow></div>}
           <h1 className={`${eyebrow ? "" : "mt-6 "}text-3xl font-extrabold tracking-tight text-heading sm:text-4xl`}>{h1}</h1>

@@ -333,9 +333,22 @@ async function run(fake: ReturnType<typeof createFakeSupabase>) {
   const aPage2 = await req(`/admin/articles/${article?.id}`, { headers: AE, cookie });
   const pub = await submit(`/admin/articles/${article?.id}`, formWith(aPage2.text, "title_en"), { ...aFields, id: String(article?.id) }, { cookie });
   check(pub.location.includes("ok=saved") && dump("articles").find((a) => a.id === article?.id)?.published === true, "after review it publishes", pub.location);
+  // Public site: the cached article list is revalidated on save, so the article is live at once.
+  const live = await req("/en/news/dewa-changeover-rules");
+  check(live.status === 200 && live.text.includes(aFields.title_en) && live.text.includes('"@type":"Article"'), "published admin article is live at /en/news/<slug> with Article JSON-LD", live.status);
+  const liveAr = await req("/ar/news/dewa-changeover-rules");
+  check(liveAr.status === 200 && liveAr.text.includes(aFields.title_ar), "and at /ar/news/<slug>", liveAr.status);
+  const list = await req("/en/news");
+  check(list.text.includes("/en/news/dewa-changeover-rules"), "listed on /en/news");
+  const map = await req("/sitemap.xml");
+  check(map.status === 200 && map.text.includes("/en/news/dewa-changeover-rules"), "in the sitemap", map.status);
+  const clash = await submit("/admin/articles/new", aForm, { ...aFields, slug: "mdb-vs-smdb-vs-db", needs_review: "" }, { cookie });
+  check(clash.location.includes("err=slugsite") && !dump("articles").some((a) => a.slug === "mdb-vs-smdb-vs-db"), "slug of a built-in article is refused", clash.location);
   const edit = await submit(`/admin/articles/${article?.id}`, formWith(aPage2.text, "title_en"), { ...aFields, id: String(article?.id), body_en: "## Heading\n\nChanged text" }, { cookie });
   const afterEdit = dump("articles").find((a) => a.id === article?.id);
   check(edit.location.includes("err=review") && afterEdit?.published === false && afterEdit.reviewed_at === null, "editing a reviewed ⚠️ article needs a new review", [edit.location, afterEdit?.published]);
+  const gone = await req("/en/news/dewa-changeover-rules");
+  check(gone.status === 404, "unpublished article disappears from the public site", gone.status);
 
   section("Price list (admin only)");
   const pricesPage = await req("/admin/prices", { headers: AE, cookie });

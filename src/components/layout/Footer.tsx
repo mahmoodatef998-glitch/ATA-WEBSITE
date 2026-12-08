@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { GA4_ID } from "@/lib/analytics";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { Container } from "@/components/ui/primitives";
@@ -10,6 +11,7 @@ export async function Footer({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "footer" });
   const n = await getTranslations({ locale, namespace: "nav" });
   const c = await getTranslations({ locale, namespace: "common" });
+  const k = await getTranslations({ locale, namespace: "consent" });
   const a = site.address;
   const col = "text-sm text-slate-300 hover:text-white";
 
@@ -71,9 +73,11 @@ export async function Footer({ locale }: { locale: Locale }) {
             <p><a href={waLink()} data-track="whatsapp" data-label="footer" rel="nofollow noopener" target="_blank" className="hover:text-white">WhatsApp</a></p>
             <p><a href={`mailto:${site.email.general}`} className="hover:text-white">{site.email.general}</a></p>
             <p><a href={`mailto:${site.email.sales}`} className="hover:text-white">{site.email.sales}</a></p>
+            {site.gbpUrl && <p><a href={site.gbpUrl} target="_blank" rel="noopener" className="hover:text-white">{t("gbp")}</a></p>}
           </address>
           <ul className="mt-6 space-y-2">
             <li><Link href="/about" className={col}>{n("about")}</Link></li>
+            <li><Link href="/news" className={col}>{n("news")}</Link></li>
             <li><Link href="/contact" className={col}>{n("contact")}</Link></li>
             <li><Link href="/request-quote" className={col}>{n("rfq")}</Link></li>
           </ul>
@@ -85,6 +89,11 @@ export async function Footer({ locale }: { locale: Locale }) {
           <p className="flex gap-4">
             <Link href="/privacy" className="hover:text-white">{t("privacy")}</Link>
             <Link href="/terms" className="hover:text-white">{t("terms")}</Link>
+            {GA4_ID && (
+              <button type="button" data-consent-open className="hover:text-white">
+                {k("settings")}
+              </button>
+            )}
           </p>
         </Container>
       </div>

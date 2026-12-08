@@ -3,6 +3,7 @@ import { site } from "@/lib/site";
 import { getRoutes } from "@/lib/routes";
 import { pageText } from "@/lib/page-text";
 import { families, standalones, familyByKey } from "./families";
+import { allArticles } from "./articles";
 import type { TopicPage } from "./types";
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -30,6 +31,7 @@ const allPages: { where: string; page: TopicPage }[] = [
     ),
   ]),
   ...standalones.flatMap((s) => (["en", "ar"] as const).map((l) => ({ where: `${s.path} ${l}`, page: s.content[l] }))),
+  ...allArticles.flatMap((a) => (["en", "ar"] as const).map((l) => ({ where: `/news/${a.slug} ${l}`, page: a.content[l] }))),
 ];
 
 describe("content integrity", () => {

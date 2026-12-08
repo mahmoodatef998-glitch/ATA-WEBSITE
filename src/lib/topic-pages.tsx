@@ -8,9 +8,17 @@ import { familyByKey, type Family } from "@/content/families";
 import { TopicView } from "@/components/blocks/TopicView";
 import { itemListLd, pageListLd, urlFor } from "@/lib/seo";
 import { labelFor, summaryFor } from "@/lib/nav";
+import { articleFor, articlePath, articles } from "@/content/articles";
 import { assertLocale, metaFor } from "@/lib/meta";
 
 const link = (href: string, l: Locale, withSummary = false) => ({ href, label: labelFor(href, l), summary: withSummary ? summaryFor(href, l) : undefined });
+
+/** Up to two articles written about a hub or its children. */
+const hubArticles = (f: Family) =>
+  articles
+    .filter((a) => a.related.some((p) => p === f.hub.path || p.startsWith(`${f.hub.path}/`)))
+    .slice(0, 2)
+    .map((a) => articlePath(a.slug));
 
 /** Hub page: links to every child (internal linking rule). */
 export async function renderHub(locale: Locale, f: Family) {
@@ -31,7 +39,7 @@ export async function renderHub(locale: Locale, f: Family) {
       crumbs={[{ name: tn("home"), path: "/" }, { name: page.navLabel, path: base }]}
       brands={[...new Set(f.entries.flatMap((e) => e.brands))]}
       childPages={childPages}
-      related={f.hubRelated.map((h) => link(h, locale))}
+      related={[...f.hubRelated.map((h) => link(h, locale)), ...hubArticles(f).map((h) => link(h, locale, true))]}
       extraLd={[listLd]}
     />
   );
@@ -46,6 +54,7 @@ export async function renderChild(locale: Locale, f: Family, slug: string) {
   const hub = f.hub.content[locale];
   const base = f.hub.path;
   const siblings = entry.siblings.map((s) => link(`${base}/${s}`, locale, true));
+  const article = articleFor(`${base}/${slug}`, base);
   return (
     <TopicView
       locale={locale}
@@ -59,7 +68,13 @@ export async function renderChild(locale: Locale, f: Family, slug: string) {
         { name: page.navLabel, path: `${base}/${slug}` },
       ]}
       brands={entry.brands}
-      related={[...siblings, ...(entry.related ?? []).map((r) => link(r, locale, true)), { href: base, label: hub.navLabel, summary: hub.summary }, link(f.tool, locale)]}
+      related={[
+        ...siblings,
+        ...(entry.related ?? []).map((r) => link(r, locale, true)),
+        { href: base, label: hub.navLabel, summary: hub.summary },
+        link(f.tool, locale),
+        ...(article ? [link(articlePath(article.slug), locale, true)] : []),
+      ]}
       extraLd={f.childLd?.(entry, locale)}
     />
   );

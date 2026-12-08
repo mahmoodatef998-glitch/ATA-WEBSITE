@@ -13,9 +13,13 @@
     "check:launch": "tsx scripts/check-launch.ts",
     "check:links": "tsx scripts/link-check.ts",
     "check:admin": "tsx scripts/admin-check.ts",
-    "admin:hash": "tsx scripts/admin-hash.ts"
+    "check:a11y": "tsx scripts/a11y-check.ts",
+    "check:lighthouse": "lhci autorun",
+    "admin:hash": "tsx scripts/admin-hash.ts",
+    "indexnow": "tsx scripts/indexnow.ts"
   },
   "dependencies": {
+    "@vercel/analytics": "^1.6.1",
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
     "fflate": "^0.8.4",
@@ -28,13 +32,17 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/eslintrc": "^3.3.7",
+    "@lhci/cli": "^0.16.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.29",
+    "playwright": "^1.63.0",
+    "playwright-core": "^1.63.0",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",

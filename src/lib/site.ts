@@ -81,6 +81,7 @@ export const OWNER_PENDING: { key: string; question: string; resolved: boolean }
   { key: "hours", question: "Working hours", resolved: site.hours !== null },
   { key: "trn", question: "TRN (footer, once issued)", resolved: site.trn !== null },
   { key: "gbp", question: "Google Business Profile for ATA", resolved: site.gbpUrl !== null },
+  { key: "ga4", question: "GA4 property for ATA (set NEXT_PUBLIC_GA4_ID) or launch without GA4", resolved: Boolean(process.env.NEXT_PUBLIC_GA4_ID) },
   { key: "manufacturing", question: "Panels: in-house, partner workshop or traded only? (decides 'manufacturing' wording)", resolved: false },
   { key: "mv", question: "MV switchgear / RMU in scope?", resolved: false },
   { key: "markets", question: "Which GCC/Africa export markets?", resolved: false },

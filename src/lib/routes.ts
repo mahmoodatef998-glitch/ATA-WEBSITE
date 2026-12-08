@@ -6,8 +6,9 @@
 import type { L, Meta, TopicPage } from "@/content/types";
 import { pageMeta } from "@/content/pages";
 import { families, standalones } from "@/content/families";
+import { NEWS_PATH, articlePath, articles } from "@/content/articles";
 
-export type RouteKind = "home" | "hub" | "child" | "tool" | "page" | "legal";
+export type RouteKind = "home" | "hub" | "child" | "tool" | "page" | "legal" | "news" | "article";
 
 export type RouteEntry = {
   path: string; // locale-less, "/" for home
@@ -17,6 +18,8 @@ export type RouteEntry = {
   priority: number;
   /** Long-form content, for the word-count gate. */
   content?: L<TopicPage>;
+  /** ISO date of the last content change (articles); the sitemap falls back to CONTENT_UPDATED_AT. */
+  lastModified?: string;
 };
 
 const fixed = (path: string, kind: RouteKind, meta: L<Meta>, priority: number, index = true): RouteEntry => ({
@@ -49,6 +52,16 @@ export function getRoutes(): RouteEntry[] {
     fixed("/request-quote", "page", pageMeta.rfq, 0.8),
     fixed("/contact", "page", pageMeta.contact, 0.7),
     fixed("/about", "page", pageMeta.about, 0.6),
+    fixed(NEWS_PATH, "news", pageMeta.news, 0.6),
+    ...articles.map((a) => ({
+      path: articlePath(a.slug),
+      kind: "article" as const,
+      meta: metaOf(a.content),
+      priority: 0.6,
+      index: true,
+      content: a.content,
+      lastModified: a.updated ?? a.published,
+    })),
     fixed("/privacy", "legal", pageMeta.privacy, 0.2, false),
     fixed("/terms", "legal", pageMeta.terms, 0.2, false),
   ];

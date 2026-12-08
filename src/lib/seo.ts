@@ -23,14 +23,16 @@ export function buildMetadata(opts: {
   title: string;
   description: string;
   index?: boolean;
+  /** Articles: Open Graph type "article" with its dates. */
+  article?: { published: string; modified: string };
 }): Metadata {
-  const { locale, path, description, index = true } = opts;
+  const { locale, path, description, index = true, article } = opts;
   const title = fitTitle(opts.title);
   const canonical = urlFor(locale, path);
   const languages: Record<string, string> = Object.fromEntries(locales.map((l) => [l, urlFor(l, path)]));
   languages["x-default"] = urlFor("en", path);
   // OG image is looked up by path (no arbitrary text). The renderer has no Arabic shaping, so it uses the EN title.
-  const og = `${SITE_URL}/api/og?p=${encodeURIComponent(path)}`;
+  const og = ogImage(path);
   return {
     metadataBase: new URL(SITE_URL),
     title: { absolute: title },
@@ -38,7 +40,9 @@ export function buildMetadata(opts: {
     alternates: { canonical, languages },
     robots: index ? { index: true, follow: true } : { index: false, follow: true },
     openGraph: {
-      type: "website",
+      ...(article
+        ? { type: "article" as const, publishedTime: isoDate(article.published), modifiedTime: isoDate(article.modified) }
+        : { type: "website" as const }),
       url: canonical,
       siteName: site.brand,
       title,
@@ -57,6 +61,7 @@ export const ORG_ID = `${SITE_URL}/#org`;
 
 export function businessLd(locale: Locale) {
   const a = site.address;
+  const sameAs: string[] = [...site.sameAs, ...(site.gbpUrl ? [site.gbpUrl] : [])];
   return {
     "@context": "https://schema.org",
     "@type": ["Organization", "LocalBusiness", "WholesaleStore"],
@@ -96,7 +101,7 @@ export function businessLd(locale: Locale) {
         }
       : {}),
     ...(site.trn ? { vatID: site.trn } : {}),
-    ...(site.sameAs.length ? { sameAs: site.sameAs } : {}),
+    ...(sameAs.length ? { sameAs } : {}),
   };
 }
 
@@ -158,3 +163,29 @@ export function pageListLd(items: { name: string; url: string }[]) {
     itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, url: it.url })),
   };
 }
+
+/** News article. Author and publisher are the company (no personal names on the site). */
+export function articleLd(o: { url: string; headline: string; description: string; locale: Locale; published: string; modified: string; image: string }) {
+  const org = { "@type": "Organization", "@id": ORG_ID, name: site.brand, url: SITE_URL, logo: { "@type": "ImageObject", url: `${SITE_URL}/brand/logo.svg` } };
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": `${o.url}#article`,
+    mainEntityOfPage: { "@id": `${o.url}#webpage` },
+    url: o.url,
+    headline: o.headline.length > 110 ? `${o.headline.slice(0, 109)}…` : o.headline,
+    description: o.description,
+    inLanguage: o.locale === "ar" ? "ar-AE" : "en-AE",
+    datePublished: o.published,
+    dateModified: o.modified,
+    image: [o.image],
+    author: org,
+    publisher: org,
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+  };
+}
+
+/** A date-only ISO string as UAE midday (schema.org wants a time zone), or a full timestamp as is. */
+export const isoDate = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d}T12:00:00+04:00` : d);
+
+export const ogImage = (path: string) => `${SITE_URL}/api/og?p=${encodeURIComponent(path)}`;

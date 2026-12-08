@@ -173,7 +173,7 @@ export const contact: L<StaticPage & { labels: Record<string, string>; formHeadi
       { q: "Can I visit your office?", a: "Yes, by appointment. Call or WhatsApp first so the right engineer is available. Our address is Saif Suite X4-57, SAIF Zone, Sharjah." },
       { q: "Which email should I use?", a: "sales@ataswg.com for quotations and orders, info@ataswg.com for everything else." },
     ],
-    labels: { phone: "Phone", whatsapp: "WhatsApp", sales: "Quotations & orders", info: "General enquiries", address: "Address" },
+    labels: { phone: "Phone", whatsapp: "WhatsApp", sales: "Quotations & orders", info: "General enquiries", address: "Address", gbp: "Google Business Profile", gbpLink: "Directions on Google Maps" },
     formHeading: "Send us a message",
     mapLoad: "Show map",
     mapNote: "Loads Google Maps (Google may set cookies).",
@@ -187,7 +187,7 @@ export const contact: L<StaticPage & { labels: Record<string, string>; formHeadi
       { q: "هل يمكنني زيارة مكتبكم؟", a: "نعم، بموعد مسبق. اتصل أو راسلنا عبر واتساب أولاً ليكون المهندس المختص متاحاً. عنواننا: سيف سويت X4-57، سيف زون، الشارقة." },
       { q: "أي بريد إلكتروني أستخدم؟", a: "sales@ataswg.com لعروض الأسعار والطلبات، وinfo@ataswg.com لأي استفسار آخر." },
     ],
-    labels: { phone: "الهاتف", whatsapp: "واتساب", sales: "عروض الأسعار والطلبات", info: "الاستفسارات العامة", address: "العنوان" },
+    labels: { phone: "الهاتف", whatsapp: "واتساب", sales: "عروض الأسعار والطلبات", info: "الاستفسارات العامة", address: "العنوان", gbp: "ملف النشاط التجاري على Google", gbpLink: "الاتجاهات على خرائط Google" },
     formHeading: "أرسل لنا رسالة",
     mapLoad: "عرض الخريطة",
     mapNote: "يحمّل خرائط Google (قد تضع Google ملفات تعريف الارتباط).",
@@ -335,7 +335,7 @@ export const privacy: L<StaticPage & { updated: string }> = {
   en: {
     h1: "Privacy notice",
     intro: "This notice explains what personal data ATA collects through ataswg.com, why, how long we keep it and how to contact us about it.",
-    updated: "Last updated: 7 December 2026",
+    updated: "Last updated: 8 December 2026",
     sections: [
       { heading: "Who we are", paragraphs: ["AL TAQA AL MALAWNA GENERATORS & SWITCHGEAR SOLUTIONS (FZC), Saif Suite X4-57, SAIF Zone, Sharjah, UAE, P.O. Box 120144. Contact: info@ataswg.com."] },
       {
@@ -368,9 +368,16 @@ export const privacy: L<StaticPage & { updated: string }> = {
         ],
       },
       {
+        heading: "Analytics",
+        paragraphs: [
+          "We count visits with Vercel Web Analytics, which uses no cookies and reports only aggregated figures such as page views, countries and device types. Query strings are removed from the addresses it records, except campaign tags.",
+          "When Google Analytics 4 is switched on, it runs only after you click “Accept analytics” in the cookie banner. It then records which pages you visit and whether you sent an enquiry or tapped a call, WhatsApp or email button. Advertising features and Google signals are off. If you reject, no Google Analytics code is loaded.",
+        ],
+      },
+      {
         heading: "Cookies",
         paragraphs: [
-          "We set one first-party cookie (ata_utm, 90 days) that remembers the campaign you arrived from so we can attribute enquiries. Your theme choice is stored in your browser. The map on the contact page loads only when you click it, and Google may then set its own cookies.",
+          "We set one first-party cookie (ata_utm, 90 days) that remembers the campaign you arrived from so we can attribute enquiries, and one (ata_consent, 180 days) that remembers your analytics choice. If you accept analytics, Google Analytics sets its own cookies (_ga and _ga_*). You can change your choice at any time with “Cookie settings” at the bottom of every page; rejecting removes those cookies. Your theme choice is stored in your browser. The map on the contact page loads only when you click it, and Google may then set its own cookies.",
         ],
       },
       { heading: "Your choices", paragraphs: ["Email info@ataswg.com to access, correct or delete your data, or to object to its use. We reply within a reasonable time."] },
@@ -384,7 +391,7 @@ export const privacy: L<StaticPage & { updated: string }> = {
   ar: {
     h1: "إشعار الخصوصية",
     intro: "يوضح هذا الإشعار البيانات الشخصية التي تجمعها ATA عبر موقع ataswg.com وسبب جمعها ومدة الاحتفاظ بها وكيفية التواصل معنا بشأنها.",
-    updated: "آخر تحديث: 7 ديسمبر 2026",
+    updated: "آخر تحديث: 8 ديسمبر 2026",
     sections: [
       { heading: "من نحن", paragraphs: ["الطاقة الملونة جينيريتورز اند سويتشجير سوليوشنز (ش.م.ح)، سيف سويت X4-57، المنطقة الحرة لمطار الشارقة الدولي، الشارقة، الإمارات، ص.ب 120144. للتواصل: info@ataswg.com."] },
       {
@@ -417,9 +424,16 @@ export const privacy: L<StaticPage & { updated: string }> = {
         ],
       },
       {
+        heading: "التحليلات",
+        paragraphs: [
+          "نحصي الزيارات باستخدام Vercel Web Analytics، وهي خدمة لا تستخدم ملفات تعريف الارتباط وتعرض أرقاماً إجمالية فقط مثل عدد مشاهدات الصفحات والدول وأنواع الأجهزة. وتُحذف من العناوين المسجلة كل المعاملات بعد علامة الاستفهام باستثناء وسوم الحملات.",
+          "عند تفعيل Google Analytics 4، لا يعمل إلا بعد النقر على «قبول التحليلات» في شريط ملفات تعريف الارتباط. وعندها يسجّل الصفحات التي تزورها، وهل أرسلت استفساراً أو نقرت على زر الاتصال أو واتساب أو البريد الإلكتروني. ميزات الإعلانات وإشارات Google معطّلة، وإن اخترت الرفض فلا تُحمَّل أي شيفرة من Google Analytics.",
+        ],
+      },
+      {
         heading: "ملفات تعريف الارتباط",
         paragraphs: [
-          "نضع ملف تعريف ارتباط واحداً خاصاً بنا (ata_utm لمدة 90 يوماً) يتذكر الحملة التي وصلت منها لنعرف مصدر الاستفسارات. يُحفظ اختيارك للمظهر في متصفحك. لا تُحمَّل الخريطة في صفحة التواصل إلا عند النقر عليها، وقد تضع Google حينها ملفاتها الخاصة.",
+          "نضع ملف تعريف ارتباط خاصاً بنا (ata_utm لمدة 90 يوماً) يتذكر الحملة التي وصلت منها لنعرف مصدر الاستفسارات، وملفاً آخر (ata_consent لمدة 180 يوماً) يتذكر اختيارك بشأن التحليلات. إن قبلت التحليلات تضع Google Analytics ملفاتها الخاصة (_ga و_ga_*). يمكنك تغيير اختيارك في أي وقت من «إعدادات ملفات تعريف الارتباط» أسفل كل صفحة، والرفض يحذف هذه الملفات. يُحفظ اختيارك للمظهر في متصفحك. لا تُحمَّل الخريطة في صفحة التواصل إلا عند النقر عليها، وقد تضع Google حينها ملفاتها الخاصة.",
         ],
       },
       { heading: "خياراتك", paragraphs: ["راسل info@ataswg.com للاطلاع على بياناتك أو تصحيحها أو حذفها أو الاعتراض على استخدامها، وسنرد خلال مدة معقولة."] },

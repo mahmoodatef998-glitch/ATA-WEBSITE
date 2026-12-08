@@ -12,7 +12,16 @@ export function GET(req: Request) {
   const p = new URL(req.url).searchParams.get("p") ?? "/";
   const r = routeFor(p) ?? routeFor("/")!;
   const title = r.meta.en.title;
-  const label = r.kind === "child" ? (r.path.startsWith("/cables") ? "Cables & Wires" : "Switchgear & Panels") : r.kind === "tool" ? "Free engineering tool" : "Switchgear · Control panels · Cables";
+  const label =
+    r.kind === "child"
+      ? r.path.startsWith("/cables")
+        ? "Cables & Wires"
+        : "Switchgear & Panels"
+      : r.kind === "tool"
+        ? "Free engineering tool"
+        : r.kind === "article"
+          ? "Technical article"
+          : "Switchgear · Control panels · Cables";
 
   return new ImageResponse(
     (

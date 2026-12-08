@@ -4,6 +4,7 @@ import { JsonLd } from "./JsonLd";
 import { ChevronIcon } from "@/components/ui/icons";
 
 export function FaqBlock({ heading, faqs }: { heading: string; faqs: Faq[] }) {
+  if (!faqs.length) return null;
   return (
     <section aria-labelledby="faq" className="mt-12">
       <h2 id="faq" className="text-2xl font-bold text-heading">{heading}</h2>

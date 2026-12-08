@@ -11,6 +11,8 @@ export type Section = {
   paragraphs?: string[];
   bullets?: string[];
   table?: Table;
+  /** Paragraphs after the bullets/table (e.g. a worked result after its steps). */
+  outro?: string[];
 };
 
 export type Meta = { title: string; description: string };
@@ -52,5 +54,20 @@ export type Standalone = {
 export type Hub = {
   path: string;
   art: Art;
+  content: L<TopicPage>;
+};
+
+/** A git-tracked article (news). Staff-written articles live in Supabase instead. */
+export type Article = {
+  slug: string;
+  /** ISO dates (YYYY-MM-DD). */
+  published: string;
+  updated?: string;
+  art: Art;
+  /** Site paths the article supports, shown as related links (≥4). The first one is the main topic. */
+  related: string[];
+  /** ⚠️ regulatory/tariff topic: stays unpublished until the owner's review is recorded here. */
+  needsReview?: boolean;
+  reviewedOn?: string;
   content: L<TopicPage>;
 };

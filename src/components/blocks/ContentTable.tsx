@@ -3,7 +3,8 @@ import type { Table } from "@/content/types";
 export function ContentTable({ table }: { table: Table }) {
   return (
     <figure className="my-6">
-      <div className="overflow-x-auto rounded-card border border-border">
+      {/* Focusable so keyboard users can scroll a table wider than the screen. */}
+      <div tabIndex={0} role="region" aria-label={table.caption} className="overflow-x-auto rounded-card border border-border focus-visible:outline-2 focus-visible:outline-brand-500">
         <table className="w-full min-w-[32rem] border-collapse text-start text-sm">
           <caption className="bg-surface px-4 py-3 text-start text-sm font-semibold text-heading">{table.caption}</caption>
           <thead>

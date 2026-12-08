@@ -27,7 +27,8 @@
     "more": "More",
     "allIndustries": "All industries",
     "allLocations": "All service areas",
-    "allBrands": "All brands"
+    "allBrands": "All brands",
+    "news": "Articles"
   },
   "cta": {
     "sendBoq": "Send your BOQ",
@@ -55,7 +56,15 @@
     "onThisPage": "On this page",
     "rfqHeading": "What to include in your RFQ",
     "placeholderArt": "Illustration",
-    "indicative": "Indicative only"
+    "indicative": "Indicative only",
+    "article": "Technical article",
+    "published": "Published {date}",
+    "updated": "Updated {date}",
+    "minRead": "{n} min read",
+    "latestArticles": "Latest articles",
+    "latestIntro": "Guides for consultants, contractors and facility teams.",
+    "allArticles": "All articles",
+    "readArticle": "Read the article"
   },
   "footer": {
     "company": "Company",
@@ -67,6 +76,7 @@
     "licence": "SAIF Zone Commercial Licence No. {number}",
     "poBox": "P.O. Box {box}",
     "trn": "TRN {trn}",
+    "gbp": "Find us on Google Maps",
     "rights": "© {year} {name}. All rights reserved."
   },
   "form": {
@@ -249,5 +259,13 @@
       "sync": "Synchronizing",
       "none": "None"
     }
+  },
+  "consent": {
+    "label": "Cookie choice",
+    "body": "We use Google Analytics cookies to see which pages help visitors, only if you agree. Basic, cookie-free visit counts run either way.",
+    "accept": "Accept analytics",
+    "reject": "Reject",
+    "privacy": "Privacy notice",
+    "settings": "Cookie settings"
   }
 }

@@ -12,7 +12,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
       NEXT_TELEMETRY_DISABLED: 1
       NEXT_PUBLIC_SITE_URL: https://www.ataswg.com
@@ -30,8 +30,23 @@ jobs:
       - run: npm run build
       - name: Admin e2e (geo-lock, auto-ban, CRUD) against a fake Supabase
         run: npm run check:admin
-      - name: Link check (built site)
+      - name: Start built site
         run: |
-          npx next start -p 3100 &
+          nohup npx next start -p 3100 > next-start.log 2>&1 &
           for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3100/en && break; sleep 1; done
-          BASE_URL=http://localhost:3100 npm run check:links
+      - name: Link check (built site)
+        run: BASE_URL=http://localhost:3100 npm run check:links
+      - name: Install Chromium for axe
+        run: npx playwright install --with-deps chromium
+      - name: Accessibility (axe, WCAG 2.1 AA, EN/AR, light/dark)
+        run: BASE_URL=http://localhost:3100 npm run check:a11y
+      - name: Lighthouse CI (mobile; Perf ≥ 90, A11y ≥ 95, BP ≥ 95, SEO 100, LCP ≤ 2 s, CLS ≤ 0.05)
+        run: npm run check:lighthouse
+      - name: Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: .lighthouseci/
+          if-no-files-found: ignore
+          retention-days: 14

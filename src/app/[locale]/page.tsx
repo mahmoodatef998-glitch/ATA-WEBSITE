@@ -17,6 +17,8 @@ import { site, waLink } from "@/lib/site";
 import { urlFor, webPageLd } from "@/lib/seo";
 import { pageMeta } from "@/content/pages";
 import { familyByKey } from "@/content/families";
+import { ArticleCards } from "@/components/blocks/ArticleCards";
+import { articleCards } from "@/lib/articles";
 
 type P = { params: Promise<{ locale: string }> };
 
@@ -32,6 +34,7 @@ export default async function Home({ params }: P) {
   const tc = await getTranslations({ locale, namespace: "common" });
   const ts = await getTranslations({ locale, namespace: "showcase" });
   const tp = await getTranslations({ locale, namespace: "pages" });
+  const latest = await articleCards(locale, 3);
 
   const featured = [
     ...switchgearTypes.map((e) => ({ e, base: "/switchgear" })),
@@ -63,7 +66,7 @@ export default async function Home({ params }: P) {
       <div className="relative overflow-hidden border-b border-border bg-surface">
         <div className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:linear-gradient(var(--color-brand-700)_1px,transparent_1px),linear-gradient(90deg,var(--color-brand-700)_1px,transparent_1px)] [background-size:32px_32px]" aria-hidden="true" />
         <Container className="relative grid items-center gap-10 py-12 lg:grid-cols-[1.25fr_1fr] lg:py-20">
-          <div className="animate-rise">
+          <div>
             <Eyebrow>{c.eyebrow}</Eyebrow>
             <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-heading sm:text-5xl">{c.h1}</h1>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{c.intro}</p>
@@ -196,6 +199,26 @@ export default async function Home({ params }: P) {
           </div>
         </Container>
       </Section>
+
+      {/* Latest articles */}
+      {latest.length > 0 && (
+        <Section>
+          <Container>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 className="text-3xl font-bold text-heading">{tc("latestArticles")}</h2>
+                <p className="mt-2 text-muted">{tc("latestIntro")}</p>
+              </div>
+              <Link href="/news" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
+                {tc("allArticles")} <ArrowIcon className="h-4 w-4" />
+              </Link>
+            </div>
+            <div className="mt-8">
+              <ArticleCards locale={locale} cards={latest} cta={tc("readArticle")} headingLevel={3} />
+            </div>
+          </Container>
+        </Section>
+      )}
 
       <Container>
         <FaqBlock heading={tc("faq")} faqs={c.faqs} />

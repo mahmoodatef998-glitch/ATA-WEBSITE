@@ -1,6 +1,10 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidateTag } from "next/cache";
+import { allArticles } from "@/content/articles";
+import { ARTICLES_TAG } from "@/lib/articles";
+import { pingIndexNow } from "@/lib/indexnow";
 import { z } from "zod";
 import { db, supabaseConfigured, SupabaseError } from "@/lib/supabase/rest";
 import { logEvent, requireAdmin } from "@/lib/admin/auth";
@@ -31,6 +35,8 @@ export async function saveArticle(form: FormData) {
   const parsed = schema.safeParse({ ...Object.fromEntries(form), needs_review: form.get("needs_review") === "on", published: form.get("published") === "on" });
   if (!parsed.success) redirect(`${back}?err=invalid`);
   const d = parsed.data;
+  // Git articles own their slugs (/news/<slug> would show the git article, never this one).
+  if (allArticles.some((a) => a.slug === d.slug)) redirect(`${back}?err=slugsite`);
   const prev = isUuid(id) ? await getArticle(id) : null;
   if (isUuid(id) && !prev) redirect("/admin/articles?err=notfound");
   const faqEn = parseFaqText(d.faq_en);
@@ -73,6 +79,14 @@ export async function saveArticle(form: FormData) {
     throw e;
   }
   await logEvent(prev ? "article_update" : "article_create", { actor: s.u, target, meta: { published } });
+  // Public pages read articles through a cached select: refresh /news, the home page and the sitemap now.
+  revalidateTag(ARTICLES_TAG);
+  // IndexNow: the new URL when live, and the old one when it was unpublished or renamed (so it is recrawled as gone).
+  const changedUrls = [
+    ...(published ? [`/news/${d.slug}`] : []),
+    ...(prev?.published && (!published || prev.slug !== d.slug) ? [`/news/${prev.slug}`] : []),
+  ];
+  if (changedUrls.length) await pingIndexNow(changedUrls);
   redirect(`/admin/articles/${target}?${blocked ? "err=review" : "ok=saved"}`);
 }
 
@@ -90,7 +104,10 @@ export async function deleteArticle(form: FormData) {
   const s = await requireAdmin();
   const id = String(form.get("id") ?? "");
   if (!isUuid(id) || form.get("confirm") !== "on") redirect(`/admin/articles/${isUuid(id) ? id : ""}?err=invalid`);
+  const prev = await getArticle(id);
   await db.remove("articles", eq("id", id));
   await logEvent("article_delete", { actor: s.u, target: id });
+  revalidateTag(ARTICLES_TAG);
+  if (prev?.published) await pingIndexNow([`/news/${prev.slug}`]);
   redirect("/admin/articles?ok=deleted");
 }

@@ -74,6 +74,18 @@ export const pageMeta = {
         "أنشئ طلب عرض سعر منظماً للوحة MDB أو SMDB أو MCC أو ATS أو لوحة تحكم بخطوات قليلة: القاطع الرئيسي والمخارج والعلامة والحماية، ثم ارفع المخطط أو الكميات.",
     },
   },
+  news: {
+    en: {
+      title: "Switchgear & Cable Articles: Guides for UAE Projects",
+      description:
+        "Practical guides on LV switchgear, control panels and power cables for UAE consultants, contractors and facility teams: panel types, sizing and RFQs.",
+    },
+    ar: {
+      title: "مقالات اللوحات الكهربائية والكابلات لمشاريع الإمارات",
+      description:
+        "أدلة عملية عن لوحات الجهد المنخفض ولوحات التحكم وكابلات القوى للاستشاريين والمقاولين وفرق الصيانة في الإمارات: أنواع اللوحات والمقاسات والفصل الداخلي.",
+    },
+  },
   privacy: {
     en: {
       title: "Privacy Notice: How ATA Handles Your Personal Data",

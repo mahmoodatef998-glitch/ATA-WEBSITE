@@ -41,7 +41,7 @@ export default async function Contact({ params }: P) {
             <span><span className="block text-sm text-muted">{c.labels.phone}</span><span dir="ltr" className="font-semibold">{site.phone.display}</span></span>
           </a>
           <a href={waLink()} data-track="whatsapp" data-label="contact" target="_blank" rel="nofollow noopener" className={card}>
-            <WhatsAppIcon className="mt-0.5 h-5 w-5 text-[#128C4A]" />
+            <WhatsAppIcon className="mt-0.5 h-5 w-5 text-[#0E7A3E] dark:text-[#4ADE80]" />
             <span><span className="block text-sm text-muted">{c.labels.whatsapp}</span><span dir="ltr" className="font-semibold">{site.phone.display}</span></span>
           </a>
           <a href={`mailto:${site.email.sales}`} className={card}>
@@ -60,6 +60,12 @@ export default async function Contact({ params }: P) {
               <span className="block text-sm">{locale === "ar" ? "ص.ب" : "P.O. Box"} {a.poBox}</span>
             </address>
           </div>
+          {site.gbpUrl && (
+            <a href={site.gbpUrl} target="_blank" rel="noopener" className={card}>
+              <PinIcon className="mt-0.5 h-5 w-5 text-brand-500" />
+              <span><span className="block text-sm text-muted">{c.labels.gbp}</span><span className="font-semibold">{c.labels.gbpLink}</span></span>
+            </a>
+          )}
           <MapFacade src={a.mapEmbedUrl} title={`${site.brand} · SAIF Zone`} loadLabel={c.mapLoad} note={c.mapNote} />
         </div>
         <section aria-labelledby="form-h" className="rounded-card border border-border bg-elevated p-5 sm:p-6">

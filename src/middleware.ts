@@ -7,8 +7,11 @@ import { blockIp, isBlocked } from "@/lib/security/ip-block";
 import { clientIp, hashIp } from "@/lib/security/hash";
 import { hit } from "@/lib/security/rate-limit";
 import { SESSION_COOKIE, adminCountryAllowed, sessionSecret, verifySession } from "@/lib/admin/session";
+import { indexNowKey } from "@/lib/indexnow-key";
+import { SITE_URL } from "@/lib/site";
 
 const intl = createIntlMiddleware(routing);
+const CANONICAL_HOST = new URL(SITE_URL).host;
 
 const notFound = () => new NextResponse("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
 
@@ -30,6 +33,12 @@ export default async function middleware(req: NextRequest, event: NextFetchEvent
     return notFound();
   }
 
+  // IndexNow ownership file: /<INDEXNOW_KEY>.txt returns the key (any other *.txt falls through to a 404).
+  const key = indexNowKey();
+  if (key && pathname === `/${key}.txt`) {
+    return new NextResponse(key, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+  }
+
   // 3. Admin: UAE-only (404 elsewhere), then a valid session for everything but the login page.
   if (/^\/admin(\/|$)/.test(pathname)) return admin(req, pathname);
 
@@ -45,6 +54,10 @@ export default async function middleware(req: NextRequest, event: NextFetchEvent
 
   const res = intl(req); // next-intl forwards req.headers to the render
   res.headers.set("Content-Security-Policy", csp);
+  // Production answers on *.vercel.app too: only the canonical host may be indexed.
+  if (process.env.VERCEL_ENV === "production" && req.headers.get("host") !== CANONICAL_HOST) {
+    res.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
   return res;
 }
 
@@ -73,6 +86,6 @@ async function admin(req: NextRequest, pathname: string) {
 export const config = {
   // Everything except Next internals and files with an extension (static assets), plus probe-looking files.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|robots.txt|sitemap.xml|manifest.webmanifest|llms.txt|brand/|art/).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|robots.txt|sitemap.xml|manifest.webmanifest|llms.txt|brand/|art/|fonts/).*)",
   ],
 };

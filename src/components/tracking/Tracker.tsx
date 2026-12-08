@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid"];
 const COOKIE = "ata_utm";
@@ -39,6 +40,8 @@ export function Tracker({ locale, waTemplate }: { locale: string; waTemplate: st
       }
       const body = JSON.stringify({ type, label: a.dataset.label ?? "", page: location.pathname, locale });
       navigator.sendBeacon?.("/api/track", new Blob([body], { type: "application/json" }));
+      // GA4 (only after consent): one event for every call / WhatsApp / email click.
+      trackEvent("contact_click", { method: type ?? "", label: a.dataset.label ?? "" });
     };
     document.addEventListener("click", onClick, { capture: true });
     return () => document.removeEventListener("click", onClick, { capture: true });

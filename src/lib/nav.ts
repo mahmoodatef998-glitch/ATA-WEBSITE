@@ -1,6 +1,7 @@
 import type { Locale } from "@/i18n/routing";
 import type { L } from "@/content/types";
 import { families, familyByKey, standalones } from "@/content/families";
+import { articles, articlePath } from "@/content/articles";
 
 export type NavLink = { href: string; label: string };
 
@@ -21,6 +22,7 @@ const FIXED: Record<string, L> = {
   "/request-quote": { en: "Request a quote", ar: "اطلب عرض سعر" },
   "/contact": { en: "Contact ATA", ar: "تواصل مع ATA" },
   "/about": { en: "About ATA", ar: "من نحن" },
+  "/news": { en: "Articles", ar: "المقالات" },
   "/tools/cable-size-calculator": { en: "Cable size calculator", ar: "حاسبة مقاس الكابل" },
   "/tools/panel-rfq-builder": { en: "Panel RFQ builder", ar: "منشئ طلب عرض سعر اللوحة" },
   "/privacy": { en: "Privacy notice", ar: "إشعار الخصوصية" },
@@ -32,6 +34,8 @@ export function labelFor(path: string, l: Locale): string {
   if (FIXED[path]) return FIXED[path][l];
   const s = standalones.find((x) => x.path === path);
   if (s) return s.content[l].navLabel;
+  const a = articles.find((x) => articlePath(x.slug) === path);
+  if (a) return a.content[l].navLabel;
   for (const f of families) {
     if (f.hub.path === path) return f.hub.content[l].navLabel;
     const e = f.entries.find((x) => `${f.hub.path}/${x.slug}` === path);
@@ -44,6 +48,8 @@ export function labelFor(path: string, l: Locale): string {
 export function summaryFor(path: string, l: Locale): string | undefined {
   const s = standalones.find((x) => x.path === path);
   if (s) return s.content[l].summary;
+  const a = articles.find((x) => articlePath(x.slug) === path);
+  if (a) return a.content[l].summary;
   for (const f of families) {
     if (f.hub.path === path) return f.hub.content[l].summary;
     const e = f.entries.find((x) => `${f.hub.path}/${x.slug}` === path);

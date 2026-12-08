@@ -31,6 +31,9 @@ ${group((p) => p.startsWith("/cables"))}
 ## Tools
 ${group((p) => p.startsWith("/tools"))}
 
+## Articles
+${group((p) => p.startsWith("/news/"))}
+
 ## Company
 ${group((p) => ["/", "/about", "/contact", "/request-quote"].includes(p))}
 `;

@@ -39,6 +39,17 @@ export const db = {
     const res = await check(await fetch(`${URL_}/rest/v1/${table}?${query}`, { headers: headers(), cache: "no-store", signal }));
     return (await res.json()) as T[];
   },
+  /** Public-page read through Next's data cache, invalidated with revalidateTag(tag). */
+  async selectCached<T = unknown>(table: string, query: string, opts: { tags: string[]; revalidate: number; timeoutMs?: number }): Promise<T[]> {
+    const res = await check(
+      await fetch(`${URL_}/rest/v1/${table}?${query}`, {
+        headers: headers(),
+        next: { tags: opts.tags, revalidate: opts.revalidate },
+        signal: AbortSignal.timeout(opts.timeoutMs ?? 2500),
+      }),
+    );
+    return (await res.json()) as T[];
+  },
   /** Rows plus the exact total (PostgREST `Prefer: count=exact` → Content-Range "0-24/123"). */
   async selectWithCount<T = unknown>(table: string, query: string): Promise<{ rows: T[]; total: number }> {
     const res = await check(

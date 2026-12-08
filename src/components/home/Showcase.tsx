@@ -37,25 +37,27 @@ export function Showcase({ slides, label, pauseLabel, playLabel }: { slides: Sli
       onBlur={(e) => !root.current?.contains(e.relatedTarget as Node) && setPaused(false)}
       className="grid gap-4 lg:grid-cols-[16rem_1fr]"
     >
-      <div className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible" role="tablist" aria-label={label}>
-        {slides.map((s, n) => (
-          <button
-            key={s.key}
-            type="button"
-            role="tab"
-            id={`sc-tab-${s.key}`}
-            aria-selected={n === i}
-            aria-controls={`sc-panel-${s.key}`}
-            onClick={() => setI(n)}
-            className={cn(
-              "relative min-h-11 shrink-0 overflow-hidden rounded-lg border px-4 py-2 text-start text-sm font-semibold transition",
-              n === i ? "border-brand-500 bg-elevated text-heading shadow-sm" : "border-transparent text-muted hover:text-fg",
-            )}
-          >
-            {s.tab}
-            {n === i && !paused && !userPaused && <span key={i} className="absolute inset-x-0 bottom-0 h-0.5 origin-left animate-progress bg-volt-400 rtl:origin-right" aria-hidden="true" />}
-          </button>
-        ))}
+      <div className="flex min-w-0 gap-2 lg:flex-col">
+        <div className="flex min-w-0 gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible" role="tablist" aria-label={label}>
+          {slides.map((s, n) => (
+            <button
+              key={s.key}
+              type="button"
+              role="tab"
+              id={`sc-tab-${s.key}`}
+              aria-selected={n === i}
+              aria-controls={`sc-panel-${s.key}`}
+              onClick={() => setI(n)}
+              className={cn(
+                "relative min-h-11 shrink-0 overflow-hidden rounded-lg border px-4 py-2 text-start text-sm font-semibold transition",
+                n === i ? "border-brand-500 bg-elevated text-heading shadow-sm" : "border-transparent text-muted hover:text-fg",
+              )}
+            >
+              {s.tab}
+              {n === i && !paused && !userPaused && <span key={i} className="absolute inset-x-0 bottom-0 h-0.5 origin-left animate-progress bg-volt-400 rtl:origin-right" aria-hidden="true" />}
+            </button>
+          ))}
+        </div>
         <button type="button" onClick={() => setUserPaused((p) => !p)} className="min-h-11 shrink-0 px-4 text-start text-xs text-muted underline">
           {userPaused ? playLabel : pauseLabel}
         </button>

@@ -33,8 +33,13 @@ export async function TopicView(props: {
   extraLd?: object[];
   /** Rendered after the sections/RFQ list, before brands and FAQ (e.g. an enquiry form). */
   slot?: ReactNode;
+  /** Shown under the H1 (e.g. an article's dates). */
+  heroNote?: ReactNode;
+  /** Renders section paragraphs and bullets (articles: inline and auto links). Called in document order. */
+  text?: (s: string) => ReactNode;
 }) {
   const { locale, page } = props;
+  const txt = props.text ?? ((s: string) => s);
   const t = await getTranslations({ locale, namespace: "common" });
   const tc = await getTranslations({ locale, namespace: "cta" });
 
@@ -42,12 +47,13 @@ export async function TopicView(props: {
     <>
       <div className="border-b border-border bg-surface">
         <Container className="grid items-center gap-8 py-10 lg:grid-cols-[1.3fr_1fr] lg:py-14">
-          <div className="animate-rise">
+          <div>
             <Breadcrumbs locale={locale} items={props.crumbs} />
             <div className="mt-6">
               <Eyebrow>{props.eyebrow}</Eyebrow>
             </div>
             <h1 className="text-3xl font-extrabold tracking-tight text-heading sm:text-4xl">{page.h1}</h1>
+            {props.heroNote}
             <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{page.intro}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/request-quote" className={buttonClass("primary")}>
@@ -91,15 +97,16 @@ export async function TopicView(props: {
           {page.sections.map((s, i) => (
             <section key={s.heading} aria-labelledby={slugify(s.heading, i)}>
               <h2 id={slugify(s.heading, i)}>{s.heading}</h2>
-              {s.paragraphs?.map((p) => <p key={p.slice(0, 32)}>{p}</p>)}
+              {s.paragraphs?.map((p) => <p key={p.slice(0, 32)}>{txt(p)}</p>)}
               {s.bullets && (
                 <ul>
                   {s.bullets.map((b) => (
-                    <li key={b.slice(0, 32)}>{b}</li>
+                    <li key={b.slice(0, 32)}>{txt(b)}</li>
                   ))}
                 </ul>
               )}
               {s.table && <ContentTable table={s.table} />}
+              {s.outro?.map((p) => <p key={p.slice(0, 32)}>{txt(p)}</p>)}
             </section>
           ))}
 

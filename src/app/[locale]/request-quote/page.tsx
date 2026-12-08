@@ -50,7 +50,7 @@ export default async function RequestQuote({ params }: P) {
           </section>
           <div className="flex flex-col gap-2">
             <a href={waLink()} data-track="whatsapp" data-label="rfq-aside" target="_blank" rel="nofollow noopener" className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-elevated px-4 font-semibold hover:border-brand-500">
-              <WhatsAppIcon className="h-5 w-5 text-[#128C4A]" /> {tcta("whatsapp")}
+              <WhatsAppIcon className="h-5 w-5 text-[#0E7A3E] dark:text-[#4ADE80]" /> {tcta("whatsapp")}
             </a>
             <a href={telLink} data-track="call" data-label="rfq-aside" className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-elevated px-4 font-semibold hover:border-brand-500">
               <PhoneIcon className="h-5 w-5 text-brand-500" /> <span dir="ltr">{site.phone.display}</span>
