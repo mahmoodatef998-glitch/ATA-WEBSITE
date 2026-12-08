@@ -20,7 +20,7 @@ import { SITE_URL, site } from "@/lib/site";
 
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
 /** Arabic font is self-hosted (public/fonts, @font-face in globals.css) so only AR pages preload it. */
-const AR_PRELOAD = ["/fonts/plex-arabic-400.woff2", "/fonts/plex-arabic-700.woff2"];
+const AR_PRELOAD = ["/fonts/plex-arabic-400.woff2", "/fonts/plex-arabic-600.woff2", "/fonts/plex-arabic-700.woff2"];
 
 /** Search Console / Bing Webmaster ownership tags, only when their tokens are set (DNS verification needs neither). */
 const google = process.env.GOOGLE_SITE_VERIFICATION;

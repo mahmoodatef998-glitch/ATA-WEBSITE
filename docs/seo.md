@@ -48,7 +48,7 @@
 
 ## Performance and accessibility
 - Fonts: Inter via next/font; IBM Plex Sans Arabic self-hosted (`public/fonts`, Arabic glyphs only, 400/600/700)
-  and preloaded on AR pages only. Greek letters come from the system font. Don't animate hero text (it is the LCP).
+  preloaded on AR pages only, `font-display: optional` (a late font never shifts the layout). Greek letters come from the system font. Don't animate hero text (it is the LCP).
 - CI gates: Lighthouse mobile (`lighthouserc.json`) and axe (`npm run check:a11y`). See [launch.md](launch.md).
 
 ## Link check
