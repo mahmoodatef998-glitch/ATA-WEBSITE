@@ -73,3 +73,27 @@ export function totals(rows: SeoRow[]) {
   const weightedPos = impressions ? rows.reduce((s, r) => s + r.position * r.impressions, 0) / impressions : 0;
   return { queries: rows.length, clicks, impressions, ctr: impressions ? clicks / impressions : 0, position: Math.round(weightedPos * 10) / 10 };
 }
+
+/** One row per query: clicks and impressions summed over its pages, position impression-weighted, page = its top page. */
+export function byQuery(rows: SeoRow[]): SeoRow[] {
+  const m = new Map<string, { row: SeoRow; top: SeoRow; posSum: number; weight: number }>();
+  for (const r of rows) {
+    const w = Math.max(1, r.impressions);
+    const e = m.get(r.query);
+    if (!e) {
+      m.set(r.query, { row: { ...r }, top: r, posSum: r.position * w, weight: w });
+      continue;
+    }
+    e.row.clicks += r.clicks;
+    e.row.impressions += r.impressions;
+    e.posSum += r.position * w;
+    e.weight += w;
+    if (r.clicks > e.top.clicks || (r.clicks === e.top.clicks && r.impressions > e.top.impressions)) e.top = r;
+  }
+  return [...m.values()].map(({ row, top, posSum, weight }) => ({
+    ...row,
+    page: top.page,
+    ctr: row.impressions ? Math.round((row.clicks / row.impressions) * 10_000) / 10_000 : 0,
+    position: Math.round((posSum / weight) * 100) / 100,
+  }));
+}

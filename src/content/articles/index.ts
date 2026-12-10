@@ -3,36 +3,63 @@ import { mdbVsSmdbVsDb } from "./mdb-vs-smdb-vs-db";
 import { formsOfSeparation } from "./forms-of-separation";
 import { atsSizing } from "./ats-panel-sizing";
 import { cableSizing } from "./cable-sizing-uae";
+import { xlpeVsPvc } from "./xlpe-vs-pvc-armoured";
+import { amfAtsSync } from "./amf-ats-sync-panels";
+import { panelRfqChecklist } from "./panel-rfq-checklist";
 
 export const NEWS_PATH = "/news";
 export const articlePath = (slug: string) => `${NEWS_PATH}/${slug}`;
 
-/** Every git article, including ⚠️ drafts that wait for the owner's review. Order = display order on equal dates. */
+/**
+ * Every git article: live, scheduled (future `published`, UAE date) and ⚠️ drafts that wait for the
+ * owner's review. Order = display order on equal dates.
+ */
 export const allArticles: Article[] = [
+  panelRfqChecklist,
+  amfAtsSync,
+  xlpeVsPvc,
   cableSizing,
   atsSizing,
   formsOfSeparation,
   mdbVsSmdbVsDb,
 ];
 
-/** Public articles, newest first. A ⚠️ article stays out until `reviewedOn` is set. */
-export const articles: Article[] = allArticles
-  .filter((a) => !a.needsReview || Boolean(a.reviewedOn))
-  .map((a, i) => ({ a, i }))
-  .sort((x, y) => y.a.published.localeCompare(x.a.published) || x.i - y.i)
-  .map(({ a }) => a);
+/** Today's date in the UAE (UTC+4, no DST) as YYYY-MM-DD: the day a scheduled article goes live. */
+export const uaeToday = (now = new Date()) => new Date(now.getTime() + 4 * 36e5).toISOString().slice(0, 10);
 
-export const articleBySlug = (slug: string) =>
-  articles.find((a) => a.slug === slug);
+/**
+ * Public on `now`: its `published` date has come (UAE time) and, for a ⚠️ article, the owner's
+ * review is recorded. Pages render per request, so a scheduled article appears on its date
+ * without a deploy (the daily cron then pings IndexNow).
+ */
+export const isLive = (a: Article, now = new Date()) =>
+  (!a.needsReview || Boolean(a.reviewedOn)) && a.published <= uaeToday(now);
+
+const newestFirst = (list: Article[]) =>
+  list
+    .map((a, i) => ({ a, i }))
+    .sort((x, y) => y.a.published.localeCompare(x.a.published) || x.i - y.i)
+    .map(({ a }) => a);
+
+/** Public articles on `now`, newest first. */
+export const liveArticles = (now = new Date()) => newestFirst(allArticles.filter((a) => isLive(a, now)));
+
+/** Written and reviewed, waiting for their date (oldest first). */
+export const scheduledArticles = (now = new Date()) =>
+  newestFirst(allArticles.filter((a) => (!a.needsReview || a.reviewedOn) && !isLive(a, now))).reverse();
+
+export const articleBySlug = (slug: string, now = new Date()) =>
+  liveArticles(now).find((a) => a.slug === slug);
+
+/** Any git article (live, scheduled or ⚠️ draft): database articles may not reuse these slugs. */
+export const isGitSlug = (slug: string) => allArticles.some((a) => a.slug === slug);
 
 /**
  * The one article a product page links to: one written about that page, else one about its
  * hub, else the newest. Keeps the "child → 1 article" internal-linking rule true as articles grow.
  */
-export function articleFor(
-  path: string,
-  hubPath?: string,
-): Article | undefined {
+export function articleFor(path: string, hubPath?: string, now = new Date()): Article | undefined {
+  const articles = liveArticles(now);
   return (
     articles.find((a) => a.related[0] === path) ??
     articles.find((a) => a.related.includes(path)) ??

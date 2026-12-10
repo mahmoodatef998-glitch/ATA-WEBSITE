@@ -4,11 +4,11 @@ import { Linker, MAX_AUTO, autoLinkMarkdown, explicitHrefs, plain } from "@/lib/
 import { localizeLinks } from "@/lib/articles";
 import { BREAKER_RATINGS, sizeCable, tabulatedRating, voltageDrop } from "@/lib/cable-calc";
 import { families } from "../families";
-import { allArticles, articleFor, articles } from ".";
+import { allArticles, articleFor, articlePath, isLive, liveArticles, scheduledArticles, uaeToday } from ".";
 import { ATS_ROWS } from "./ats-panel-sizing";
 import { CABLE_EXAMPLE } from "./cable-sizing-uae";
 
-const paths = new Set(getRoutes().map((r) => r.path));
+const paths = new Set(getRoutes({ includeScheduled: true }).map((r) => r.path));
 const L = ["en", "ar"] as const;
 
 describe("articles", () => {
@@ -22,7 +22,33 @@ describe("articles", () => {
   });
 
   it("keep ⚠️ articles out until the owner's review is recorded", () => {
-    for (const a of allArticles.filter((x) => x.needsReview && !x.reviewedOn)) expect(articles).not.toContain(a);
+    const far = new Date("2100-01-01T00:00:00Z");
+    for (const a of allArticles.filter((x) => x.needsReview && !x.reviewedOn)) expect(liveArticles(far)).not.toContain(a);
+  });
+
+  it("go live on their date in UAE time, not before", () => {
+    const a = { ...allArticles[0], published: "2026-12-14", needsReview: false };
+    expect(isLive(a, new Date("2026-12-13T19:59:59Z"))).toBe(false); // 23:59:59 in Dubai
+    expect(isLive(a, new Date("2026-12-13T20:00:00Z"))).toBe(true); // 00:00 in Dubai
+    expect(uaeToday(new Date("2026-12-13T20:00:00Z"))).toBe("2026-12-14");
+    const now = new Date("2026-12-10T08:00:00Z");
+    const live = liveArticles(now);
+    const scheduled = scheduledArticles(now);
+    for (const x of live) expect(x.published <= "2026-12-10").toBe(true);
+    for (const x of scheduled) expect(x.published > "2026-12-10").toBe(true);
+    expect(live.length + scheduled.length).toBe(allArticles.filter((x) => !x.needsReview || x.reviewedOn).length);
+    expect(getRoutes({ now }).some((r) => scheduled.some((x) => r.path === articlePath(x.slug)))).toBe(false);
+  });
+
+  it("never link to an article that goes live later than themselves", () => {
+    const bySlug = new Map(allArticles.map((a) => [articlePath(a.slug), a]));
+    for (const a of allArticles) {
+      const body = L.flatMap((l) => a.content[l].sections.flatMap((s) => [...(s.paragraphs ?? []), ...(s.bullets ?? []), ...(s.outro ?? [])]));
+      for (const href of [...a.related, ...explicitHrefs(body)]) {
+        const target = bySlug.get(href);
+        if (target) expect(target.published <= a.published && (!target.needsReview || target.reviewedOn), `${a.slug} → ${href}`).toBeTruthy();
+      }
+    }
   });
 
   it("only link to pages that exist, and only from paragraphs, bullets and outros", () => {

@@ -3,12 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import type { Article, TopicPage } from "@/content/types";
-import {
-  NEWS_PATH,
-  articleBySlug,
-  articlePath,
-  articles,
-} from "@/content/articles";
+import { NEWS_PATH, articleBySlug, articlePath } from "@/content/articles";
 import { TopicView } from "@/components/blocks/TopicView";
 import { RichText } from "@/components/blocks/RichText";
 import { Linker, autoLinkMarkdown, explicitHrefs } from "@/lib/autolink";
@@ -29,9 +24,9 @@ import { wordCount } from "@/lib/utils";
 
 type P = { params: Promise<{ locale: string; slug: string }> };
 
-// Git articles are known at build time; database articles render on demand.
-export const generateStaticParams = () =>
-  articles.map((a) => ({ slug: a.slug }));
+// Rendered per request: a scheduled git article goes live on its date (UAE) without a deploy,
+// and database articles appear when staff publish them.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { locale: l, slug } = await params;

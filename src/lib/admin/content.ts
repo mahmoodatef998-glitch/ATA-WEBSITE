@@ -1,7 +1,6 @@
 /** Admin reads for projects, articles, price list and SEO snapshots. Server only. */
 import { db } from "@/lib/supabase/rest";
 import { eq, qs, searchOr } from "./query";
-import type { SeoRow } from "./gsc";
 
 /** Public bucket for project photos (see migration 0002). */
 export const IMAGE_BUCKET = "project-images";
@@ -110,11 +109,3 @@ export async function getPrice(id: string) {
 
 export const allPrices = () => db.select<PriceRow>("price_list_items", "order=brand.asc.nullslast,sku.asc&limit=100000");
 
-/** The two most recent snapshot dates. */
-export async function snapshotDates(): Promise<string[]> {
-  const rows = await db.select<{ taken_on: string }>("seo_snapshots", "select=taken_on&order=taken_on.desc&limit=20000");
-  return [...new Set(rows.map((r) => r.taken_on))].slice(0, 2);
-}
-
-export const snapshotRows = (date: string) =>
-  db.select<SeoRow>("seo_snapshots", qs("select=query,page,clicks,impressions,ctr,position", eq("taken_on", date), "limit=50000"));

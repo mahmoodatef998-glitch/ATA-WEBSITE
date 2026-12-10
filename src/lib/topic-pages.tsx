@@ -8,14 +8,14 @@ import { familyByKey, type Family } from "@/content/families";
 import { TopicView } from "@/components/blocks/TopicView";
 import { itemListLd, pageListLd, urlFor } from "@/lib/seo";
 import { labelFor, summaryFor } from "@/lib/nav";
-import { articleFor, articlePath, articles } from "@/content/articles";
+import { articleFor, articlePath, liveArticles } from "@/content/articles";
 import { assertLocale, metaFor } from "@/lib/meta";
 
 const link = (href: string, l: Locale, withSummary = false) => ({ href, label: labelFor(href, l), summary: withSummary ? summaryFor(href, l) : undefined });
 
 /** Up to two articles written about a hub or its children. */
 const hubArticles = (f: Family) =>
-  articles
+  liveArticles()
     .filter((a) => a.related.some((p) => p === f.hub.path || p.startsWith(`${f.hub.path}/`)))
     .slice(0, 2)
     .map((a) => articlePath(a.slug));

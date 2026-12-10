@@ -15,3 +15,7 @@
 11. Google Business Profile for ATA.
 12. GA4: create a property (or give access) so `NEXT_PUBLIC_GA4_ID` can be set; or decide to launch with Vercel Analytics only.
 13. Old website URLs on ataswg.com, if there was one, so each gets a redirect (see docs/launch.md §9).
+14. Search Console: add the site's service account as a Restricted user on the ataswg.com property, so the daily
+    snapshot can run (docs/growth.md §1); and who receives the Monday routine and biweekly report (`REPORT_EMAIL_TO`).
+15. ⚠️ Articles #6 (APFC / DEWA-SEWA bills) and #12 (exporting from SAIF Zone): review the drafts when written;
+    #12 also needs the export markets (`site.scope.exportMarkets`).

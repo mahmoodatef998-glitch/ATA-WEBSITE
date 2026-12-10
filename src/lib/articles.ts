@@ -5,7 +5,7 @@
  */
 import type { Locale } from "@/i18n/routing";
 import type { Art, Faq } from "@/content/types";
-import { articleBySlug, articlePath, articles } from "@/content/articles";
+import { articlePath, isGitSlug, liveArticles } from "@/content/articles";
 import { db, supabaseConfigured } from "@/lib/supabase/rest";
 
 export const ARTICLES_TAG = "articles";
@@ -49,7 +49,7 @@ export async function dbArticles(): Promise<DbArticle[]> {
       },
     );
     return rows.filter(
-      (r) => r.body_en?.trim() && r.body_ar?.trim() && !articleBySlug(r.slug),
+      (r) => r.body_en?.trim() && r.body_ar?.trim() && !isGitSlug(r.slug),
     );
   } catch (e) {
     console.error(
@@ -61,7 +61,7 @@ export async function dbArticles(): Promise<DbArticle[]> {
 }
 
 export async function dbArticle(slug: string): Promise<DbArticle | null> {
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || articleBySlug(slug))
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || isGitSlug(slug))
     return null;
   return (await dbArticles()).find((a) => a.slug === slug) ?? null;
 }
@@ -86,7 +86,7 @@ export async function articleCards(
   l: Locale,
   limit?: number,
 ): Promise<ArticleCard[]> {
-  const git = articles.map((a) => ({
+  const git = liveArticles().map((a) => ({
     href: articlePath(a.slug),
     title: a.content[l].navLabel,
     summary: a.content[l].summary,

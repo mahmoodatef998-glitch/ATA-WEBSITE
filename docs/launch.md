@@ -20,6 +20,9 @@ Everything in `.env.example`. Launch-specific:
 | `NEXT_PUBLIC_GA4_ID` | `G-…`. Empty = no GA4 and no cookie banner |
 | `INDEXNOW_KEY` | `openssl rand -hex 16`. Served at `/<key>.txt` |
 | `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` | Only if not verifying by DNS |
+| `CRON_SECRET` | `openssl rand -hex 24`. Without it the daily and weekly jobs refuse to run |
+| `GSC_CLIENT_EMAIL`, `GSC_PRIVATE_KEY`, `GSC_PROPERTY` | Search Console service account (docs/growth.md §1) |
+| `REPORT_EMAIL_TO` | Who gets the Monday routine and the biweekly report. Defaults to `LEADS_EMAIL_TO` |
 
 `NEXT_PUBLIC_*` values are baked in at build time: redeploy after changing them.
 
@@ -28,7 +31,8 @@ Everything in `.env.example`. Launch-specific:
 2. Sitemaps → submit `https://www.ataswg.com/sitemap.xml` (all pages in EN and AR, plus published DB articles).
 3. URL Inspection → Request indexing: `/en`, `/ar`, `/en/switchgear`, `/ar/switchgear`, `/en/cables`,
    `/ar/cables`, `/en/request-quote`, `/en/news`.
-4. Settings → Users: add the owner as Owner.
+4. Settings → Users: add the owner as Owner, and the service account (`GSC_CLIENT_EMAIL`) with **Restricted**
+   permission for the daily pull (docs/growth.md).
 
 ## 4. Bing Webmaster Tools and IndexNow
 1. Import the site from Search Console (fastest), or add it and verify with `BING_SITE_VERIFICATION`.
@@ -78,6 +82,9 @@ Vercel Firewall on, Attack Challenge Mode ready to toggle (see `docs/admin.md`).
 - [ ] Send a test RFQ in EN and in AR → lead in `/admin` + email; a WhatsApp click shows in `/admin`
 - [ ] Banner: Reject → no `_ga` cookie; Accept → visit shows in GA4 Realtime
 - [ ] GSC: sitemap status "Success"; no "Excluded by noindex" on public pages
+- [ ] Vercel → Cron Jobs lists `/api/cron/daily` and `/api/cron/weekly`; run the daily one once ("Run") and
+      check `/admin/seo` shows "daily pull" (or, before GSC has data, `admin_events` has `cron_daily`)
+- [ ] Migration `0003_growth.sql` applied in Supabase (tables `seo_daily`, `seo_runs`, `report_log`)
 
 ## 9. If an older site lived on ataswg.com
 Before the DNS switch, export its URLs (old sitemap or GSC → Pages) and map each one to a live page in

@@ -1,13 +1,16 @@
 /**
  * End-to-end check of the admin against the production build (`npm run build` first):
  * UAE-only geo-lock, session gate, auto-ban after 5 failed logins, login/logout, and a CRUD
- * smoke test (leads, projects, articles, price import/export, SEO import).
- * Runs `next start` against an in-memory fake Supabase, so it needs no secrets or network.
+ * smoke test (leads, projects, articles, price import/export, SEO import), and the growth loop:
+ * the daily and weekly cron jobs (Search Console pull, emails, idempotency) and scheduled articles.
+ * Runs `next start` against an in-memory fake Supabase (which also fakes Google and Resend), so it
+ * needs no secrets or network.
  */
 import { spawn, type ChildProcess } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { generateKeyPairSync, randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
-import { createFakeSupabase } from "./fake-supabase";
+import { allArticles, articlePath, isLive, uaeToday } from "../src/content/articles";
+import { createFakeSupabase, type GscFixtureRow } from "./fake-supabase";
 
 const PORT = Number(process.env.ADMIN_CHECK_PORT ?? 3105);
 const FAKE_PORT = Number(process.env.ADMIN_CHECK_FAKE_PORT ?? 54329);
@@ -20,6 +23,17 @@ const TTL_MS = 300;
 const IP_GOOD = "198.51.100.20";
 const IP_BAD = "203.0.113.10";
 const AE = { "x-vercel-ip-country": "AE" };
+const CRON_SECRET = `cron-${randomBytes(12).toString("hex")}`;
+const RESEND_KEY = "re_test_key";
+const REPORT_TO = "growth-report@example.com";
+const google = generateKeyPairSync("rsa", { modulusLength: 2048 });
+const GSC_ROWS: GscFixtureRow[] = [
+  { keys: ["amf panel uae", "https://ataswg.com/en/switchgear/amf-panels"], clicks: 4, impressions: 300, ctr: 0.0133, position: 6.2 },
+  { keys: ["amf panel uae", "https://ataswg.com/en/switchgear/amf-panels#faq"], clicks: 1, impressions: 20, ctr: 0.05, position: 9 },
+  { keys: ["ups battery dubai", "https://ataswg.com/en"], clicks: 0, impressions: 120, ctr: 0, position: 38 },
+  { keys: ["كابلات مسلحة", "https://ataswg.com/ar/cables/armoured-cables"], clicks: 2, impressions: 90, ctr: 0.0222, position: 9.5 },
+  { keys: ["schneider vs abb breaker", "https://ataswg.com/en/switchgear"], clicks: 0, impressions: 45, ctr: 0, position: 24 },
+];
 
 let failures = 0;
 function check(ok: unknown, label: string, detail?: unknown) {
@@ -112,7 +126,12 @@ async function waitFor(url: string, ms = 60_000) {
 }
 
 async function main() {
-  const fake = createFakeSupabase(KEY);
+  const fake = createFakeSupabase(KEY, {
+    googlePublicKey: google.publicKey.export({ type: "spki", format: "pem" }).toString(),
+    resendKey: RESEND_KEY,
+    gscRows: GSC_ROWS,
+  });
+  const fakeUrl = `http://127.0.0.1:${FAKE_PORT}`;
   const fakeServer = await fake.listen(FAKE_PORT);
   const env: NodeJS.ProcessEnv = {
     ...process.env,
@@ -124,8 +143,17 @@ async function main() {
     ADMIN_PASSWORD_HASH: bcrypt.hashSync(PASSWORD, 10),
     ADMIN_SESSION_SECRET: randomBytes(32).toString("hex"),
     BLOCKLIST_TTL_MS: String(TTL_MS),
-    RESEND_API_KEY: "",
+    RESEND_API_KEY: RESEND_KEY,
+    RESEND_API_URL: `${fakeUrl}/__resend/emails`,
+    REPORT_EMAIL_TO: REPORT_TO,
     TURNSTILE_SECRET_KEY: "",
+    CRON_SECRET,
+    GSC_CLIENT_EMAIL: "ata-gsc@example-project.iam.gserviceaccount.com",
+    // As pasted into Vercel from the JSON key file: literal \n instead of newlines.
+    GSC_PRIVATE_KEY: google.privateKey.export({ type: "pkcs8", format: "pem" }).toString().replace(/\n/g, "\\n"),
+    GSC_PROPERTY: "sc-domain:ataswg.com",
+    GSC_TOKEN_URL: `${fakeUrl}/__google/token`,
+    GSC_API_BASE: `${fakeUrl}/__google/webmasters/v3`,
   };
   const next: ChildProcess = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(PORT)], {
     env,
@@ -389,6 +417,8 @@ async function run(fake: ReturnType<typeof createFakeSupabase>) {
     check(r.status === 200, `${path} → 200`, r.status);
   }
 
+  await growth(fake, cookie);
+
   section("Logout");
   const logoutForm = forms(dash.text).find((f) => f.html.includes("Sign out"));
   if (!logoutForm) throw new Error("logout form not found");
@@ -396,6 +426,83 @@ async function run(fake: ReturnType<typeof createFakeSupabase>) {
   const cleared = out.headers.getSetCookie().find((x) => x.startsWith("__Host-ata_admin="));
   check(out.status === 303 && out.location === "/admin/login" && cleared && /expires=Thu, 01 Jan 1970|max-age=0/i.test(cleared), "logout clears the cookie", [out.status, cleared]);
   check(dump("admin_events").some((e) => e.action === "logout" && e.actor === USER), "logout logged");
+}
+
+// ------------------------------------------------------------------ growth loop (phase 7)
+async function growth(fake: ReturnType<typeof createFakeSupabase>, cookie: string) {
+  const dump = (t: string) => fake.table(t);
+  const today = uaeToday();
+  const cron = (path: string, auth?: string) => req(path, { headers: auth === undefined ? {} : { Authorization: auth } });
+  const json = (t: string) => JSON.parse(t) as { ok: boolean; steps: Record<string, { ok: boolean; skipped?: string; error?: string; rows?: number }> };
+
+  section("Daily cron: Search Console snapshot");
+  for (const [label, auth] of [["no header", undefined], ["wrong secret", `Bearer ${CRON_SECRET}x`], ["secret without Bearer", CRON_SECRET]] as const) {
+    const r = await cron("/api/cron/daily", auth);
+    check(r.status === 401, `401 with ${label}`, r.status);
+  }
+  check(!dump("seo_runs").some((r) => r.source === "api"), "nothing pulled without auth");
+  fake.insertRow("seo_snapshots", { taken_on: "2026-01-01", query: "old", page: "", clicks: 0, impressions: 1, ctr: 0, position: 50 });
+  fake.insertRow("seo_runs", { taken_on: "2026-01-01", period_start: "2025-12-01", period_end: "2025-12-28", rows: 1, source: "csv" });
+  const d1 = await cron("/api/cron/daily", `Bearer ${CRON_SECRET}`);
+  const j1 = d1.status === 200 ? json(d1.text) : null;
+  check(j1?.ok === true, "200 with the secret, every step ok", d1.text.slice(0, 400));
+  const snap = () => dump("seo_snapshots").filter((r) => r.taken_on === today);
+  check(snap().length === 4, "4 query × page rows stored for today (fragment row merged)", snap().length);
+  const amf = snap().find((r) => r.query === "amf panel uae");
+  check(amf?.page === "/en/switchgear/amf-panels" && amf?.clicks === 5 && amf?.impressions === 320 && amf?.locale === "en", "pages stored as paths, merged numbers, locale", amf);
+  check(snap().some((r) => r.query === "كابلات مسلحة" && r.locale === "ar"), "Arabic query stored with locale ar");
+  const run = dump("seo_runs").find((r) => r.taken_on === today);
+  const calls = fake.gscCalls as { site: string; dimensions: string[]; startDate: string; endDate: string }[];
+  const pair = calls.find((c) => c.dimensions.join() === "query,page");
+  check(run?.source === "api" && run?.rows === 4 && pair?.endDate === run?.period_end && pair?.site === "sc-domain:ataswg.com", "run recorded with its 28-day window", { run, pair });
+  check(dump("seo_daily").length >= 80, "daily totals stored", dump("seo_daily").length);
+  check(!dump("seo_snapshots").some((r) => r.taken_on === "2026-01-01") && !dump("seo_runs").some((r) => r.taken_on === "2026-01-01"), "snapshots older than 90 days pruned");
+  check(dump("admin_events").some((e) => e.action === "cron_daily" && e.actor === "cron"), "run logged");
+  const daily = dump("seo_daily").length;
+  const d2 = await cron("/api/cron/daily", `Bearer ${CRON_SECRET}`);
+  check(d2.status === 200 && snap().length === 4 && dump("seo_daily").length === daily, "re-run replaces, never duplicates", [d2.status, snap().length]);
+
+  section("Admin: SEO, content plan, report");
+  const seo = await req("/admin/seo", { headers: AE, cookie });
+  check(seo.status === 200 && seo.text.includes("daily pull") && seo.text.includes("ups battery dubai"), "SEO page shows the pull and the gap");
+  const plan = await req("/admin/plan", { headers: AE, cookie });
+  check(plan.status === 200 && plan.text.includes("Calendar") && plan.text.includes("AMF vs ATS vs synchronizing panels") && plan.text.includes("ups battery dubai"), "content plan: calendar and gaps");
+  check(/#9 Schneider vs ABB/.test(plan.text) || plan.text.includes("Schneider vs ABB"), "planned topic listed");
+  for (const days of [7, 14]) {
+    const rep = await req(`/admin/report?days=${days}`, { headers: AE, cookie });
+    check(rep.status === 200 && rep.text.includes(`last ${days} days`) && rep.text.includes("amf panel uae") && rep.text.includes("Leads by source"), `report (${days} days)`, rep.status);
+  }
+
+  section("Weekly cron: routine and biweekly report emails");
+  const before = fake.emails.length;
+  const w1 = await cron("/api/cron/weekly", `Bearer ${CRON_SECRET}`);
+  const mails = fake.emails.slice(before) as { to: string[]; subject: string; html: string }[];
+  check(w1.status === 200 && json(w1.text).ok, "200, both steps ok", w1.text.slice(0, 400));
+  check(mails.length === 2 && mails.every((m) => m.to.join() === REPORT_TO), "two emails to REPORT_EMAIL_TO", mails.map((m) => [m.to, m.subject]));
+  const routine = mails.find((m) => m.subject.startsWith("Weekly content routine"));
+  const report = mails.find((m) => m.subject.startsWith("ATA website report"));
+  check(routine?.html.includes("ups battery dubai") && routine?.html.includes("Write next"), "routine lists gaps and the next topic");
+  check(report?.html.includes("Top 40 queries") && report?.html.includes("amf panel uae") && report?.html.includes("Leads by source"), "report has search, top queries and leads by source");
+  const leadEmails = dump("leads").map((l) => String(l.email ?? "")).filter(Boolean);
+  check(leadEmails.length > 0 && !leadEmails.some((e) => report?.html.includes(e) || routine?.html.includes(e)), "no lead contact details in the emails");
+  check(dump("report_log").length === 2, "both sends logged", dump("report_log"));
+  const w2 = await cron("/api/cron/weekly", `Bearer ${CRON_SECRET}`);
+  const steps = w2.status === 200 ? json(w2.text).steps : {};
+  check(fake.emails.length === before + 2 && steps.routine?.skipped && steps.report?.skipped, "re-run sends nothing", steps);
+  check((await cron("/api/cron/weekly")).status === 401, "weekly needs the secret too");
+
+  section("Scheduled articles");
+  const scheduled = allArticles.find((a) => !isLive(a) && !a.needsReview);
+  const live = allArticles.find((a) => isLive(a));
+  if (scheduled) {
+    const r = await req(`/en${articlePath(scheduled.slug)}`);
+    check(r.status === 404, `${scheduled.slug} (${scheduled.published}) is 404 before its date`, r.status);
+    const sm = await req("/sitemap.xml");
+    check(!sm.text.includes(scheduled.slug), "not in the sitemap yet");
+    const news = await req("/en/news");
+    check(!news.text.includes(articlePath(scheduled.slug)), "not on /news yet");
+  } else console.log("  · no scheduled article to check");
+  if (live) check((await req(`/ar${articlePath(live.slug)}`)).status === 200, `${live.slug} is live`);
 }
 
 main();

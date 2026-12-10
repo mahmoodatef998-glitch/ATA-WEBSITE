@@ -1,10 +1,43 @@
 import { site } from "@/lib/site";
 import type { LeadInput } from "@/lib/forms/schema";
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+export type Email = { to: string[]; subject: string; html: string; text?: string; replyTo?: string };
 
 /**
- * Lead notification via Resend's REST API. Files are NOT linked here: signed URLs are
+ * One email through Resend's REST API (RESEND_API_URL overrides the endpoint for tests).
+ * Returns "skipped" when RESEND_API_KEY is unset, so local runs never send mail.
+ */
+export async function sendEmail(e: Email): Promise<"sent" | "skipped"> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return "skipped";
+  const res = await fetch(process.env.RESEND_API_URL || "https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: process.env.LEADS_EMAIL_FROM ?? `ATA Website <web@ataswg.com>`,
+      to: e.to,
+      subject: e.subject,
+      html: e.html,
+      ...(e.text ? { text: e.text } : {}),
+      ...(e.replyTo ? { reply_to: e.replyTo } : {}),
+    }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) throw new Error(`email ${res.status} ${(await res.text().catch(() => "")).slice(0, 300)}`);
+  return "sent";
+}
+
+/** Where reports and the weekly routine go: REPORT_EMAIL_TO (comma-separated), else the lead inbox. */
+export const reportRecipients = () =>
+  (process.env.REPORT_EMAIL_TO || process.env.LEADS_EMAIL_TO || site.email.sales)
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+/**
+ * Lead notification. Files are NOT linked here: signed URLs are
  * issued only inside the admin (10-minute expiry), so the email points to the lead record.
  */
 export async function sendLeadEmail(lead: LeadInput & { id: string; ref: string; utm: Record<string, string> | null }) {
@@ -36,17 +69,14 @@ export async function sendLeadEmail(lead: LeadInput & { id: string; ref: string;
       .join("")}</table>${payload}
     <p><a href="${esc(admin)}">Open the lead in admin</a> (files are downloadable there).</p></div>`;
 
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: process.env.LEADS_EMAIL_FROM ?? `ATA Website <web@ataswg.com>`,
+  try {
+    await sendEmail({
       to: [process.env.LEADS_EMAIL_TO ?? site.email.sales],
-      reply_to: lead.email,
+      replyTo: lead.email,
       subject: `[${lead.formType.toUpperCase()}] ${lead.ref} · ${lead.name}${lead.company ? ` · ${lead.company}` : ""}`,
       html,
-    }),
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!res.ok) console.error("[lead] email failed", res.status, await res.text().catch(() => ""));
+    });
+  } catch (e) {
+    console.error("[lead] email failed", e instanceof Error ? e.message : e);
+  }
 }

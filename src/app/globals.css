@@ -83,6 +83,9 @@ html[lang="ar"] body { line-height: 1.75; }
 .prose-ata ul:not(.not-prose *) { margin-block: 0.75rem; padding-inline-start: 1.25rem; list-style: disc; }
 .prose-ata li:not(.not-prose *) { margin-block: 0.35rem; line-height: 1.7; }
 .prose-ata li:not(.not-prose *)::marker { color: var(--color-brand-500); }
+/* In-text links: colour plus underline, so they are not told apart by colour alone (WCAG 1.4.1). */
+.prose-ata :is(p, li) a:not([class]):not(.not-prose *) { color: var(--color-primary); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.prose-ata :is(p, li) a:not([class]):not(.not-prose *):hover { text-decoration-thickness: 2px; }
 
 /* Mirror directional icons in RTL */
 [dir="rtl"] .rtl-flip { transform: scaleX(-1); }

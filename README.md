@@ -13,9 +13,9 @@ npm run dev
 | Command | What it does |
 | --- | --- |
 | `npm run typecheck` / `lint` / `test` | tsc, eslint, vitest (cable calc, schemas, upload sniffing) |
-| `npm run check:seo` | title/description lengths, uniqueness, ≥600 words + 3–7 FAQs on hubs/children |
+| `npm run check:seo` | title/description lengths, uniqueness, ≥600 words + 3–7 FAQs on hubs/children and articles (scheduled ones too) |
 | `npm run check:links` | crawl a running build (`BASE_URL`) for status, redirects, canonicals, noindex, H1 |
-| `npm run check:admin` | admin e2e against a fake Supabase (geo-lock, auto-ban, CRUD, article publishing) |
+| `npm run check:admin` | admin e2e against a fake Supabase (geo-lock, auto-ban, CRUD, article publishing, cron jobs with fake Google/Resend) |
 | `npm run check:a11y` | axe (WCAG 2.1 AA) on key pages of a running build, EN/AR, light/dark |
 | `npm run check:lighthouse` | Lighthouse CI, mobile budgets in `lighthouserc.json` (needs a build on port 3100) |
 | `npm run indexnow` | announce every sitemap URL to IndexNow (launch; needs `INDEXNOW_KEY`) |
@@ -23,4 +23,4 @@ npm run dev
 
 Rules for contributors (and Claude): [CLAUDE.md](CLAUDE.md). More: [docs/seo.md](docs/seo.md),
 [docs/admin.md](docs/admin.md), [docs/content-calendar.md](docs/content-calendar.md),
-[docs/owner-inputs.md](docs/owner-inputs.md), [docs/launch.md](docs/launch.md). Database: [supabase/migrations](supabase/migrations).
+[docs/owner-inputs.md](docs/owner-inputs.md), [docs/launch.md](docs/launch.md), [docs/growth.md](docs/growth.md). Database: [supabase/migrations](supabase/migrations).

@@ -6,7 +6,7 @@
 import type { L, Meta, TopicPage } from "@/content/types";
 import { pageMeta } from "@/content/pages";
 import { families, standalones } from "@/content/families";
-import { NEWS_PATH, articlePath, articles } from "@/content/articles";
+import { NEWS_PATH, allArticles, articlePath, liveArticles } from "@/content/articles";
 
 export type RouteKind = "home" | "hub" | "child" | "tool" | "page" | "legal" | "news" | "article";
 
@@ -32,7 +32,13 @@ const fixed = (path: string, kind: RouteKind, meta: L<Meta>, priority: number, i
 
 const metaOf = (c: L<TopicPage>): L<Meta> => ({ en: c.en.meta, ar: c.ar.meta });
 
-export function getRoutes(): RouteEntry[] {
+/**
+ * `includeScheduled` adds articles that are written but not live yet (future date or ⚠️ awaiting
+ * review), so check:seo gates them before their day. The sitemap and metadata use live ones only.
+ */
+export function getRoutes(opts: { now?: Date; includeScheduled?: boolean } = {}): RouteEntry[] {
+  const articles = opts.includeScheduled ? allArticles : liveArticles(opts.now);
+  const newest = liveArticles(opts.now)[0];
   return [
     fixed("/", "home", pageMeta.home, 1),
     ...families.flatMap((f) => [
@@ -52,7 +58,7 @@ export function getRoutes(): RouteEntry[] {
     fixed("/request-quote", "page", pageMeta.rfq, 0.8),
     fixed("/contact", "page", pageMeta.contact, 0.7),
     fixed("/about", "page", pageMeta.about, 0.6),
-    fixed(NEWS_PATH, "news", pageMeta.news, 0.6),
+    { ...fixed(NEWS_PATH, "news", pageMeta.news, 0.6), lastModified: newest && (newest.updated ?? newest.published) },
     ...articles.map((a) => ({
       path: articlePath(a.slug),
       kind: "article" as const,

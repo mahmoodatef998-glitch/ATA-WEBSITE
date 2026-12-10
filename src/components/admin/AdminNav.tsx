@@ -12,7 +12,8 @@ const items = [
   ["/admin/articles", "Articles"],
   ["/admin/prices", "Price list"],
   ["/admin/seo", "SEO"],
-  ["/admin/report", "Weekly report"],
+  ["/admin/plan", "Content plan"],
+  ["/admin/report", "Report"],
   ["/admin/security", "Security"],
 ] as const;
 

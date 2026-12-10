@@ -12,7 +12,9 @@ const MIN_WORDS = 600;
 const errors: string[] = [];
 const seen = new Map<string, string>();
 
-for (const r of getRoutes()) {
+// Scheduled and ⚠️ draft articles too: they must pass before their day, not on it.
+const routes = getRoutes({ includeScheduled: true });
+for (const r of routes) {
   for (const l of locales) {
     const m = r.meta[l];
     const title = fitTitle(m.title);
@@ -39,4 +41,5 @@ if (errors.length) {
   console.error(`check:seo failed (${errors.length}):\n- ${errors.join("\n- ")}`);
   process.exit(1);
 }
-console.log(`check:seo passed: ${getRoutes().length} routes × ${locales.length} locales`);
+const live = getRoutes().length;
+console.log(`check:seo passed: ${routes.length} routes × ${locales.length} locales (${live} live, ${routes.length - live} scheduled or awaiting review)`);

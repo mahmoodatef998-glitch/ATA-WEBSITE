@@ -60,8 +60,9 @@ Blocks are cached for up to 60 s per server instance (`BLOCKLIST_TTL_MS`).
 | Projects | Draft/publish, EN/AR write-up (Markdown + preview), images (signed upload, magic-byte check, cover/remove). "Client named" stays off until there is written approval |
 | Articles | EN/AR pair: title/description counters (45–62 / 130–158), Markdown with preview and word count (≥ 600), FAQ (3–7 Q/A). ⚠️ articles cannot be published until **Record review** is clicked; any later text change needs a new review |
 | Price list | CSV/XLSX import (check-only first), matched by SKU; edit, delete, CSV export. Never rendered on the public site |
-| SEO | Import Search Console → Performance → Queries CSV; quick wins (positions 4–15), gaps (> 15), top queries with change vs the previous snapshot |
-| Weekly report | Last 7 days vs the 7 before: leads, clicks, won, sources, forms, languages, pages, SEO quick wins. Print it or save it as a PDF from the browser |
+| SEO | Latest Search Console snapshot (daily pull, or a Queries CSV import): quick wins (positions 4–15, ≥ 20 impressions), gaps (no matching page), top 40 queries with change vs a snapshot ≥ 7 days older |
+| Content plan | The 12-topic calendar with status (live, scheduled, ⚠️ awaiting review, todo), what to write next, gaps and quick wins. Same content as the Monday email |
+| Report | 7 or 14 days vs the period before: search impressions/clicks/CTR/position, top 40 queries, leads by source/form/language/page, WhatsApp and call clicks. Emailed every other Monday; print or save as PDF |
 | Security | Active blocks (unblock), audit log, "Remove orphan uploads" (lead files never attached to a lead, > 2 days old) |
 
 ### Price list import format
@@ -71,13 +72,14 @@ First row = headers. Recognised (any order, case-insensitive): `SKU` (or Item co
 their row number. Max 4 MB per file; save `.xls` as `.xlsx` first.
 
 ### Tests
-- `npm test`: unit tests (session signing, query escaping, CSV/XLSX, price parsing, GSC, Markdown XSS).
+- `npm test`: unit tests (session signing, query escaping, CSV/XLSX, price parsing, GSC, Markdown XSS, growth loop).
 - `npm run check:admin` (after `npm run build`): starts the built site against an in-memory fake Supabase
-  and checks the geo-lock, session gate, auto-ban, login/logout and the CRUD flows. Runs in CI.
+  and checks the geo-lock, session gate, auto-ban, login/logout, the CRUD flows and the cron jobs (with fake
+  Google and Resend endpoints). Runs in CI.
 
 ### Later phases
 - Quotations / PDF: not built yet.
-- Daily automatic Search Console pull and orphan-upload cleanup by cron: phase 7.
+- Growth loop (daily Search Console pull, weekly routine, biweekly report): see docs/growth.md.
 
 ## Security checklist
 - CSP with per-request nonce (`src/lib/security/csp.ts`, set in middleware), HSTS, X-Frame-Options DENY,
