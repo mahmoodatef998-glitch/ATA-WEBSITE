@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ATA">
+  <!-- PLACEHOLDER mark until the owner supplies the SVG logo -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0B2545"/>
+  <circle cx="32" cy="32" r="19" fill="none" stroke="#3B8FE0" stroke-width="3" stroke-dasharray="6 4"/>
+  <path d="M35 12 21 35h10l-3 17 15-24H33l2-16z" fill="#F5C518"/>
+</svg>

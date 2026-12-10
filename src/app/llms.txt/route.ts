@@ -1,0 +1,41 @@
+import { getRoutes } from "@/lib/routes";
+import { urlFor } from "@/lib/seo";
+import { site } from "@/lib/site";
+
+export const dynamic = "force-static";
+
+/** llms.txt: a plain-text map of the site for AI assistants (facts from site.ts only). */
+export function GET() {
+  const routes = getRoutes().filter((r) => r.index);
+  const line = (path: string) => {
+    const r = routes.find((x) => x.path === path)!;
+    return `- [${r.meta.en.title}](${urlFor("en", path)}): ${r.meta.en.description}`;
+  };
+  const group = (pred: (p: string) => boolean) => routes.filter((r) => pred(r.path)).map((r) => line(r.path)).join("\n");
+  const body = `# ${site.brand} (${site.legalName.en})
+
+> ${site.brand} is a SAIF Zone, Sharjah (UAE) company: design, supply and integration of LV switchgear and control panels, and supply of power, control and fire-resistant cables for projects across the UAE. SAIF Zone Commercial Licence No. ${site.licence.number}.
+
+- Address: ${site.address.street.en}, ${site.address.city.en}, ${site.address.country.en}, P.O. Box ${site.address.poBox}
+- Phone / WhatsApp: ${site.phone.display}
+- Email: ${site.email.sales} (quotations), ${site.email.general} (general)
+- Languages: English, Arabic (every page exists at /en/... and /ar/...)
+- Prices are not published; quotations are issued on request.
+
+## Switchgear & control panels
+${group((p) => p.startsWith("/switchgear"))}
+
+## Cables & wires
+${group((p) => p.startsWith("/cables"))}
+
+## Tools
+${group((p) => p.startsWith("/tools"))}
+
+## Articles
+${group((p) => p.startsWith("/news/"))}
+
+## Company
+${group((p) => ["/", "/about", "/contact", "/request-quote"].includes(p))}
+`;
+  return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+}
