@@ -63,7 +63,7 @@ export function Showcase({ slides, label, pauseLabel, playLabel }: { slides: Sli
         </button>
       </div>
       {slides.map((s, n) => (
-        <div key={s.key} id={`sc-panel-${s.key}`} role="tabpanel" aria-labelledby={`sc-tab-${s.key}`} hidden={n !== i} className="animate-rise">
+        <div key={s.key} id={`sc-panel-${s.key}`} role="tabpanel" aria-labelledby={`sc-tab-${s.key}`} hidden={n !== i} className="panel-in">
           {s.panel}
         </div>
       ))}

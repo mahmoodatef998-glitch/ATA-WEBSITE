@@ -30,7 +30,7 @@ export function CableCalculator({ whatsappHref, privacyHref }: { whatsappHref: s
   const num = (k: "load" | "powerFactor" | "lengthM" | "maxVdPct") => (e: React.ChangeEvent<HTMLInputElement>) => set(k, Number(e.target.value));
 
   const label = "text-sm font-semibold";
-  const input = "mt-1 block w-full min-h-11 rounded-lg border border-border bg-elevated px-3 py-2 text-fg focus:border-brand-500 focus:outline-none";
+  const input = "field mt-1 block w-full min-h-11 rounded-lg border border-border bg-elevated px-3 py-2 text-fg focus:border-brand-500 focus:outline-none";
 
   const seg = <V extends string | number>(name: string, value: V, opts: { v: V; label: string }[], onPick: (v: V) => void) => (
     <div role="radiogroup" aria-label={name} className="mt-1 grid auto-cols-fr grid-flow-col gap-1 rounded-lg border border-border bg-surface p-1">

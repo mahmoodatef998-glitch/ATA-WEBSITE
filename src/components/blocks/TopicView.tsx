@@ -3,8 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { Art as ArtKind, TopicPage } from "@/content/types";
-import { Container, Eyebrow, buttonClass } from "@/components/ui/primitives";
-import { UploadIcon, WhatsAppIcon, CheckIcon } from "@/components/ui/icons";
+import { Container, Eyebrow, Words, buttonClass, vars } from "@/components/ui/primitives";
+import { ArrowIcon, UploadIcon, WhatsAppIcon, CheckIcon } from "@/components/ui/icons";
 import { Art } from "@/components/art/Art";
 import { Breadcrumbs, type Crumb } from "./Breadcrumbs";
 import { TrustStrip } from "./TrustStrip";
@@ -45,29 +45,40 @@ export async function TopicView(props: {
 
   return (
     <>
-      <div className="border-b border-border bg-surface">
-        <Container className="grid items-center gap-8 py-10 lg:grid-cols-[1.3fr_1fr] lg:py-14">
+      {/* Hero (motion.css): runs under the transparent header; H1 words and intro arrive in turn,
+          the drawing pops in, wipes up and draws itself. */}
+      <div className="relative -mt-16 overflow-hidden border-b border-border bg-surface pt-16">
+        <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+        <Container className="relative grid items-center gap-8 py-10 lg:grid-cols-[1.3fr_1fr] lg:py-14">
           <div>
-            <Breadcrumbs locale={locale} items={props.crumbs} />
-            <div className="mt-6">
+            <div className="hero-in">
+              <Breadcrumbs locale={locale} items={props.crumbs} />
+            </div>
+            <div className="hero-in mt-6" style={vars({ "--d": "60ms" })}>
               <Eyebrow>{props.eyebrow}</Eyebrow>
             </div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-heading sm:text-4xl">{page.h1}</h1>
+            <h1 className="split split-in text-3xl font-extrabold tracking-tight text-heading sm:text-4xl" style={vars({ "--d": "120ms" })}>
+              <Words text={page.h1} />
+            </h1>
             {props.heroNote}
-            <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{page.intro}</p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/request-quote" className={buttonClass("primary")}>
+            <p className="hero-in mt-4 max-w-2xl text-lg leading-relaxed text-muted" style={vars({ "--d": "380ms" })}>
+              {page.intro}
+            </p>
+            <div className="hero-in mt-6 flex flex-wrap gap-3" style={vars({ "--d": "500ms" })}>
+              <Link href="/request-quote" data-magnetic className={buttonClass("primary")}>
                 <UploadIcon className="h-4 w-4" />
                 {tc("sendBoq")}
               </Link>
-              <a href={waLink()} data-track="whatsapp" data-label="hero" rel="nofollow noopener" target="_blank" className={buttonClass("whatsapp")}>
+              <a href={waLink()} data-track="whatsapp" data-label="hero" rel="nofollow noopener" target="_blank" data-magnetic className={buttonClass("whatsapp")}>
                 <WhatsAppIcon className="h-4 w-4" />
                 {tc("whatsapp")}
               </a>
             </div>
           </div>
-          <div className="mx-auto w-full max-w-sm rounded-2xl border border-border bg-elevated p-6 shadow-sm">
-            <Art kind={props.art} />
+          <div className="hero-pop mx-auto w-full max-w-sm rounded-2xl border border-border bg-elevated p-6 shadow-[0_24px_60px_-36px_rgb(11_37_69/0.45)]" style={vars({ "--d": "160ms" })}>
+            <div className="hero-mask" style={vars({ "--d": "280ms" })}>
+              <Art kind={props.art} draw style={vars({ "--draw-delay": "0.4s", "--draw-dur": "1.8s" })} />
+            </div>
           </div>
         </Container>
       </div>
@@ -78,13 +89,14 @@ export async function TopicView(props: {
 
       {props.childPages && (
         <Container className="mt-12">
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {props.childPages.map((c) => (
+          <ul data-stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {props.childPages.map((c, i) => (
               <li key={c.href}>
-                <Link href={c.href} className="group flex h-full flex-col rounded-card border border-border bg-elevated p-5 transition hover:-translate-y-0.5 hover:border-brand-500 hover:shadow-md">
-                  <Art kind={c.art} className="mb-4 h-24 w-auto self-start" />
+                <Link href={c.href} data-tilt className="card-fx group flex h-full flex-col overflow-hidden rounded-card border border-border bg-elevated p-5">
+                  <Art kind={c.art} draw className="card-art mb-4 h-24 w-auto self-start" style={vars({ "--draw-delay": `${0.2 + Math.min(i, 8) * 0.07}s`, "--draw-dur": "1.6s" })} />
                   <span className="text-lg font-bold text-heading group-hover:text-primary">{c.label}</span>
-                  <span className="mt-1 text-sm text-muted">{c.summary}</span>
+                  <span className="mt-1 flex-1 text-sm text-muted">{c.summary}</span>
+                  <ArrowIcon className="nudge mt-4 h-4 w-4 text-brand-500" />
                 </Link>
               </li>
             ))}

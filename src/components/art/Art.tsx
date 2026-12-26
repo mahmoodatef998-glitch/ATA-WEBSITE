@@ -1,15 +1,19 @@
+import type { CSSProperties, ReactNode } from "react";
 import type { Art as ArtKind } from "@/content/types";
 import { cn } from "@/lib/utils";
 
 /**
  * Engineering line drawings used as visual motifs (single-line diagrams, panel elevations,
  * cable sections). Decorative: they never stand in for photos of ATA work.
+ * `draw`: the strokes draw themselves (on reveal, or on load outside a reveal; motion.css).
+ * `flow`: current runs along the busbar and feeders once drawn (single-line diagram only).
  */
-export function Art({ kind, className }: { kind: ArtKind; className?: string }) {
+export function Art({ kind, className, draw, flow, style }: { kind: ArtKind; className?: string; draw?: boolean; flow?: boolean; style?: CSSProperties }) {
   return (
     <svg
       viewBox="0 0 320 220"
-      className={cn("h-auto w-full text-brand-700 dark:text-brand-300", className)}
+      className={cn("h-auto w-full text-brand-700 dark:text-brand-300", draw && "art-draw", className)}
+      style={style}
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
@@ -19,9 +23,23 @@ export function Art({ kind, className }: { kind: ArtKind; className?: string }) 
       focusable="false"
     >
       {DRAWINGS[kind]}
+      {flow && FLOWS[kind]}
     </svg>
   );
 }
+
+/** Paths traced from source to loads, so the dashes travel the way the current does. */
+const FLOWS: Partial<Record<ArtKind, ReactNode>> = {
+  sld: (
+    <g className="flow">
+      <path d="M160 64v22M160 98v14" />
+      <path d="M160 112H40M160 112h120" />
+      {[70, 130, 190, 250].map((x) => (
+        <path key={x} d={`M${x} 112v18M${x} 140v30`} />
+      ))}
+    </g>
+  ),
+};
 
 const volt = "var(--color-volt-400)";
 

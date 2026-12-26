@@ -19,5 +19,8 @@
 - Titles 45–62 chars (after " | ATA"), descriptions 130–158. Hubs/children ≥600 words in EN and AR.
 - Write copy fresh in both languages; no copy-paste from the sister site; no cross-links unless approved.
 - Secrets only in Vercel env. `SUPABASE_SERVICE_ROLE_KEY` is server-only (never `NEXT_PUBLIC_`).
-- JS budget: content pages < 150 kB first load. Keep client islands small; no animation libraries.
+- JS budget: content pages < 150 kB first load. Keep client islands small.
+- Motion: CSS first (src/app/motion.css). GSAP + ScrollTrigger (owner-approved) is the only animation
+  library: loaded lazily (dynamic import on idle, only on pages with `[data-scene]`, never in first-load JS),
+  for scroll scenes in src/components/motion/scenes.ts. No Motion/Framer, Lenis or other animation libraries.
 - Never run Prettier over whole files (huge diffs). Format only what you touch.

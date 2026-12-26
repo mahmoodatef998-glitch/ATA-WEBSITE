@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./motion.css";
 
 /* IBM Plex Sans Arabic (SIL OFL 1.1), Arabic subset, self-hosted so AR pages can preload it
    (src/app/[locale]/layout.tsx) and EN pages never download it. `optional`: preloaded, so it is normally

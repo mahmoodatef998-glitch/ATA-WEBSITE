@@ -37,7 +37,7 @@ export function PanelBuilder({ whatsappHref, privacyHref }: { whatsappHref: stri
     notes: "",
   });
 
-  const input = "mt-1 block w-full min-h-11 rounded-lg border border-border bg-elevated px-3 py-2 text-fg focus:border-brand-500 focus:outline-none";
+  const input = "field mt-1 block w-full min-h-11 rounded-lg border border-border bg-elevated px-3 py-2 text-fg focus:border-brand-500 focus:outline-none";
   const label = "text-sm font-semibold";
   const opt = (v: string) => (v === "unsure" ? t("unsure") : v === "any" ? t("anyBrand") : v);
   const setInc = <K extends keyof Spec["incomer"]>(k: K, v: Spec["incomer"][K]) => setSpec((s) => ({ ...s, incomer: { ...s.incomer, [k]: v } }));
