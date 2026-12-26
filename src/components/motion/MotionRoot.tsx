@@ -213,6 +213,28 @@ export function MotionRoot() {
     };
   }, []);
 
+  // GSAP scroll scenes (scenes.ts): fetched on idle, only for pages that declare [data-scene],
+  // so GSAP is never part of first-load JS; rebuilt for each page, reverted when it leaves.
+  useEffect(() => {
+    if (!document.documentElement.classList.contains("motion") || !document.querySelector("[data-scene]")) return;
+    let undo: (() => void) | undefined;
+    let gone = false;
+    const start = () => {
+      import("./scenes")
+        .then((m) => m.mountScenes())
+        .then((u) => (gone ? u() : (undo = u)))
+        .catch(() => {}); // the CSS fallbacks stay in charge
+    };
+    const idle = "requestIdleCallback" in window;
+    const id = idle ? window.requestIdleCallback(start, { timeout: 2500 }) : window.setTimeout(start, 1500);
+    return () => {
+      gone = true;
+      if (idle) window.cancelIdleCallback(id);
+      else window.clearTimeout(id);
+      undo?.();
+    };
+  }, [pathname]);
+
   // Client navigation: finish the bar, watch the new page's reveals, fade the new content in.
   useLayoutEffect(() => {
     if (prev.current === pathname) return;

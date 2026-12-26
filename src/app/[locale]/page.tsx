@@ -42,6 +42,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
  * process     sticky intro while the steps scroll; connector fills with scroll; steps light up
  * brands      continuous marquee (pause button; static list under reduced motion)
  * sectors…    staggered cards and chips; FAQ accordion eases open; CTA band with morphing shapes
+ * GSAP scenes  (data-scene, src/components/motion/scenes.ts, loaded on idle) add scrubbed hero depth,
+ *             the scroll-drawn process story and a velocity-reactive marquee in every browser
  */
 export default async function Home({ params }: P) {
   const locale = assertLocale((await params).locale);
@@ -88,14 +90,16 @@ export default async function Home({ params }: P) {
   return (
     <>
       {/* Hero: runs under the transparent header (-mt-16 pt-16). */}
-      <div className="relative -mt-16 overflow-hidden border-b border-border bg-surface pt-16" data-live>
+      <div data-scene="hero" className="relative -mt-16 overflow-hidden border-b border-border bg-surface pt-16" data-live>
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <span className="hero-orb hero-orb-a" />
-          <span className="hero-orb hero-orb-b" />
-          <div className="parallax hero-grid absolute inset-0" style={vars({ "--p": "120px" })} />
+          <div data-part="light" className="absolute inset-0">
+            <span className="hero-orb hero-orb-a" />
+            <span className="hero-orb hero-orb-b" />
+          </div>
+          <div data-part="grid" className="parallax hero-grid absolute inset-0" style={vars({ "--p": "120px" })} />
         </div>
         <Container className="relative grid items-center gap-12 pt-12 pb-20 lg:grid-cols-[1.15fr_1fr] lg:pt-20 lg:pb-28">
-          <div>
+          <div data-part="copy">
             <div className="hero-in" style={vars({ "--d": "80ms" })}>
               <Eyebrow>{c.eyebrow}</Eyebrow>
             </div>
@@ -118,7 +122,7 @@ export default async function Home({ params }: P) {
             </div>
           </div>
 
-          <div className="parallax relative" style={vars({ "--p": "-48px" })}>
+          <div data-part="visual" className="parallax relative" style={vars({ "--p": "-48px" })}>
             <div
               className="hero-pop relative mx-auto w-full max-w-lg rounded-[1.25rem] border border-border bg-elevated/85 p-6 shadow-[0_32px_80px_-40px_rgb(11_37_69/0.5)] backdrop-blur-sm sm:p-8"
               style={vars({ "--d": "180ms" })}
@@ -170,7 +174,7 @@ export default async function Home({ params }: P) {
       {/* Families: the two product lines */}
       <Section>
         <Container>
-          <div data-stagger className="grid gap-5 md:grid-cols-2">
+          <div data-stagger data-scene="depth" className="grid gap-5 md:grid-cols-2">
             {c.families.map((f, i) => (
               <Link
                 key={f.href}
@@ -178,7 +182,7 @@ export default async function Home({ params }: P) {
                 data-tilt
                 className="card-fx group flex flex-col overflow-hidden rounded-card border border-border bg-elevated p-6 sm:p-8"
               >
-                <div className="mb-5 flex h-32 items-end">
+                <div data-depth className="mb-5 flex h-32 items-end">
                   <Art kind={i === 0 ? "panel" : "cable"} draw className="card-art h-32 w-auto" style={vars({ "--draw-delay": `${0.25 + i * 0.15}s` })} />
                 </div>
                 <h2 className="text-2xl font-bold text-heading group-hover:text-primary">{f.title}</h2>
@@ -206,7 +210,7 @@ export default async function Home({ params }: P) {
 
       {/* How we work: sticky intro, steps scroll past a connector that fills */}
       <Section>
-        <Container className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+        <Container data-scene="process" className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <h2 data-reveal="words" className="split text-3xl font-bold text-heading sm:text-4xl">
               <Words text={c.stepsHeading} />
@@ -221,7 +225,7 @@ export default async function Home({ params }: P) {
                 <ArrowIcon className="nudge h-4 w-4" />
               </Link>
             </div>
-            <div data-reveal="fade" className="mt-10 hidden max-w-xs lg:block">
+            <div data-reveal="fade" data-scrub-draw className="mt-10 hidden max-w-xs lg:block">
               <Art kind="breaker" draw className="opacity-80" style={vars({ "--draw-dur": "2.4s" })} />
             </div>
           </div>
@@ -265,7 +269,7 @@ export default async function Home({ params }: P) {
             {tp("viewAll")} <ArrowIcon className="nudge h-4 w-4" />
           </Link>
         </Container>
-        <div data-reveal="fade" data-marquee data-live className="mt-10">
+        <div data-reveal="fade" data-marquee data-scene="marquee" data-live className="mt-10">
           <div className="marquee">
             {[false, true].map((clone) => (
               <ul key={String(clone)} className="marquee-track" aria-hidden={clone || undefined}>

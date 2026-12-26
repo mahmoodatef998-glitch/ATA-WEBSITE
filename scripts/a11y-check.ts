@@ -36,6 +36,7 @@ const SETTLE = `(async () => {
     await wait(60);
   }
   scrollTo(0, 0);
+  await wait(900); // GSAP scrubs (scenes.ts) ease back to the top over ~0.6 s
   const running = () =>
     document.getAnimations().filter((a) => a.playState === "running" && a.timeline === document.timeline && Number.isFinite(a.effect?.getComputedTiming().endTime ?? Infinity));
   const until = Date.now() + 6000;
