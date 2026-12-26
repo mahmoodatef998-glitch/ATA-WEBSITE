@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { Art } from "@/components/art/Art";
@@ -17,14 +18,16 @@ export function ArticleCards({
 }) {
   const H = headingLevel === 2 ? "h2" : "h3";
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {cards.map((c) => (
+    <ul data-stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {cards.map((c, i) => (
         <li key={c.href}>
-          <Link
-            href={c.href}
-            className="group flex h-full flex-col rounded-card border border-border bg-elevated p-5 transition hover:-translate-y-0.5 hover:border-brand-500 hover:shadow-md"
-          >
-            <Art kind={c.art} className="mb-4 h-20 w-auto self-start" />
+          <Link href={c.href} data-tilt className="card-fx group flex h-full flex-col overflow-hidden rounded-card border border-border bg-elevated p-5">
+            <Art
+              kind={c.art}
+              draw
+              className="card-art mb-4 h-20 w-auto self-start"
+              style={{ "--draw-delay": `${0.2 + Math.min(i, 8) * 0.07}s`, "--draw-dur": "1.6s" } as CSSProperties}
+            />
             <time
               dateTime={c.date}
               className="text-xs font-semibold uppercase tracking-wide text-muted"
@@ -36,7 +39,7 @@ export function ArticleCards({
             </H>
             <p className="mt-1 flex-1 text-sm text-muted">{c.summary}</p>
             <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">
-              {cta} <ArrowIcon className="h-4 w-4" />
+              {cta} <ArrowIcon className="nudge h-4 w-4" />
             </span>
           </Link>
         </li>

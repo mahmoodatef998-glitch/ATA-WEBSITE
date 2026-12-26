@@ -29,7 +29,7 @@ export function GeneratorForm({ whatsappHref, privacyHref }: { whatsappHref: str
   const t = useTranslations("generator");
   const [s, setS] = useState<Spec>({ kva: "", units: "1", duty: "standby", canopy: "silent", supply: "3ph", panel: "ats", engine: "any", alternator: "any", site: "" });
   const set = <K extends keyof Spec>(k: K, v: Spec[K]) => setS((x) => ({ ...x, [k]: v }));
-  const input = "mt-1 block w-full min-h-11 rounded-lg border border-border bg-elevated px-3 py-2 text-fg focus:border-brand-500 focus:outline-none";
+  const input = "field mt-1 block w-full min-h-11 rounded-lg border border-border bg-elevated px-3 py-2 text-fg focus:border-brand-500 focus:outline-none";
   const lab = (v: string) => (v === "any" ? t("any") : v === "unsure" ? t("unsure") : (["standby", "prime", "silent", "open", "3ph", "1ph", "ats", "amf", "sync", "none"] as string[]).includes(v) ? t(`opt.${v}`) : v);
 
   const radio = <V extends string>(name: string, value: V, list: readonly V[], pick: (v: V) => void) => (

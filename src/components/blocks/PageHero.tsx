@@ -1,19 +1,35 @@
 import type { ReactNode } from "react";
 import type { Locale } from "@/i18n/routing";
-import { Container, Eyebrow } from "@/components/ui/primitives";
+import { Container, Eyebrow, Words, vars } from "@/components/ui/primitives";
 import { Breadcrumbs, type Crumb } from "./Breadcrumbs";
 
-/** Header band for fixed pages: breadcrumbs, H1 and the answer-first intro. */
+/** Header band for fixed pages: breadcrumbs, H1 and the answer-first intro (runs under the
+ *  transparent header; words of the H1 and the intro arrive in turn, motion.css). */
 export function PageHero({ locale, crumbs, eyebrow, h1, intro, children }: { locale: Locale; crumbs: Crumb[]; eyebrow?: string; h1: string; intro: string; children?: ReactNode }) {
   return (
-    <div className="border-b border-border bg-surface">
-      <Container className="py-10 lg:py-12">
+    <div className="relative -mt-16 overflow-hidden border-b border-border bg-surface pt-16">
+      <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+      <Container className="relative py-10 lg:py-12">
         <div className="max-w-3xl">
-          <Breadcrumbs locale={locale} items={crumbs} />
-          {eyebrow && <div className="mt-6"><Eyebrow>{eyebrow}</Eyebrow></div>}
-          <h1 className={`${eyebrow ? "" : "mt-6 "}text-3xl font-extrabold tracking-tight text-heading sm:text-4xl`}>{h1}</h1>
-          <p className="mt-4 text-lg leading-relaxed text-muted">{intro}</p>
-          {children}
+          <div className="hero-in">
+            <Breadcrumbs locale={locale} items={crumbs} />
+          </div>
+          {eyebrow && (
+            <div className="hero-in mt-6" style={vars({ "--d": "60ms" })}>
+              <Eyebrow>{eyebrow}</Eyebrow>
+            </div>
+          )}
+          <h1 className={`${eyebrow ? "" : "mt-6 "}split split-in text-3xl font-extrabold tracking-tight text-heading sm:text-4xl`} style={vars({ "--d": "120ms" })}>
+            <Words text={h1} />
+          </h1>
+          <p className="hero-in mt-4 text-lg leading-relaxed text-muted" style={vars({ "--d": "360ms" })}>
+            {intro}
+          </p>
+          {children && (
+            <div className="hero-in" style={vars({ "--d": "460ms" })}>
+              {children}
+            </div>
+          )}
         </div>
       </Container>
     </div>

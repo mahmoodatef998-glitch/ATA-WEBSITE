@@ -166,8 +166,10 @@ export function LeadForm({ formType, withFiles = false, payload, initialMessage,
 
   if (status === "done") {
     return (
-      <div role="status" className="rounded-card border border-border bg-surface p-6">
-        <CheckIcon className="h-8 w-8 text-brand-500" />
+      <div role="status" className="success-pop rounded-card border border-border bg-surface p-6">
+        <span className="grid h-12 w-12 place-items-center rounded-full bg-brand-100 dark:bg-brand-900">
+          <CheckIcon className="check-draw h-7 w-7 text-brand-700 dark:text-brand-300" />
+        </span>
         <h3 className="mt-3 text-xl font-bold text-heading">{t("successTitle")}</h3>
         <p className="mt-2 text-muted">{t("successBody", { ref })}</p>
         <a href={waHref} data-track="whatsapp" data-label={`form-success-${formType}`} target="_blank" rel="nofollow noopener" className={buttonClass("whatsapp", "mt-4")}>
@@ -178,7 +180,7 @@ export function LeadForm({ formType, withFiles = false, payload, initialMessage,
     );
   }
 
-  const input = "mt-1 block w-full min-h-11 rounded-lg border border-border bg-elevated px-3 py-2 text-fg placeholder:text-muted/70 focus:border-brand-500 focus:outline-none";
+  const input = "field mt-1 block w-full min-h-11 rounded-lg border border-border bg-elevated px-3 py-2 text-fg placeholder:text-muted/70 focus:border-brand-500 focus:outline-none";
   const field = (k: FieldKey, label: string, opts: { type?: string; autoComplete?: string; optional?: boolean; dir?: "ltr" } = {}) => (
     <div>
       <label htmlFor={`${formType}-${k}`} className="text-sm font-semibold">
@@ -258,7 +260,8 @@ export function LeadForm({ formType, withFiles = false, payload, initialMessage,
       {errors.form && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/50 dark:text-red-300">{errors.form}</p>}
 
       <div className="flex flex-wrap items-center gap-4">
-        <button type="submit" disabled={status === "busy"} className={buttonClass("primary", "disabled:opacity-60")}>
+        <button type="submit" disabled={status === "busy"} aria-busy={status === "busy"} className={buttonClass("primary", "disabled:opacity-70")}>
+          {status === "busy" && <span className="spinner" aria-hidden="true" />}
           {status === "busy" ? progress || t("sending") : t("submit")}
         </button>
         {draftSaved && <span className="text-xs text-muted">{t("draftSaved")}</span>}

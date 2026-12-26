@@ -13,11 +13,11 @@ export async function Footer({ locale }: { locale: Locale }) {
   const c = await getTranslations({ locale, namespace: "common" });
   const k = await getTranslations({ locale, namespace: "consent" });
   const a = site.address;
-  const col = "text-sm text-slate-300 hover:text-white";
+  const col = "text-sm text-slate-300 transition-colors hover:text-white";
 
   return (
     <footer className="mt-16 bg-brand-900 pb-24 text-slate-200 md:pb-0">
-      <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-5">
+      <Container data-stagger="rise" className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-5">
         <div>
           <div className="[&_.text-heading]:text-white [&_.text-muted]:text-slate-300">
             <Logo tagline={site.tagline.en} />

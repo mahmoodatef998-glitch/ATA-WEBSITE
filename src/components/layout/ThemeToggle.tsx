@@ -24,6 +24,3 @@ export function ThemeToggle({ label }: { label: string }) {
     </button>
   );
 }
-
-/** Runs before paint (nonce'd inline script) so the theme never flashes. */
-export const themeInitScript = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;

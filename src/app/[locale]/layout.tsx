@@ -13,7 +13,9 @@ import { Tracker } from "@/components/tracking/Tracker";
 import { ConsentBanner } from "@/components/tracking/ConsentBanner";
 import { VercelAnalytics } from "@/components/tracking/VercelAnalytics";
 import { GA4_ID } from "@/lib/analytics";
-import { themeInitScript } from "@/components/layout/ThemeToggle";
+import { themeInitScript } from "@/components/layout/theme-init";
+import { motionInitScript } from "@/components/motion/init";
+import { MotionRoot } from "@/components/motion/MotionRoot";
 import { JsonLd } from "@/components/blocks/JsonLd";
 import { businessLd } from "@/lib/seo";
 import { SITE_URL, site } from "@/lib/site";
@@ -54,7 +56,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     <html lang={locale} dir={dirOf(locale)} className={inter.variable} suppressHydrationWarning>
       <head>
         {locale === "ar" && AR_PRELOAD.map((href) => <link key={href} rel="preload" href={href} as="font" type="font/woff2" crossOrigin="anonymous" />)}
-        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeInitScript + motionInitScript }} />
         <JsonLd
           data={[
             businessLd(locale),
@@ -64,7 +66,10 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       </head>
       <body className="min-h-screen antialiased">
         <NextIntlClientProvider locale={locale} messages={{ form: messages.form, cta: messages.cta } as typeof messages}>
+          {/* Header state: visible = at the top of the page (MotionRoot sets html[data-at-top]). */}
+          <span data-top-sentinel aria-hidden="true" className="pointer-events-none absolute top-0 h-12 w-px" />
           <Header locale={locale} pathname={pathname} />
+          <MotionRoot />
           <main id="main">{children}</main>
           <Footer locale={locale} />
           <MobileActionBar locale={locale} />

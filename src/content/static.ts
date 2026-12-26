@@ -20,7 +20,10 @@ export const home = {
       { href: "/cables", title: "Cables & wires", body: "LV power cables, armoured cables, building wires, flexible, control and instrumentation, and fire-resistant LSZH cables, sized and sourced to your schedule." },
     ],
     showcaseHeading: "What we supply",
+    /** Labels for the counters under the hero; the numbers are counted from the catalogue and site.ts. */
+    stats: { switchgear: "Switchgear and panel types", cables: "Cable families", brands: "Brands we supply", emirates: "Emirates we supply" },
     stepsHeading: "How a quotation works",
+    stepsIntro: "From your BOQ to delivery on site, in four steps.",
     steps: [
       { title: "Send your documents", body: "BOQ, SLD, panel schedule or cable schedule. PDF, Excel and DWG are all fine, or describe the load on WhatsApp." },
       { title: "Engineering review", body: "An engineer checks ratings, breaking capacity, forms of separation, IP and cable sizes against your specification and flags gaps." },
@@ -55,7 +58,9 @@ export const home = {
       { href: "/cables", title: "الكابلات والأسلاك", body: "كابلات الجهد المنخفض والكابلات المسلحة وأسلاك المباني والكابلات المرنة وكابلات التحكم والقياس والكابلات المقاومة للحريق LSZH، بالمقاسات المطلوبة في جدولك." },
     ],
     showcaseHeading: "ما الذي نورّده",
+    stats: { switchgear: "أنواع من اللوحات الكهربائية ولوحات التحكم", cables: "فئات من الكابلات", brands: "علامة تجارية نوردها", emirates: "إمارات نورّد إليها" },
     stepsHeading: "كيف نُعدّ عرض السعر",
+    stepsIntro: "من جدول الكميات إلى التسليم في الموقع، في أربع خطوات.",
     steps: [
       { title: "أرسل مستنداتك", body: "جدول الكميات أو المخطط أحادي الخط أو جدول اللوحات أو الكابلات. نقبل PDF وExcel وDWG، أو صف الحمل عبر واتساب." },
       { title: "مراجعة هندسية", body: "يراجع مهندس القيم الاسمية وسعة القطع وأشكال الفصل ودرجة الحماية ومقاسات الكابلات مقابل مواصفاتك وينبّه إلى أي نقص." },

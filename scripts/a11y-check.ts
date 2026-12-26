@@ -4,7 +4,7 @@
  *
  *   BASE_URL=http://localhost:3100 CHROME_PATH=/path/to/chrome npm run check:a11y
  */
-import { chromium } from "playwright";
+import { chromium, type Page } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
 import { locales } from "../src/i18n/routing";
 
@@ -23,6 +23,30 @@ const PAGES = [
 ];
 const SCHEMES = ["light", "dark"] as const;
 
+/**
+ * Audits the settled page: scrolls through it so every scroll reveal plays (src/app/motion.css),
+ * then waits for entrances (finite animations and transitions) to finish. Otherwise axe samples
+ * text mid-fade and reports contrast that no reader sees once it has arrived.
+ */
+// A string, not a function: tsx would inject its __name helper, which the page does not have.
+const SETTLE = `(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.7) {
+    scrollTo(0, y);
+    await wait(60);
+  }
+  scrollTo(0, 0);
+  const running = () =>
+    document.getAnimations().filter((a) => a.playState === "running" && a.timeline === document.timeline && Number.isFinite(a.effect?.getComputedTiming().endTime ?? Infinity));
+  const until = Date.now() + 6000;
+  await wait(100);
+  while (running().length && Date.now() < until) await Promise.race([Promise.all(running().map((a) => a.finished.catch(() => null))), wait(400)]);
+})()`;
+
+async function settle(page: Page) {
+  await page.evaluate(SETTLE);
+}
+
 async function main() {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
   const failures: string[] = [];
@@ -39,6 +63,7 @@ async function main() {
             failures.push(`${url} [${colorScheme}]: HTTP ${res?.status()}`);
             continue;
           }
+          await settle(page);
           const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
           checked++;
           for (const v of violations) {
