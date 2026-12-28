@@ -3,6 +3,17 @@
 Order matters: domain → env → deploy → search engines → GBP → analytics → checks.
 Owner inputs still open: `npm run check:launch`. CI must be green (it includes Lighthouse and axe).
 
+## 0. New domain (ataswg.com is closed)
+The domain lives in one place. Once the new one is bought (`new-domain.com` below):
+1. Vercel → Domains: add `www.new-domain.com` and `new-domain.com`, one redirecting (308) to the other.
+2. Vercel → Environment Variables (Production): `NEXT_PUBLIC_SITE_URL=https://www.new-domain.com`. The email
+   addresses on the site (`info@`, `sales@`), the lead-email sender (`web@`), canonical URLs, sitemap, JSON-LD,
+   llms.txt and the legal pages all follow it (`DOMAIN` in `src/lib/site.ts`).
+3. Create the `info@` and `sales@` mailboxes on the new domain (and `web@` as the Resend sender, or set `LEADS_EMAIL_FROM`).
+4. Change the fallback in `src/lib/site.ts` and `NEXT_PUBLIC_SITE_URL` in `.github/workflows/ci.yml` to the new host,
+   then rebuild the datasheets: `NEXT_PUBLIC_SITE_URL=https://www.new-domain.com npm run datasheets`, commit, push.
+5. Search Console, Bing Webmaster Tools and the Google Business Profile website link: use the new domain (§3, §5).
+
 ## 1. Vercel project and domain
 - New Vercel project from this repo (separate from the sister site). Production branch: `main`.
 - Domains: add `www.ataswg.com` and `ataswg.com`. Make one primary and set the other to **redirect (308)** to it
@@ -42,9 +53,9 @@ Everything in `.env.example`. Launch-specific:
    After that, publishing, renaming or unpublishing an article in `/admin` pings IndexNow on its own (production only).
 
 ## 5. Google Business Profile
-- Create or claim the profile. Category: **Electrical supply store** (primary) and **Electrical equipment supplier**.
-- Name, address and phone exactly as in `src/lib/site.ts` (same NAP everywhere). Hours only once `[OWNER]` confirms.
-- Website: `https://www.ataswg.com/en?utm_source=google&utm_medium=organic&utm_campaign=gbp` (leads from the
+- Full set-up pack (categories, description EN/AR, services, products, posts, reviews): `docs/gbp-and-ai.md`.
+- Name, address and phone exactly as in `src/lib/site.ts` (same NAP everywhere). Hours: Monday to Saturday, 8 am to 8 pm.
+- Website: `https://<canonical host>/en?utm_source=google&utm_medium=organic&utm_campaign=gbp` (leads from the
   profile then show up with that UTM in `/admin`).
 - Describe the business with the default wording: design, supply and integration of switchgear and control panels;
   supply of cables. No "manufacturer", stock, delivery-time or authorised-dealer claims.

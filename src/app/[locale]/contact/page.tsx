@@ -4,7 +4,7 @@ import { assertLocale, metaFor } from "@/lib/meta";
 import { contact } from "@/content/static";
 import { pageMeta } from "@/content/pages";
 import { Container } from "@/components/ui/primitives";
-import { MailIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { ClockIcon, MailIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { PageHero } from "@/components/blocks/PageHero";
 import { TrustStrip } from "@/components/blocks/TrustStrip";
 import { FaqBlock } from "@/components/blocks/FaqBlock";
@@ -13,7 +13,7 @@ import { JsonLd } from "@/components/blocks/JsonLd";
 import { MapFacade } from "@/components/blocks/MapFacade";
 import { LeadForm } from "@/components/forms/LeadForm";
 import { getPathname } from "@/i18n/navigation";
-import { site, telLink, waLink } from "@/lib/site";
+import { hoursText, site, telLink, waLink } from "@/lib/site";
 import { urlFor, webPageLd } from "@/lib/seo";
 
 type P = { params: Promise<{ locale: string }> };
@@ -28,6 +28,7 @@ export default async function Contact({ params }: P) {
   const tn = await getTranslations({ locale, namespace: "nav" });
   const tc = await getTranslations({ locale, namespace: "common" });
   const a = site.address;
+  const hours = hoursText(locale);
   const card = "flex items-start gap-3 rounded-card border border-border bg-elevated p-4 transition hover:border-brand-500";
 
   return (
@@ -42,7 +43,7 @@ export default async function Contact({ params }: P) {
           </a>
           <a href={waLink()} data-track="whatsapp" data-label="contact" target="_blank" rel="nofollow noopener" className={card}>
             <WhatsAppIcon className="mt-0.5 h-5 w-5 text-[#0E7A3E] dark:text-[#4ADE80]" />
-            <span><span className="block text-sm text-muted">{c.labels.whatsapp}</span><span dir="ltr" className="font-semibold">{site.phone.display}</span></span>
+            <span><span className="block text-sm text-muted">{c.labels.whatsapp}</span><span dir="ltr" className="font-semibold">{site.whatsapp.display}</span></span>
           </a>
           <a href={`mailto:${site.email.sales}`} className={card}>
             <MailIcon className="mt-0.5 h-5 w-5 text-brand-500" />
@@ -60,6 +61,12 @@ export default async function Contact({ params }: P) {
               <span className="block text-sm">{locale === "ar" ? "ص.ب" : "P.O. Box"} {a.poBox}</span>
             </address>
           </div>
+          {hours && (
+            <div className={card}>
+              <ClockIcon className="mt-0.5 h-5 w-5 text-brand-500" />
+              <span><span className="block text-sm text-muted">{c.labels.hours}</span><span className="font-semibold">{hours}</span></span>
+            </div>
+          )}
           {site.gbpUrl && (
             <a href={site.gbpUrl} target="_blank" rel="noopener" className={card}>
               <PinIcon className="mt-0.5 h-5 w-5 text-brand-500" />

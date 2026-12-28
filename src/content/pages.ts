@@ -31,7 +31,7 @@ export const pageMeta = {
     en: {
       title: "Contact ATA: Generator & Switchgear Supplier, Sharjah",
       description:
-        "Call, WhatsApp or email ATA in SAIF Zone, Sharjah for diesel generators, switchgear, control panels and cables. Send load lists and BOQs to sales@ataswg.com.",
+        "Call, WhatsApp or email ATA in SAIF Zone, Sharjah for diesel generators, switchgear, control panels and cables. Send load lists and BOQs for a quotation.",
     },
     ar: {
       title: "تواصل مع ATA: مورد مولدات ولوحات كهربائية بالشارقة",
@@ -101,14 +101,14 @@ export const pageMeta = {
   },
   terms: {
     en: {
-      title: "Website Terms of Use for ataswg.com and Our Tools",
+      title: "Website Terms of Use for ATA and Our Online Tools",
       description:
-        "Terms that apply when you use ataswg.com, our cable size calculator and RFQ tools, including the indicative nature of results and how quotations are issued.",
+        "Terms that apply when you use the ATA website, cable size calculator and RFQ tools, including the indicative nature of results and how quotations are issued.",
     },
     ar: {
       title: "شروط استخدام موقع ATA وأدوات الحساب وطلبات الأسعار",
       description:
-        "الشروط التي تنطبق عند استخدام موقع ataswg.com وحاسبة مقاس الكابل وأدوات طلب عرض السعر، بما في ذلك الطبيعة الاسترشادية للحسابات وآلية إصدار عروض الأسعار.",
+        "الشروط التي تنطبق عند استخدام موقع ATA وحاسبة مقاس الكابل وأدوات طلب عرض السعر، بما في ذلك الطبيعة الاسترشادية للحسابات وآلية إصدار عروض الأسعار.",
     },
   },
 } satisfies Record<string, L<Meta>>;

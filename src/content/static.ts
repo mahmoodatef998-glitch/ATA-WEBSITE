@@ -5,6 +5,11 @@
  */
 import type { Faq, L, Section } from "./types";
 import { ENGINE_FAMILIES, fmt, rangeOf, warrantyText } from "@/lib/gensets";
+import { DOMAIN, site } from "@/lib/site";
+
+const PHONE = site.phone.display;
+const WA = site.whatsapp.display;
+const { sales: SALES, general: INFO } = site.email;
 
 const R = rangeOf();
 const ENGINES = ENGINE_FAMILIES.map((f) => f.brand);
@@ -52,7 +57,7 @@ export const home = {
       { q: "Do you work from a consultant's BOQ?", a: "Yes. Most requests arrive as a BOQ or SLD. We price each line against the specification and call out anything missing or inconsistent before you place an order." },
       { q: "Which brands can you quote?", a: "Generating sets come with Cummins, Perkins, Lister Petter, Baudouin or Kubota engines and Leroy-Somer or Stamford alternators. For switchgear we regularly quote Schneider Electric, ABB, Eaton, LS, Legrand and EKF, and LS and RR Kabel for cables. All trademarks belong to their respective owners." },
       { q: "Do you deliver outside Sharjah?", a: "Yes. We supply projects in Abu Dhabi, Dubai, Sharjah, Ajman, Umm Al Quwain, Ras Al Khaimah and Fujairah. Lead time and delivery are confirmed on each quotation." },
-      { q: "How do I send drawings?", a: "Use the request-a-quote form to upload up to five files (PDF, Excel, Word, DWG or images, 20 MB each), email sales@ataswg.com, or share them on WhatsApp." },
+      { q: "How do I send drawings?", a: `Use the request-a-quote form to upload up to five files (PDF, Excel, Word, DWG or images, 20 MB each), email ${SALES}, or share them on WhatsApp.` },
     ],
   },
   ar: {
@@ -90,7 +95,7 @@ export const home = {
       { q: "هل تعملون من جدول كميات الاستشاري؟", a: "نعم. تصلنا معظم الطلبات كجدول كميات أو مخطط أحادي الخط. نسعّر كل بند وفق المواصفات وننبّه إلى أي نقص أو تعارض قبل تأكيد الطلب." },
       { q: "ما العلامات التجارية التي تسعّرونها؟", a: "تأتي مجموعات التوليد بمحركات Cummins أو Perkins أو Lister Petter أو Baudouin أو Kubota ومولّدات Leroy-Somer أو Stamford. وللوحات نسعّر بانتظام Schneider Electric وABB وEaton وLS وLegrand وEKF، وLS وRR Kabel للكابلات. جميع العلامات التجارية مملوكة لأصحابها." },
       { q: "هل توردون خارج الشارقة؟", a: "نعم. نورّد للمشاريع في أبوظبي ودبي والشارقة وعجمان وأم القيوين ورأس الخيمة والفجيرة، وتُؤكَّد مدة التوريد والتسليم في كل عرض سعر." },
-      { q: "كيف أرسل المخططات؟", a: "استخدم نموذج طلب عرض السعر لرفع حتى خمسة ملفات (PDF أو Excel أو Word أو DWG أو صور، حتى 20 ميغابايت لكل ملف)، أو راسل sales@ataswg.com، أو شاركها عبر واتساب." },
+      { q: "كيف أرسل المخططات؟", a: `استخدم نموذج طلب عرض السعر لرفع حتى خمسة ملفات (PDF أو Excel أو Word أو DWG أو صور، حتى 20 ميغابايت لكل ملف)، أو راسل ${SALES}، أو شاركها عبر واتساب.` },
     ],
   },
 };
@@ -179,28 +184,28 @@ export const about: L<StaticPage & { licenceHeading: string; verify: string; lab
 export const contact: L<StaticPage & { labels: Record<string, string>; formHeading: string; mapLoad: string; mapNote: string }> = {
   en: {
     h1: "Contact ATA",
-    intro: "Call or WhatsApp +971 50 940 3180, or email sales@ataswg.com with your BOQ or SLD. We are in SAIF Zone, Sharjah and supply projects across the UAE.",
+    intro: `Call ${PHONE}, WhatsApp ${WA} or email ${SALES} with your BOQ or SLD. We are in SAIF Zone, Sharjah, supply projects across the UAE and export to the Middle East and Asia.`,
     sections: [],
     faqs: [
       { q: "What is the fastest way to get a quotation?", a: "Upload your BOQ or SLD on the request-a-quote page or send it on WhatsApp. Clear documents let an engineer price every line without back-and-forth." },
       { q: "Can I visit your office?", a: "Yes, by appointment. Call or WhatsApp first so the right engineer is available. Our address is Saif Suite X4-57, SAIF Zone, Sharjah." },
-      { q: "Which email should I use?", a: "sales@ataswg.com for quotations and orders, info@ataswg.com for everything else." },
+      { q: "Which email should I use?", a: `${SALES} for quotations and orders, ${INFO} for everything else.` },
     ],
-    labels: { phone: "Phone", whatsapp: "WhatsApp", sales: "Quotations & orders", info: "General enquiries", address: "Address", gbp: "Google Business Profile", gbpLink: "Directions on Google Maps" },
+    labels: { phone: "Phone", whatsapp: "WhatsApp", hours: "Working hours", sales: "Quotations & orders", info: "General enquiries", address: "Address", gbp: "Google Business Profile", gbpLink: "Directions on Google Maps" },
     formHeading: "Send us a message",
     mapLoad: "Show map",
     mapNote: "Loads Google Maps (Google may set cookies).",
   },
   ar: {
     h1: "تواصل مع ATA",
-    intro: "اتصل أو راسلنا عبر واتساب على ‎+971 50 940 3180، أو أرسل جدول الكميات أو المخطط إلى sales@ataswg.com. مقرنا في سيف زون بالشارقة ونورّد للمشاريع في كل الإمارات.",
+    intro: `اتصل على ‎${PHONE} أو راسلنا عبر واتساب على ‎${WA}، أو أرسل جدول الكميات أو المخطط إلى ${SALES}. مقرنا في سيف زون بالشارقة، ونورّد للمشاريع في كل الإمارات ونصدّر إلى الشرق الأوسط وآسيا.`,
     sections: [],
     faqs: [
       { q: "ما أسرع طريقة للحصول على عرض سعر؟", a: "ارفع جدول الكميات أو المخطط في صفحة طلب عرض السعر أو أرسله عبر واتساب. المستندات الواضحة تتيح للمهندس تسعير كل بند دون مراسلات إضافية." },
       { q: "هل يمكنني زيارة مكتبكم؟", a: "نعم، بموعد مسبق. اتصل أو راسلنا عبر واتساب أولاً ليكون المهندس المختص متاحاً. عنواننا: سيف سويت X4-57، سيف زون، الشارقة." },
-      { q: "أي بريد إلكتروني أستخدم؟", a: "sales@ataswg.com لعروض الأسعار والطلبات، وinfo@ataswg.com لأي استفسار آخر." },
+      { q: "أي بريد إلكتروني أستخدم؟", a: `${SALES} لعروض الأسعار والطلبات، و${INFO} لأي استفسار آخر.` },
     ],
-    labels: { phone: "الهاتف", whatsapp: "واتساب", sales: "عروض الأسعار والطلبات", info: "الاستفسارات العامة", address: "العنوان", gbp: "ملف النشاط التجاري على Google", gbpLink: "الاتجاهات على خرائط Google" },
+    labels: { phone: "الهاتف", whatsapp: "واتساب", hours: "ساعات العمل", sales: "عروض الأسعار والطلبات", info: "الاستفسارات العامة", address: "العنوان", gbp: "ملف النشاط التجاري على Google", gbpLink: "الاتجاهات على خرائط Google" },
     formHeading: "أرسل لنا رسالة",
     mapLoad: "عرض الخريطة",
     mapNote: "يحمّل خرائط Google (قد تضع Google ملفات تعريف الارتباط).",
@@ -347,10 +352,10 @@ export const panelBuilderPage: L<StaticPage> = {
 export const privacy: L<StaticPage & { updated: string }> = {
   en: {
     h1: "Privacy notice",
-    intro: "This notice explains what personal data ATA collects through ataswg.com, why, how long we keep it and how to contact us about it.",
+    intro: `This notice explains what personal data ATA collects through ${DOMAIN}, why, how long we keep it and how to contact us about it.`,
     updated: "Last updated: 8 December 2026",
     sections: [
-      { heading: "Who we are", paragraphs: ["AL TAQA AL MALAWNA GENERATORS & SWITCHGEAR SOLUTIONS (FZC), Saif Suite X4-57, SAIF Zone, Sharjah, UAE, P.O. Box 120144. Contact: info@ataswg.com."] },
+      { heading: "Who we are", paragraphs: [`AL TAQA AL MALAWNA GENERATORS & SWITCHGEAR SOLUTIONS (FZC), Saif Suite X4-57, SAIF Zone, Sharjah, UAE, P.O. Box 120144. Contact: ${INFO}.`] },
       {
         heading: "What we collect",
         bullets: [
@@ -393,20 +398,20 @@ export const privacy: L<StaticPage & { updated: string }> = {
           "We set one first-party cookie (ata_utm, 90 days) that remembers the campaign you arrived from so we can attribute enquiries, and one (ata_consent, 180 days) that remembers your analytics choice. If you accept analytics, Google Analytics sets its own cookies (_ga and _ga_*). You can change your choice at any time with “Cookie settings” at the bottom of every page; rejecting removes those cookies. Your theme choice is stored in your browser. The map on the contact page loads only when you click it, and Google may then set its own cookies.",
         ],
       },
-      { heading: "Your choices", paragraphs: ["Email info@ataswg.com to access, correct or delete your data, or to object to its use. We reply within a reasonable time."] },
+      { heading: "Your choices", paragraphs: [`Email ${INFO} to access, correct or delete your data, or to object to its use. We reply within a reasonable time.`] },
     ],
     faqs: [
       { q: "Do you sell or share my details?", a: "No. Your details and files are used only to answer your request and prepare quotations. We do not sell personal data or share it for advertising." },
       { q: "Who can open the files I upload?", a: "Only authorised ATA staff. Files sit in a private store and are opened through short-lived links from our admin area." },
-      { q: "How do I ask you to delete my data?", a: "Email info@ataswg.com with the email address or phone number you used. We will confirm once the data is deleted." },
+      { q: "How do I ask you to delete my data?", a: `Email ${INFO} with the email address or phone number you used. We will confirm once the data is deleted.` },
     ],
   },
   ar: {
     h1: "إشعار الخصوصية",
-    intro: "يوضح هذا الإشعار البيانات الشخصية التي تجمعها ATA عبر موقع ataswg.com وسبب جمعها ومدة الاحتفاظ بها وكيفية التواصل معنا بشأنها.",
+    intro: `يوضح هذا الإشعار البيانات الشخصية التي تجمعها ATA عبر موقع ${DOMAIN} وسبب جمعها ومدة الاحتفاظ بها وكيفية التواصل معنا بشأنها.`,
     updated: "آخر تحديث: 8 ديسمبر 2026",
     sections: [
-      { heading: "من نحن", paragraphs: ["الطاقة الملونة جينيريتورز اند سويتشجير سوليوشنز (ش.م.ح)، سيف سويت X4-57، المنطقة الحرة لمطار الشارقة الدولي، الشارقة، الإمارات، ص.ب 120144. للتواصل: info@ataswg.com."] },
+      { heading: "من نحن", paragraphs: [`الطاقة الملونة جينيريتورز اند سويتشجير سوليوشنز (ش.م.ح)، سيف سويت X4-57، المنطقة الحرة لمطار الشارقة الدولي، الشارقة، الإمارات، ص.ب 120144. للتواصل: ${INFO}.`] },
       {
         heading: "ما الذي نجمعه",
         bullets: [
@@ -449,12 +454,12 @@ export const privacy: L<StaticPage & { updated: string }> = {
           "نضع ملف تعريف ارتباط خاصاً بنا (ata_utm لمدة 90 يوماً) يتذكر الحملة التي وصلت منها لنعرف مصدر الاستفسارات، وملفاً آخر (ata_consent لمدة 180 يوماً) يتذكر اختيارك بشأن التحليلات. إن قبلت التحليلات تضع Google Analytics ملفاتها الخاصة (_ga و_ga_*). يمكنك تغيير اختيارك في أي وقت من «إعدادات ملفات تعريف الارتباط» أسفل كل صفحة، والرفض يحذف هذه الملفات. يُحفظ اختيارك للمظهر في متصفحك. لا تُحمَّل الخريطة في صفحة التواصل إلا عند النقر عليها، وقد تضع Google حينها ملفاتها الخاصة.",
         ],
       },
-      { heading: "خياراتك", paragraphs: ["راسل info@ataswg.com للاطلاع على بياناتك أو تصحيحها أو حذفها أو الاعتراض على استخدامها، وسنرد خلال مدة معقولة."] },
+      { heading: "خياراتك", paragraphs: [`راسل ${INFO} للاطلاع على بياناتك أو تصحيحها أو حذفها أو الاعتراض على استخدامها، وسنرد خلال مدة معقولة.`] },
     ],
     faqs: [
       { q: "هل تبيعون بياناتي أو تشاركونها؟", a: "لا. تُستخدم بياناتك وملفاتك فقط للرد على طلبك وإعداد عروض الأسعار، ولا نبيع البيانات الشخصية ولا نشاركها لأغراض إعلانية." },
       { q: "من يمكنه فتح الملفات التي أرفعها؟", a: "موظفو ATA المخوّلون فقط. تُحفظ الملفات في مخزن خاص وتُفتح عبر روابط قصيرة الصلاحية من منطقة الإدارة." },
-      { q: "كيف أطلب حذف بياناتي؟", a: "راسل info@ataswg.com بالبريد الإلكتروني أو رقم الهاتف الذي استخدمته، وسنؤكد لك بعد حذف البيانات." },
+      { q: "كيف أطلب حذف بياناتي؟", a: `راسل ${INFO} بالبريد الإلكتروني أو رقم الهاتف الذي استخدمته، وسنؤكد لك بعد حذف البيانات.` },
     ],
   },
 };
@@ -462,7 +467,7 @@ export const privacy: L<StaticPage & { updated: string }> = {
 export const terms: L<StaticPage & { updated: string }> = {
   en: {
     h1: "Website terms of use",
-    intro: "These terms apply when you use ataswg.com and its tools. By using the site you accept them.",
+    intro: `These terms apply when you use ${DOMAIN} and its tools. By using the site you accept them.`,
     updated: "Last updated: 7 December 2026",
     sections: [
       { heading: "About these terms", paragraphs: ["The site is operated by AL TAQA AL MALAWNA GENERATORS & SWITCHGEAR SOLUTIONS (FZC), SAIF Zone Commercial Licence No. 25442, Sharjah, UAE."] },
@@ -501,7 +506,7 @@ export const terms: L<StaticPage & { updated: string }> = {
   },
   ar: {
     h1: "شروط استخدام الموقع",
-    intro: "تنطبق هذه الشروط عند استخدامك موقع ataswg.com وأدواته، وباستخدامك للموقع فإنك توافق عليها.",
+    intro: `تنطبق هذه الشروط عند استخدامك موقع ${DOMAIN} وأدواته، وباستخدامك للموقع فإنك توافق عليها.`,
     updated: "آخر تحديث: 7 ديسمبر 2026",
     sections: [
       { heading: "عن هذه الشروط", paragraphs: ["يُدار الموقع من قبل الطاقة الملونة جينيريتورز اند سويتشجير سوليوشنز (ش.م.ح)، رخصة سيف زون التجارية رقم 25442، الشارقة، الإمارات."] },
