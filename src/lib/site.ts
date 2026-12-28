@@ -84,7 +84,8 @@ export const site = {
 } as const;
 
 export const OWNER_PENDING: { key: string; question: string; resolved: boolean }[] = [
-  { key: "logo", question: "Logo as SVG + exact brand colours", resolved: false },
+  // Owner supplied the logo (PNG, 2026-12-28); public/brand/logo*.svg are vector traces of it.
+  { key: "logo", question: "Logo as SVG + exact brand colours", resolved: true },
   { key: "tagline.ar", question: "Approved Arabic tagline", resolved: site.tagline.ar !== null },
   { key: "whatsapp", question: "Confirm +971 50 940 3180 is on WhatsApp", resolved: site.whatsapp.confirmed },
   { key: "domain", question: "Canonical host: www.ataswg.com or ataswg.com (set NEXT_PUBLIC_SITE_URL)", resolved: Boolean(process.env.NEXT_PUBLIC_SITE_URL) },

@@ -6,7 +6,7 @@ import { ChevronIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { cableLinks, generatorLinks, switchgearLinks, type NavLink } from "@/lib/nav";
-import { site, waLink } from "@/lib/site";
+import { waLink } from "@/lib/site";
 
 /** Hamburger whose three bars fold into a cross while the menu is open (motion.css: .menu-icon). */
 function MenuToggleIcon() {
@@ -70,7 +70,7 @@ export async function Header({ locale, pathname }: { locale: Locale; pathname: s
       </a>
       <Container className="hdr-inner flex h-16 items-center justify-between gap-4">
         <Link href="/" className="hdr-logo shrink-0">
-          <Logo tagline={site.tagline.en} />
+          <Logo eager />
           <span className="sr-only"> – {t("home")}</span>
         </Link>
 

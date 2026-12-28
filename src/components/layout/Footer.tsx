@@ -19,9 +19,7 @@ export async function Footer({ locale }: { locale: Locale }) {
     <footer className="mt-16 bg-brand-900 pb-24 text-slate-200 md:pb-0">
       <Container data-stagger="rise" className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-5">
         <div>
-          <div className="[&_.text-heading]:text-white [&_.text-muted]:text-slate-300">
-            <Logo tagline={site.tagline.en} />
-          </div>
+          <Logo variant="dark" className="h-24 w-auto" />
           <p className="mt-4 text-sm leading-relaxed text-slate-300">{site.legalName[locale]}</p>
           <p className="mt-2 text-xs text-slate-400">{t("licence", { number: site.licence.number })}</p>
           {site.trn && <p className="mt-1 text-xs text-slate-400">{t("trn", { trn: site.trn })}</p>}

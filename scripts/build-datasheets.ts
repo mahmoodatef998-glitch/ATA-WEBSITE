@@ -31,9 +31,14 @@ import {
 /** Revision printed on every sheet. Bump when the data or the layout changes. */
 const REV = "2026-12-28";
 const OUT = join(process.cwd(), "public", "datasheets");
-const LOGO = readFileSync(join(process.cwd(), "public", "brand", "logo.svg"), "utf8").replace(/<!--[\s\S]*?-->/g, "");
-/** The logo inline (an <img> of an SVG prints as a bitmap in the header template). */
-const logo = (size: string) => LOGO.replace("<svg", `<svg style="width:${size};height:${size};flex:none;display:block"`);
+const readLogo = (f: string) => readFileSync(join(process.cwd(), "public", "brand", f), "utf8").replace(/<!--[\s\S]*?-->/g, "").trim();
+/** Official logo (black wordmark) and its white-wordmark version for navy surfaces. Aspect from the SVG viewBox. */
+const LOGO = readLogo("logo.svg");
+const LOGO_DARK = readLogo("logo-on-dark.svg");
+const LOGO_RATIO = 2260 / 1795;
+/** The logo inline at a given height in mm (an <img> of an SVG prints as a bitmap in the header template). */
+const logo = (hMm: number, dark = false) =>
+  (dark ? LOGO_DARK : LOGO).replace("<svg", `<svg style="height:${hMm}mm;width:${(hMm * LOGO_RATIO).toFixed(1)}mm;flex:none;display:block"`);
 const host = SITE_URL.replace(/^https?:\/\//, "");
 
 /** Static Inter (@fontsource/inter): embeds as small TrueType subsets, where the variable font prints as Type 3 outlines. */
@@ -145,21 +150,23 @@ body { margin: 0; font: 400 8.2pt/1.4 Inter, Arial, sans-serif; color: #0f172a; 
 
 /* cover */
 .cover { position: relative; width: 210mm; height: 297mm; overflow: hidden; break-after: page; background: #f4f7fb; }
-.hero { position: relative; height: 150mm; padding: 11mm 13mm 0; color: #fff; background:
-  radial-gradient(120mm 90mm at 78% 40%, rgba(59,143,224,0.32), transparent 70%),
-  linear-gradient(160deg, #0f3466 0%, #0b2545 55%, #081b33 100%); }
+.lh { position: relative; height: 36mm; padding: 0 13mm; display: grid; grid-template-columns: auto 1fr auto; gap: 6mm; align-items: center; background: #fff; }
+.lh::before, .lh::after, .hero::before, .hero::after { content: ""; position: absolute; bottom: 0; height: 1.2mm; }
+.lh::before, .hero::before { left: 0; width: 38mm; background: #f5c518; z-index: 1; }
+.lh::after { left: 0; right: 0; background: #0b2545; }
+.lh-co { padding-left: 5mm; border-left: 0.3mm solid #dbe5f1; }
+.lh-co b { display: block; font-size: 8.6pt; font-weight: 800; line-height: 1.3; color: #0b2545; letter-spacing: 0.01em; }
+.lh-co span { display: block; margin-top: 0.8mm; font-size: 7pt; color: #475569; }
+.lh-co span.k { margin-top: 1.4mm; font-size: 6.4pt; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #1456a8; }
+.hero { position: relative; height: 121mm; padding: 9mm 13mm 0; color: #fff; background:
+  radial-gradient(150mm 115mm at 78% 42%, #1b4a80 0%, #123a6c 30%, #0d2c55 60%, #0b2545 80%, #091e3a 100%); }
 .gridbg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .hero > :not(.gridbg), .contact > :not(.gridbg) { position: relative; }
-.hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.4mm; background: linear-gradient(90deg, #f5c518 0 38mm, #1456a8 38mm 100%); }
-.top { display: flex; justify-content: space-between; align-items: center; }
-.brand { display: flex; align-items: center; gap: 3mm; }
-.brand img { width: 13mm; height: 13mm; }
-.brand b { display: block; font-size: 20pt; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
-.brand span { display: block; margin-top: 1mm; font-size: 6.2pt; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #93c1f0; }
+.hero::after { left: 0; right: 0; background: #1456a8; }
 .doc { text-align: right; }
-.doc span { display: block; font-size: 6.6pt; font-weight: 700; letter-spacing: 0.34em; text-transform: uppercase; color: #93c1f0; }
+.doc span { display: block; font-size: 6.6pt; font-weight: 700; letter-spacing: 0.34em; text-transform: uppercase; color: #1456a8; }
 .doc b { display: inline-block; margin-top: 1.6mm; padding: 1.2mm 3mm; border-radius: 1.2mm; background: #f5c518; color: #0b2545; font-size: 8pt; font-weight: 800; letter-spacing: 0.04em; }
-.hgrid { display: grid; grid-template-columns: 74mm 1fr; gap: 2mm; margin-top: 9mm; align-items: center; }
+.hgrid { display: grid; grid-template-columns: 74mm 1fr; gap: 2mm; align-items: center; }
 .chips { display: flex; flex-wrap: wrap; gap: 1.6mm; }
 .chip { display: inline-flex; align-items: center; padding: 1mm 2.4mm; border-radius: 10mm; border: 0.3mm solid rgba(147,193,240,0.55); font-size: 6.4pt; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #e6f0fb; }
 .chip.y { border-color: #f5c518; color: #f5c518; }
@@ -253,7 +260,6 @@ tbody tr + tr td, tbody tr + tr th { border-top: 0.25mm solid #e8eef6; }
 .volt { padding: 2mm 4mm; border-radius: 1.6mm; background: #0b2545; color: #f5c518; font-size: 9pt; font-weight: 800; }
 .volt.o { background: #fff; color: #0b2545; border: 0.3mm solid #dbe5f1; font-weight: 600; font-size: 7.4pt; }
 .contact { position: relative; overflow: hidden; margin-top: 7mm; display: grid; grid-template-columns: 46mm 1.2fr 1fr; gap: 6mm; align-items: center; padding: 6mm 7mm; border-radius: 3mm; color: #cbd9ea; background: #0b2545; break-inside: avoid; }
-.contact .brand b { color: #fff; }
 .contact h4 { margin: 0 0 1.6mm; font-size: 6.4pt; letter-spacing: 0.3em; text-transform: uppercase; color: #f5c518; }
 .contact p { margin: 0; font-size: 7.2pt; line-height: 1.6; }
 .contact p b { color: #fff; }
@@ -421,12 +427,13 @@ function html(g: Genset, coverOnly = false) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(g.code)} datasheet | ATA</title><style>${FONTS}${CSS}</style></head><body>
 
 <section class="cover">
+  <div class="lh">
+    ${logo(27)}
+    <div class="lh-co"><b>${esc(site.legalName.en)}</b><span>${esc(a.street.en)}, ${esc(a.city.en)}, ${esc(a.country.en)} · SAIF Zone Licence ${esc(site.licence.number)}</span><span class="k">Generators · Switchgear · Control panels</span></div>
+    <div class="doc"><span>Product datasheet</span><b>ATA-DS-${esc(num)}</b></div>
+  </div>
   <div class="hero">
     ${gridBg("g1", 26.5, 0.1)}
-    <div class="top">
-      <div class="brand">${logo("13mm")}<div><b>ATA</b><span>${esc(site.tagline.en)}</span></div></div>
-      <div class="doc"><span>Product datasheet</span><b>ATA-DS-${esc(num)}</b></div>
-    </div>
     <div class="hgrid">
       <div>
         <div class="chips"><span class="chip y">${esc(f.brand)} engine</span><span class="chip">${is50 ? "50 Hz · 1500 rpm" : "60 Hz · 1800 rpm"}</span>${builds.map((b) => `<span class="chip">${esc(b)}</span>`).join("")}</div>
@@ -514,7 +521,7 @@ ${h2(next(), "Options, quoted with the set")}
 
 <div class="contact">
   ${gridBg("g2", 22.7, 0.08)}
-  <div class="brand">${logo("14mm")}<div><b>ATA</b><span>${esc(site.tagline.en)}</span></div></div>
+  ${logo(30, true)}
   <div><h4>Head office</h4><p><b>${esc(site.legalName.en)}</b><br>${esc(a.street.en)}, ${esc(a.city.en)}<br>P.O. Box ${esc(a.poBox)}, ${esc(a.country.en)} · SAIF Zone Licence ${esc(site.licence.number)}</p></div>
   <div><h4>Quotation</h4><p><b>${esc(site.phone.display)}</b> · WhatsApp<br><a href="mailto:${esc(site.email.sales)}">${esc(site.email.sales)}</a><br><a href="https://${esc(url)}">${esc(url)}</a></p></div>
 </div>
@@ -528,9 +535,10 @@ ${h2(next(), "Options, quoted with the set")}
 
 function header(g: Genset) {
   const f = familyInfo(g.family);
-  return `<style>#header{padding:0!important}</style><div style="width:100%;height:19mm;margin:0;padding:0 13mm;display:flex;align-items:center;justify-content:space-between;background:#0b2545;border-bottom:0.9mm solid #f5c518;box-sizing:border-box;font-family:Helvetica,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact">
-<div style="display:flex;align-items:center;gap:2.6mm">${logo("9mm")}<span style="font-size:15pt;font-weight:700;color:#fff;letter-spacing:-0.02em">ATA</span></div>
-<div style="text-align:right"><div style="font-size:6pt;font-weight:700;letter-spacing:0.34em;color:#93c1f0">PRODUCT DATASHEET</div><div style="margin-top:1mm;font-size:10pt;font-weight:700;color:#fff">${esc(g.code)} <span style="color:#f5c518">·</span> ${esc(f.brand)} ${esc(g.engine.model)}</div></div></div>`;
+  return `<style>#header{padding:0!important}</style><div style="position:relative;width:100%;height:20mm;margin:0;padding:0 13mm;display:flex;align-items:center;justify-content:space-between;background:#fff;box-sizing:border-box;font-family:Helvetica,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact">
+${logo(14)}
+<div style="text-align:right"><div style="font-size:6pt;font-weight:700;letter-spacing:0.34em;color:#1456a8">PRODUCT DATASHEET</div><div style="margin-top:1mm;font-size:10pt;font-weight:700;color:#0b2545">${esc(g.code)} <span style="color:#8a6a00">·</span> ${esc(f.brand)} ${esc(g.engine.model)}</div></div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:1mm;background:#0b2545"></div><div style="position:absolute;left:0;bottom:0;width:38mm;height:1mm;background:#f5c518"></div></div>`;
 }
 
 function footer(g: Genset) {
