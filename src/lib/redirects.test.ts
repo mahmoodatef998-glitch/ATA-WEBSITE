@@ -1,14 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { ALIASES, redirects } from "./redirects";
+import { ALIASES, MOVED, redirects } from "./redirects";
 import { getRoutes } from "./routes";
 
 const live = new Set(getRoutes().map((r) => r.path));
 
 describe("redirects", () => {
   it("point at live routes only (no chains, no 404 targets)", () => {
-    for (const [from, to] of Object.entries(ALIASES)) {
+    const all: Record<string, string> = { ...ALIASES, ...MOVED };
+    for (const [from, to] of Object.entries(all)) {
       expect(live.has(to), `${from} → ${to}`).toBe(true);
-      expect(ALIASES[to], `${to} is itself redirected`).toBeUndefined();
+      expect(all[to], `${to} is itself redirected`).toBeUndefined();
+    }
+  });
+
+  it("move only pages that are no longer live", () => {
+    for (const from of Object.keys(MOVED)) {
+      expect(live.has(from), from).toBe(false);
+      expect(ALIASES[from], from).toBeUndefined();
     }
   });
 
@@ -21,11 +29,12 @@ describe("redirects", () => {
   });
 
   it("use lowercase, slash-led, extension-less sources", () => {
-    for (const from of Object.keys(ALIASES)) expect(from).toMatch(/^\/[a-z0-9-]+(\/[a-z0-9-]+)*$/);
+    for (const from of [...Object.keys(ALIASES), ...Object.keys(MOVED)]) expect(from).toMatch(/^\/[a-z0-9-]+(\/[a-z0-9-]+)*$/);
   });
 
   it("serve each alias with and without a locale, permanently", () => {
-    expect(redirects).toHaveLength(Object.keys(ALIASES).length * 2);
+    expect(redirects).toHaveLength((Object.keys(ALIASES).length + Object.keys(MOVED).length) * 2);
+    expect(redirects).toContainEqual({ source: "/:locale(en|ar)/brands/cummins", destination: "/:locale/generators/cummins", permanent: true });
     expect(redirects.every((r) => r.permanent)).toBe(true);
     expect(redirects).toContainEqual({ source: "/:locale(en|ar)/contact-us", destination: "/:locale/contact", permanent: true });
     expect(redirects).toContainEqual({ source: "/blog", destination: "/news", permanent: true });

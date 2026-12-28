@@ -1,41 +1,42 @@
 import type { L, Meta } from "./types";
+import { fmt, rangeOf } from "@/lib/gensets";
+
+const R = rangeOf();
 
 /** Meta for fixed pages. Hub/child meta lives with their content files. */
 export const pageMeta = {
   home: {
     en: {
-      title: "Switchgear, Control Panels & Cables Supplier in UAE",
-      description:
-        "ATA designs and supplies LV switchgear, MDB, SMDB, MCC, ATS and control panels, plus power cables, across the UAE. Send your BOQ for a clear quotation.",
+      title: "Diesel Generators, ATS & Switchgear Supplier in UAE",
+      description: `ATA supplies diesel generators from ${fmt(R.min)} to ${fmt(R.max)} kVA with ATS, AMF and synchronizing panels, MDBs and cables across the UAE. Send your load list or BOQ.`,
     },
     ar: {
-      title: "لوحات كهربائية وكابلات في الإمارات: تصميم وتوريد",
-      description:
-        "تصمم ATA وتورّد لوحات التوزيع الرئيسية والفرعية ولوحات MCC وATS ولوحات التحكم والكابلات الكهربائية في كل الإمارات. أرسل جدول الكميات واحصل على عرض سعر واضح.",
+      title: "مولدات ديزل ولوحات ATS ولوحات كهربائية في الإمارات",
+      description: `تورّد ATA مولدات ديزل من ${fmt(R.min)} إلى ${fmt(R.max)} ك.ف.أ مع لوحات ATS وAMF والتزامن ولوحات التوزيع الرئيسية والكابلات في كل الإمارات. أرسل قائمة الأحمال أو جدول الكميات.`,
     },
   },
   about: {
     en: {
-      title: "About ATA: SAIF Zone Switchgear & Cable Company",
+      title: "About ATA: SAIF Zone Generator & Switchgear Company",
       description:
-        "ATA is a SAIF Zone, Sharjah company (Commercial licence 25442) supplying switchgear, control panels and cables to UAE contractors, consultants and owners.",
+        "ATA is a SAIF Zone, Sharjah company (Commercial licence 25442) supplying diesel generators, switchgear, control panels and cables to UAE contractors.",
     },
     ar: {
-      title: "من نحن: ATA للوحات الكهربائية والكابلات في الشارقة",
+      title: "من نحن: ATA للمولدات واللوحات الكهربائية في الشارقة",
       description:
-        "ATA شركة مرخّصة في المنطقة الحرة لمطار الشارقة الدولي (رخصة تجارية 25442) تورّد اللوحات الكهربائية ولوحات التحكم والكابلات للمقاولين والاستشاريين في الإمارات.",
+        "ATA شركة مرخّصة في المنطقة الحرة لمطار الشارقة الدولي (رخصة تجارية 25442) تورّد مولدات الديزل واللوحات الكهربائية ولوحات التحكم والكابلات في الإمارات.",
     },
   },
   contact: {
     en: {
-      title: "Contact ATA: Switchgear & Cable Supplier, Sharjah",
+      title: "Contact ATA: Generator & Switchgear Supplier, Sharjah",
       description:
-        "Call, WhatsApp or email ATA in SAIF Zone, Sharjah for switchgear, control panels and power cables. Send drawings and BOQs to sales@ataswg.com for a quote.",
+        "Call, WhatsApp or email ATA in SAIF Zone, Sharjah for diesel generators, switchgear, control panels and cables. Send load lists and BOQs to sales@ataswg.com.",
     },
     ar: {
-      title: "تواصل مع ATA: مورد لوحات كهربائية وكابلات بالشارقة",
+      title: "تواصل مع ATA: مورد مولدات ولوحات كهربائية بالشارقة",
       description:
-        "اتصل بنا أو راسلنا عبر واتساب أو البريد الإلكتروني في سيف زون بالشارقة للوحات الكهربائية ولوحات التحكم والكابلات. أرسل المخططات وجداول الكميات لعرض سعر.",
+        "اتصل بنا أو راسلنا عبر واتساب أو البريد الإلكتروني في سيف زون بالشارقة لمولدات الديزل ولوحات ATS واللوحات الكهربائية والكابلات. أرسل قائمة الأحمال لعرض سعر.",
     },
   },
   rfq: {

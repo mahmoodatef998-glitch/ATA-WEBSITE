@@ -5,6 +5,8 @@ import { assertLocale, metaFor } from "@/lib/meta";
 import { home } from "@/content/static";
 import { switchgearTypes } from "@/content/switchgear";
 import { cableTypes } from "@/content/cables";
+import { engineFamilies } from "@/content/generators";
+import { ENGINE_FAMILIES, gensets } from "@/lib/gensets";
 import { Container, Eyebrow, Section, Words, buttonClass, vars } from "@/components/ui/primitives";
 import { ArrowIcon, PinIcon, UploadIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { Art } from "@/components/art/Art";
@@ -22,8 +24,6 @@ import { articleCards } from "@/lib/articles";
 
 type P = { params: Promise<{ locale: string }> };
 
-/** "We supply projects in all seven emirates" (home copy, coverage section). */
-const UAE_EMIRATES = 7;
 /** Floating labels around the hero drawing: the generator-side panels. */
 const HERO_CHIPS = ["ats-panels", "amf-panels", "synchronizing-panels"];
 
@@ -55,9 +55,11 @@ export default async function Home({ params }: P) {
   const tp = await getTranslations({ locale, namespace: "pages" });
   const latest = await articleCards(locale, 3);
 
+  // Generators first, then the generator-side panels and MDB family, then two cable lines.
   const featured = [
-    ...switchgearTypes.map((e) => ({ e, base: "/switchgear" })),
-    ...cableTypes.slice(0, 3).map((e) => ({ e, base: "/cables" })),
+    ...engineFamilies.map((e) => ({ e, base: "/generators" })),
+    ...switchgearTypes.slice(0, 6).map((e) => ({ e, base: "/switchgear" })),
+    ...cableTypes.slice(0, 2).map((e) => ({ e, base: "/cables" })),
   ];
   const slides: Slide[] = featured.map(({ e, base }) => {
     const p = e.content[locale];
@@ -81,10 +83,10 @@ export default async function Home({ params }: P) {
 
   const chips = HERO_CHIPS.map((slug) => switchgearTypes.find((e) => e.slug === slug)).filter((e) => e !== undefined);
   const stats = [
+    { n: gensets.length, label: c.stats.models },
+    { n: ENGINE_FAMILIES.length, label: c.stats.engines },
     { n: switchgearTypes.length, label: c.stats.switchgear },
-    { n: cableTypes.length, label: c.stats.cables },
     { n: site.brands.length, label: c.stats.brands },
-    { n: UAE_EMIRATES, label: c.stats.emirates },
   ];
 
   return (
@@ -174,7 +176,7 @@ export default async function Home({ params }: P) {
       {/* Families: the two product lines */}
       <Section>
         <Container>
-          <div data-stagger data-scene="depth" className="grid gap-5 md:grid-cols-2">
+          <div data-stagger data-scene="depth" className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {c.families.map((f, i) => (
               <Link
                 key={f.href}
@@ -183,7 +185,7 @@ export default async function Home({ params }: P) {
                 className="card-fx group flex flex-col overflow-hidden rounded-card border border-border bg-elevated p-6 sm:p-8"
               >
                 <div data-depth className="mb-5 flex h-32 items-end">
-                  <Art kind={i === 0 ? "panel" : "cable"} draw className="card-art h-32 w-auto" style={vars({ "--draw-delay": `${0.25 + i * 0.15}s` })} />
+                  <Art kind={f.art} draw className="card-art h-32 w-auto" style={vars({ "--draw-delay": `${0.25 + i * 0.15}s` })} />
                 </div>
                 <h2 className="text-2xl font-bold text-heading group-hover:text-primary">{f.title}</h2>
                 <p className="mt-2 text-muted">{f.body}</p>

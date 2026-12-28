@@ -5,8 +5,8 @@ import { Container, buttonClass } from "@/components/ui/primitives";
 import { ChevronIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
-import { cableLinks, switchgearLinks, type NavLink } from "@/lib/nav";
-import { site, waLink } from "@/lib/site";
+import { cableLinks, generatorLinks, switchgearLinks, type NavLink } from "@/lib/nav";
+import { waLink } from "@/lib/site";
 
 /** Hamburger whose three bars fold into a cross while the menu is open (motion.css: .menu-icon). */
 function MenuToggleIcon() {
@@ -31,6 +31,7 @@ export async function Header({ locale, pathname }: { locale: Locale; pathname: s
   const inSection = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   // `short` labels keep the desktop bar on one line at 1024 px; the mobile menu uses the full ones.
   const groups: { label: string; short: string; hub: NavLink; links: NavLink[] }[] = [
+    { label: t("generatorsLong"), short: t("generators"), hub: { href: "/generators", label: t("allGenerators") }, links: generatorLinks(locale) },
     { label: t("switchgear"), short: t("switchgearShort"), hub: { href: "/switchgear", label: t("allSwitchgear") }, links: switchgearLinks(locale) },
     { label: t("cables"), short: t("cablesShort"), hub: { href: "/cables", label: t("allCables") }, links: cableLinks(locale) },
   ];
@@ -69,7 +70,7 @@ export async function Header({ locale, pathname }: { locale: Locale; pathname: s
       </a>
       <Container className="hdr-inner flex h-16 items-center justify-between gap-4">
         <Link href="/" className="hdr-logo shrink-0">
-          <Logo tagline={site.tagline.en} />
+          <Logo eager />
           <span className="sr-only"> – {t("home")}</span>
         </Link>
 
@@ -92,9 +93,6 @@ export async function Header({ locale, pathname }: { locale: Locale; pathname: s
               </div>
             </div>
           ))}
-          <Link href="/generators" className={navItem} {...active(["/generators"])}>
-            {t("generators")}
-          </Link>
           <div className="group relative">
             <span tabIndex={0} className={`${navItem} cursor-default`} {...active(more.map((l) => l.href))}>
               {t("more")}
@@ -153,7 +151,7 @@ export async function Header({ locale, pathname }: { locale: Locale; pathname: s
                     </div>
                   </div>
                 ))}
-                {[{ href: "/generators", label: t("generators") }, ...more, { href: "/contact", label: t("contact") }].map((l) => (
+                {[...more, { href: "/contact", label: t("contact") }].map((l) => (
                   <Link key={l.href} href={l.href} className="block border-t border-border py-3 text-base font-semibold">
                     {l.label}
                   </Link>

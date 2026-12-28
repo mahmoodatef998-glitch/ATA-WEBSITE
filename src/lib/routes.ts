@@ -7,8 +7,10 @@ import type { L, Meta, TopicPage } from "@/content/types";
 import { pageMeta } from "@/content/pages";
 import { families, standalones } from "@/content/families";
 import { NEWS_PATH, allArticles, articlePath, liveArticles } from "@/content/articles";
+import { gensets, modelPath } from "@/lib/gensets";
+import { modelMeta } from "@/content/gensets/copy";
 
-export type RouteKind = "home" | "hub" | "child" | "tool" | "page" | "legal" | "news" | "article";
+export type RouteKind = "home" | "hub" | "child" | "model" | "tool" | "page" | "legal" | "news" | "article";
 
 export type RouteEntry = {
   path: string; // locale-less, "/" for home
@@ -52,6 +54,8 @@ export function getRoutes(opts: { now?: Date; includeScheduled?: boolean } = {})
         content: e.content,
       })),
     ]),
+    // Generator model pages (spec pages: meta is gated, the word count is not).
+    ...gensets.map((g) => fixed(modelPath(g), "model", { en: modelMeta(g, "en"), ar: modelMeta(g, "ar") }, 0.6)),
     ...standalones.map((s) => ({ path: s.path, kind: "hub" as const, meta: metaOf(s.content), priority: 0.8, index: true, content: s.content })),
     fixed("/tools/cable-size-calculator", "tool", pageMeta.cableCalc, 0.8),
     fixed("/tools/panel-rfq-builder", "tool", pageMeta.panelBuilder, 0.7),

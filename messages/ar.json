@@ -20,6 +20,8 @@
     "allSwitchgear": "كل اللوحات الكهربائية",
     "allCables": "كل الكابلات والأسلاك",
     "generators": "المولدات",
+    "generatorsLong": "مولدات الديزل",
+    "allGenerators": "جميع المولدات",
     "components": "المكونات",
     "brands": "العلامات التجارية",
     "industries": "القطاعات",
@@ -42,7 +44,7 @@
   },
   "trust": {
     "licensed": "مرخّصة في سيف زون · رخصة رقم {number}",
-    "brands": "العلامات: Schneider · ABB · Eaton · LS · Legrand · EKF",
+    "brands": "العلامات: Cummins · Perkins · Schneider · ABB · LS",
     "supply": "توريد لكل الإمارات",
     "bilingual": "دعم هندسي بالعربية والإنجليزية"
   },

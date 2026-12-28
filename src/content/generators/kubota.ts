@@ -1,15 +1,16 @@
 import type { TopicEntry } from "../types";
+import { familyTitle } from "./range";
 
 export const kubota: TopicEntry = {
   slug: "kubota",
   art: "genset",
   brands: ["Kubota"],
-  siblings: ["perkins", "cummins", "stamford"],
-  related: ["/generators", "/switchgear/amf-panels", "/industries/data-centres-telecom"],
+  siblings: ["lister-petter", "perkins", "cummins"],
+  related: ["/switchgear/ats-panels", "/switchgear/amf-panels", "/industries/data-centres-telecom"],
   content: {
     en: {
       meta: {
-        title: "Compact Generator Sets with Kubota Engines in the UAE",
+        title: familyTitle("kubota", "en"),
         description:
           "ATA supplies compact diesel generator sets on Kubota engines for villas, shops, telecom sites and small facilities in the UAE, with AMF panels and canopies.",
       },
@@ -89,7 +90,7 @@ export const kubota: TopicEntry = {
     },
     ar: {
       meta: {
-        title: "مولدات مدمجة بمحركات Kubota للفلل والمحلات في الإمارات",
+        title: familyTitle("kubota", "ar"),
         description:
           "تورّد ATA مولدات ديزل مدمجة بمحركات Kubota للفلل والمحلات ومواقع الاتصالات والمنشآت الصغيرة في الإمارات، مع لوحات AMF وأغطية عازلة للصوت.",
       },

@@ -86,6 +86,6 @@ async function admin(req: NextRequest, pathname: string) {
 export const config = {
   // Everything except Next internals and files with an extension (static assets), plus probe-looking files.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|robots.txt|sitemap.xml|manifest.webmanifest|llms.txt|brand/|art/|fonts/).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|robots.txt|sitemap.xml|manifest.webmanifest|llms.txt|brand/|art/|fonts/|datasheets/).*)",
   ],
 };

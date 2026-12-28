@@ -1,21 +1,23 @@
-import type { Standalone } from "./types";
+import type { Hub } from "../types";
+import { fmt, rangeOf, warrantyText } from "@/lib/gensets";
 
-export const generators: Standalone = {
+const r = rangeOf();
+
+/** Generators hub. The engine-family pages and the model pages hang off it (src/content/generators/index.ts). */
+export const generatorsHub: Hub = {
   path: "/generators",
   art: "genset",
-  brands: ["Cummins", "Perkins", "Kubota", "Baudouin", "Stamford", "Leroy-Somer"],
-  related: ["/switchgear/ats-panels", "/switchgear/amf-panels", "/switchgear/synchronizing-panels", "/brands/cummins", "/brands/perkins", "/request-quote"],
   content: {
     en: {
       meta: {
         title: "Diesel Generator Supplier UAE: Gensets and ATS Panels",
         description:
-          "Diesel generator sets with Cummins, Perkins, Kubota or Baudouin engines and Stamford or Leroy-Somer alternators, plus the ATS, AMF and sync panels they need.",
+          `${r.count} ATA diesel generator models on Cummins, Perkins, Lister Petter, Baudouin and Kubota engines, each with a datasheet and the ATS or AMF panel to match.`,
       },
       navLabel: "Generators",
       h1: "Diesel Generators and Changeover Panels in the UAE",
       intro:
-        "ATA supplies diesel generator sets for standby and prime power, built on Cummins, Perkins, Kubota or Baudouin engines with Stamford or Leroy-Somer alternators, together with the ATS, AMF or synchronizing panel that connects them to your building.",
+        `ATA supplies ${r.count} diesel generating sets for standby and prime power under its own model codes, from ${fmt(r.min)} to ${fmt(r.max)} kVA prime on Cummins, Perkins, Lister Petter, Baudouin or Kubota engines, together with the ATS, AMF or synchronizing panel that connects them to your building.`,
       summary: "Standby and prime diesel gensets with the ATS, AMF or sync panel to match.",
       sections: [
         {
@@ -39,6 +41,7 @@ export const generators: Standalone = {
               ["Perkins", "Diesel engine", "Commercial and industrial standby sets"],
               ["Kubota", "Diesel engine", "Compact sets for small buildings, telecom and site cabins"],
               ["Baudouin", "Diesel engine", "Industrial and prime power sets"],
+              ["Lister Petter", "Diesel engine", "Air-cooled and water-cooled sets, small to large"],
               ["Stamford", "Alternator", "Paired with most engine brands across the range"],
               ["Leroy-Somer", "Alternator", "Paired with most engine brands across the range"],
             ],
@@ -98,18 +101,20 @@ export const generators: Standalone = {
         { q: "How do I size a generator?", a: "Start from the running load in kW, add the largest motor's starting step, convert to kVA at 0.8 PF and allow for derating at site temperature. Send the load list and an engineer will check it." },
         { q: "Do you publish generator prices?", a: "No. Price depends on engine, alternator, canopy, tank and controller. Send the enquiry form and we will reply with a written quotation." },
         { q: "Can you supply sets for parallel operation?", a: "Yes, with a synchronizing panel. Tell us the number of sets, the load sharing you need and whether the sets also run in parallel with the mains." },
+        { q: "What warranty do ATA generating sets carry?", a: `Every ATA generating set carries a warranty of ${warrantyText("en")}.` },
+        { q: "Where do I find a model's datasheet?", a: "Open the model from its engine family page. Each model page has the ATA datasheet in PDF with ratings, engine, alternator, fuel consumption and dimensions." },
       ],
     },
     ar: {
       meta: {
         title: "مولدات ديزل في الإمارات مع لوحات ATS وAMF والتزامن",
         description:
-          "مولدات ديزل بمحركات Cummins أو Perkins أو Kubota أو Baudouin ومولّدات Stamford أو Leroy-Somer، مع لوحات ATS وAMF والتزامن التي تحتاجها للتشغيل الآمن.",
+          `${r.count} طرازاً من مولدات الديزل من ATA بمحركات Cummins وPerkins وLister Petter وBaudouin وKubota، لكل منها نشرة بيانات ولوحة ATS أو AMF مناسبة لها.`,
       },
       navLabel: "المولدات",
       h1: "مولدات الديزل ولوحات التحويل في الإمارات",
       intro:
-        "تورّد ATA مولدات ديزل للطاقة الاحتياطية والرئيسية، بمحركات Cummins أو Perkins أو Kubota أو Baudouin ومولّدات كهربائية (Alternators) من Stamford أو Leroy-Somer، مع لوحة ATS أو AMF أو لوحة التزامن التي تربطها بمبناك.",
+        `تورّد ATA عدد ${r.count} مجموعة توليد ديزل للطاقة الاحتياطية والرئيسية برموز طرازاتها الخاصة، من ${fmt(r.min)} إلى ${fmt(r.max)} ك.ف.أ أساسي، بمحركات Cummins أو Perkins أو Lister Petter أو Baudouin أو Kubota، مع لوحة ATS أو AMF أو لوحة التزامن التي تربطها بمبناك.`,
       summary: "مولدات ديزل احتياطية ورئيسية مع لوحة ATS أو AMF أو تزامن مناسبة.",
       sections: [
         {
@@ -133,6 +138,7 @@ export const generators: Standalone = {
               ["Perkins", "محرك ديزل", "مولدات احتياطية تجارية وصناعية"],
               ["Kubota", "محرك ديزل", "مولدات صغيرة للمباني الصغيرة وأبراج الاتصالات والكبائن في المواقع"],
               ["Baudouin", "محرك ديزل", "مولدات صناعية وللطاقة الرئيسية"],
+              ["Lister Petter", "محرك ديزل", "مجموعات بتبريد هوائي أو مائي من الصغيرة إلى الكبيرة"],
               ["Stamford", "مولّد كهربائي (Alternator)", "يُركّب مع معظم علامات المحركات في مختلف القدرات"],
               ["Leroy-Somer", "مولّد كهربائي (Alternator)", "يُركّب مع معظم علامات المحركات في مختلف القدرات"],
             ],
@@ -192,6 +198,8 @@ export const generators: Standalone = {
         { q: "كيف أحدد قدرة المولد؟", a: "ابدأ بحمل التشغيل بالكيلوواط وأضف خطوة بدء أكبر محرك، ثم حوّلها إلى كيلو فولت أمبير عند معامل قدرة 0.8 مع مراعاة التخفيض عند حرارة الموقع. أرسل قائمة الأحمال وسيراجعها مهندس." },
         { q: "هل تنشرون أسعار المولدات؟", a: "لا. يعتمد السعر على المحرك والمولّد الكهربائي والكابينة والخزان ووحدة التحكم. أرسل نموذج الاستفسار وسنرد بعرض سعر مكتوب." },
         { q: "هل يمكنكم توريد مولدات للتشغيل على التوازي؟", a: "نعم، مع لوحة تزامن. أخبرنا بعدد المولدات وطريقة توزيع الحمل المطلوبة وهل ستعمل أيضاً على التوازي مع الشبكة." },
+        { q: "ما الضمان على مجموعات التوليد من ATA؟", a: `تحمل كل مجموعة توليد من ATA ضماناً لمدة ${warrantyText("ar")}.` },
+        { q: "أين أجد نشرة بيانات الطراز؟", a: "افتح الطراز من صفحة عائلة المحرك. في صفحة كل طراز نشرة بيانات ATA بصيغة PDF تشمل القدرات والمحرك والمولّد الكهربائي واستهلاك الوقود والأبعاد." },
       ],
     },
   },

@@ -62,9 +62,19 @@ export const site = {
     "Kubota",
     "Perkins",
     "Baudouin",
+    "Lister Petter",
     "Stamford",
     "Leroy-Somer",
   ],
+  /**
+   * Generating sets are offered under ATA's own model codes (ATA-C150 = Cummins engine, 150 kVA prime;
+   * owner-approved 28 Dec 2026). ATA designs, supplies and integrates the set: engines and alternators are made by
+   * the brands named, never "made by ATA". Warranty confirmed by the owner on the same date.
+   */
+  gensets: {
+    ownModelCodes: true,
+    warranty: { months: 12, hours: 1000, confirmed: "2026-12-28" },
+  },
   /** Scope switches. Pages behind a false switch are not built, linked or listed in the sitemap. */
   scope: {
     manufacturing: false, // [OWNER] true only with an industrial licence or named partner workshop
@@ -74,7 +84,8 @@ export const site = {
 } as const;
 
 export const OWNER_PENDING: { key: string; question: string; resolved: boolean }[] = [
-  { key: "logo", question: "Logo as SVG + exact brand colours", resolved: false },
+  // Owner supplied the logo (PNG, 2026-12-28); public/brand/logo*.svg are vector traces of it.
+  { key: "logo", question: "Logo as SVG + exact brand colours", resolved: true },
   { key: "tagline.ar", question: "Approved Arabic tagline", resolved: site.tagline.ar !== null },
   { key: "whatsapp", question: "Confirm +971 50 940 3180 is on WhatsApp", resolved: site.whatsapp.confirmed },
   { key: "domain", question: "Canonical host: www.ataswg.com or ataswg.com (set NEXT_PUBLIC_SITE_URL)", resolved: Boolean(process.env.NEXT_PUBLIC_SITE_URL) },

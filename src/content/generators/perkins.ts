@@ -1,15 +1,16 @@
 import type { TopicEntry } from "../types";
+import { familyTitle } from "./range";
 
 export const perkins: TopicEntry = {
   slug: "perkins",
   art: "genset",
   brands: ["Perkins"],
-  siblings: ["cummins", "kubota", "leroy-somer"],
-  related: ["/generators", "/switchgear/ats-panels", "/switchgear/amf-panels"],
+  siblings: ["cummins", "lister-petter", "kubota"],
+  related: ["/switchgear/ats-panels", "/switchgear/amf-panels", "/brands/leroy-somer"],
   content: {
     en: {
       meta: {
-        title: "Diesel Generator Sets with Perkins Engines in the UAE",
+        title: familyTitle("perkins", "en"),
         description:
           "ATA supplies diesel generator sets on Perkins 400, 1100, 2000 and 4000 Series engines in the UAE, with matching alternators and AMF, ATS or sync panels.",
       },
@@ -95,7 +96,7 @@ export const perkins: TopicEntry = {
     },
     ar: {
       meta: {
-        title: "مولدات ديزل بمحركات Perkins للمباني والمصانع في الإمارات",
+        title: familyTitle("perkins", "ar"),
         description:
           "تورّد ATA مولدات ديزل بمحركات Perkins من السلاسل 400 و1100 و2000 و4000 في الإمارات، مع مولدات تيار مناسبة ولوحات AMF أو ATS أو التزامن.",
       },

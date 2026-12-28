@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { datasheetPath, gensets, warrantyText } from "@/lib/gensets";
 import { site } from "@/lib/site";
 import { getRoutes } from "@/lib/routes";
 import { pageText } from "@/lib/page-text";
@@ -18,10 +21,12 @@ const banned: RegExp[] = [
   /\bauthori[sz]ed (?:dealer|distributor|partner|reseller)\b/i,
   /\bofficial (?:dealer|distributor|partner)\b/i,
   /\bISO[ -]?certified\b/i,
-  /\bwarrant(?:y|ies)\b/i,
   /\bguarantee[sd]?\b/i,
-  /وكيل معتمد|موزع معتمد|من المخزون|متوفر في المخزون|مصنعنا|مستودعنا|نصنّع|نصنع|فترة ضمان|ضمان لمدة|كفالة/,
+  /وكيل معتمد|موزع معتمد|من المخزون|متوفر في المخزون|مصنعنا|مستودعنا|نصنّع|نصنع|كفالة/,
 ];
+
+/** Warranty wording is owner-approved for generating sets only, and only as site.gensets.warranty states it. */
+const warrantyWords = /\bwarrant(?:y|ies)\b|فترة ضمان|ضمان لمدة|ضماناً/i;
 
 const allPages: { where: string; page: TopicPage }[] = [
   ...families.flatMap((f) => [
@@ -36,9 +41,15 @@ const allPages: { where: string; page: TopicPage }[] = [
 
 describe("content integrity", () => {
   it("has one brand page per site.brands entry, with matching slug and brand", () => {
-    const pages = familyByKey("brands").entries;
+    // Engine brands live in the generators family (/generators/cummins …), the rest under /brands.
+    const pages = [...familyByKey("brands").entries, ...familyByKey("generators").entries];
     expect(pages.map((p) => p.brands[0]).sort()).toEqual([...site.brands].sort());
     for (const p of pages) expect(p.slug).toBe(slugify(p.brands[0]));
+  });
+
+  it("has a generated ATA datasheet for every generator model (npm run datasheets)", () => {
+    const missing = gensets.filter((g) => !existsSync(join(process.cwd(), "public", datasheetPath(g))));
+    expect(missing.map((g) => g.code)).toEqual([]);
   });
 
   it("lists only brands from site.brands on any page", () => {
@@ -70,7 +81,9 @@ describe("content integrity", () => {
   it("makes no unsupported claims about ATA", () => {
     const hits = allPages.flatMap(({ where, page }) => {
       const text = [page.meta.title, page.meta.description, page.summary, pageText(page)].join(" ");
-      return banned.filter((re) => re.test(text)).map((re) => `${where}: ${re}`);
+      const l = where.endsWith(" ar") ? "ar" : "en";
+      const warranty = warrantyWords.test(text) && (!where.startsWith("/generators") || !text.includes(warrantyText(l)));
+      return [...banned.filter((re) => re.test(text)).map((re) => `${where}: ${re}`), ...(warranty ? [`${where}: warranty wording`] : [])];
     });
     expect(hits).toEqual([]);
   });

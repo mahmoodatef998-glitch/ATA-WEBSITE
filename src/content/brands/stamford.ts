@@ -4,8 +4,8 @@ export const stamford: TopicEntry = {
   slug: "stamford",
   art: "genset",
   brands: ["Stamford"],
-  siblings: ["leroy-somer", "cummins", "perkins"],
-  related: ["/generators", "/switchgear/synchronizing-panels", "/switchgear/amf-panels"],
+  siblings: ["leroy-somer", "ls", "eaton"],
+  related: ["/generators", "/generators/cummins", "/generators/perkins", "/switchgear/synchronizing-panels"],
   content: {
     en: {
       meta: {
