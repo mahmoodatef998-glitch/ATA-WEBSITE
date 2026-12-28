@@ -4,13 +4,14 @@ import { Container, Eyebrow, Words, vars } from "@/components/ui/primitives";
 import { Breadcrumbs, type Crumb } from "./Breadcrumbs";
 
 /** Header band for fixed pages: breadcrumbs, H1 and the answer-first intro (runs under the
- *  transparent header; words of the H1 and the intro arrive in turn, motion.css). */
+ *  transparent header; words of the H1 and the intro arrive in turn, motion.css; the GSAP
+ *  "hero" scene adds scroll depth). */
 export function PageHero({ locale, crumbs, eyebrow, h1, intro, children }: { locale: Locale; crumbs: Crumb[]; eyebrow?: string; h1: string; intro: string; children?: ReactNode }) {
   return (
-    <div className="relative -mt-16 overflow-hidden border-b border-border bg-surface pt-16">
-      <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+    <div data-scene="hero" className="relative -mt-16 overflow-hidden border-b border-border bg-surface pt-16">
+      <div data-part="grid" className="hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
       <Container className="relative py-10 lg:py-12">
-        <div className="max-w-3xl">
+        <div data-part="copy" className="max-w-3xl">
           <div className="hero-in">
             <Breadcrumbs locale={locale} items={crumbs} />
           </div>

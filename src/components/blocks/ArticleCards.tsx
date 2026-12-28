@@ -18,16 +18,18 @@ export function ArticleCards({
 }) {
   const H = headingLevel === 2 ? "h2" : "h3";
   return (
-    <ul data-stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul data-stagger data-scene="depth" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {cards.map((c, i) => (
         <li key={c.href}>
           <Link href={c.href} data-tilt className="card-fx group flex h-full flex-col overflow-hidden rounded-card border border-border bg-elevated p-5">
-            <Art
-              kind={c.art}
-              draw
-              className="card-art mb-4 h-20 w-auto self-start"
-              style={{ "--draw-delay": `${0.2 + Math.min(i, 8) * 0.07}s`, "--draw-dur": "1.6s" } as CSSProperties}
-            />
+            <span data-depth="10" className="mb-4 self-start">
+              <Art
+                kind={c.art}
+                draw
+                className="card-art block h-20 w-auto"
+                style={{ "--draw-delay": `${0.2 + Math.min(i, 8) * 0.07}s`, "--draw-dur": "1.6s" } as CSSProperties}
+              />
+            </span>
             <time
               dateTime={c.date}
               className="text-xs font-semibold uppercase tracking-wide text-muted"

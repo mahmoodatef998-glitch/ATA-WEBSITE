@@ -40,7 +40,7 @@ export default async function About({ params }: P) {
     <>
       <PageHero locale={locale} crumbs={[{ name: tn("home"), path: "/" }, { name: tn("about"), path: "/about" }]} h1={c.h1} intro={c.intro} />
       <Container className="mt-8"><TrustStrip locale={locale} /></Container>
-      <Container className="mt-4 grid gap-10 lg:grid-cols-[1fr_24rem]">
+      <Container data-scene="read" className="mt-4 grid gap-10 lg:grid-cols-[1fr_24rem]">
         <div className="min-w-0">
           <Prose sections={c.sections} />
           <FaqBlock heading={tc("faq")} faqs={c.faqs} />

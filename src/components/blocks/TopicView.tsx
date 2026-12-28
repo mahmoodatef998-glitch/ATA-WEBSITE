@@ -46,11 +46,11 @@ export async function TopicView(props: {
   return (
     <>
       {/* Hero (motion.css): runs under the transparent header; H1 words and intro arrive in turn,
-          the drawing pops in, wipes up and draws itself. */}
-      <div className="relative -mt-16 overflow-hidden border-b border-border bg-surface pt-16">
-        <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+          the drawing pops in, wipes up and draws itself. GSAP "hero" scene adds scroll depth. */}
+      <div data-scene="hero" className="relative -mt-16 overflow-hidden border-b border-border bg-surface pt-16">
+        <div data-part="grid" className="hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
         <Container className="relative grid items-center gap-8 py-10 lg:grid-cols-[1.3fr_1fr] lg:py-14">
-          <div>
+          <div data-part="copy">
             <div className="hero-in">
               <Breadcrumbs locale={locale} items={props.crumbs} />
             </div>
@@ -75,9 +75,11 @@ export async function TopicView(props: {
               </a>
             </div>
           </div>
-          <div className="hero-pop mx-auto w-full max-w-sm rounded-2xl border border-border bg-elevated p-6 shadow-[0_24px_60px_-36px_rgb(11_37_69/0.45)]" style={vars({ "--d": "160ms" })}>
-            <div className="hero-mask" style={vars({ "--d": "280ms" })}>
-              <Art kind={props.art} draw style={vars({ "--draw-delay": "0.4s", "--draw-dur": "1.8s" })} />
+          <div data-part="visual">
+            <div className="hero-pop mx-auto w-full max-w-sm rounded-2xl border border-border bg-elevated p-6 shadow-[0_24px_60px_-36px_rgb(11_37_69/0.45)]" style={vars({ "--d": "160ms" })}>
+              <div className="hero-mask" style={vars({ "--d": "280ms" })}>
+                <Art kind={props.art} draw style={vars({ "--draw-delay": "0.4s", "--draw-dur": "1.8s" })} />
+              </div>
             </div>
           </div>
         </Container>
@@ -89,11 +91,13 @@ export async function TopicView(props: {
 
       {props.childPages && (
         <Container className="mt-12">
-          <ul data-stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul data-stagger data-scene="depth" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {props.childPages.map((c, i) => (
               <li key={c.href}>
                 <Link href={c.href} data-tilt className="card-fx group flex h-full flex-col overflow-hidden rounded-card border border-border bg-elevated p-5">
-                  <Art kind={c.art} draw className="card-art mb-4 h-24 w-auto self-start" style={vars({ "--draw-delay": `${0.2 + Math.min(i, 8) * 0.07}s`, "--draw-dur": "1.6s" })} />
+                  <span data-depth="10" className="mb-4 self-start">
+                    <Art kind={c.art} draw className="card-art block h-24 w-auto" style={vars({ "--draw-delay": `${0.2 + Math.min(i, 8) * 0.07}s`, "--draw-dur": "1.6s" })} />
+                  </span>
                   <span className="text-lg font-bold text-heading group-hover:text-primary">{c.label}</span>
                   <span className="mt-1 flex-1 text-sm text-muted">{c.summary}</span>
                   <ArrowIcon className="nudge mt-4 h-4 w-4 text-brand-500" />
@@ -104,8 +108,10 @@ export async function TopicView(props: {
         </Container>
       )}
 
-      <Container className="mt-4 grid gap-10 lg:grid-cols-[1fr_16rem]">
-        <article className="prose-ata min-w-0">
+      {/* GSAP "read" scene: the bar under the header fills as the article is read and the
+          "On this page" list follows the section in view. */}
+      <Container data-scene="read" className="mt-4 grid gap-10 lg:grid-cols-[1fr_16rem]">
+        <article data-part="body" className="prose-ata min-w-0">
           {page.sections.map((s, i) => (
             <section key={s.heading} aria-labelledby={slugify(s.heading, i)}>
               <h2 id={slugify(s.heading, i)}>{s.heading}</h2>
@@ -159,16 +165,19 @@ export async function TopicView(props: {
         </article>
 
         <aside className="hidden lg:block">
-          <nav aria-label={t("onThisPage")} className="sticky top-24 mt-10 rounded-card border border-border p-4 text-sm">
+          <nav data-part="toc" aria-label={t("onThisPage")} className="toc sticky top-24 mt-10 rounded-card border border-border p-4 text-sm">
             <p className="mb-2 font-bold text-heading">{t("onThisPage")}</p>
-            <ul className="space-y-1.5">
-              {page.sections.map((s, i) => (
-                <li key={s.heading}>
-                  <a href={`#${slugify(s.heading, i)}`} className="text-muted hover:text-primary">{s.heading}</a>
-                </li>
-              ))}
-              <li><a href="#faq" className="text-muted hover:text-primary">{t("faq")}</a></li>
-            </ul>
+            <div className="relative">
+              <span className="toc-marker" aria-hidden="true" />
+              <ul className="space-y-1.5">
+                {page.sections.map((s, i) => (
+                  <li key={s.heading}>
+                    <a href={`#${slugify(s.heading, i)}`} className="text-muted hover:text-primary">{s.heading}</a>
+                  </li>
+                ))}
+                <li><a href="#faq" className="text-muted hover:text-primary">{t("faq")}</a></li>
+              </ul>
+            </div>
           </nav>
         </aside>
       </Container>

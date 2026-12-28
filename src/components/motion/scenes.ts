@@ -3,17 +3,22 @@
  * Loaded by MotionRoot with a dynamic import on idle, and only on pages that carry [data-scene],
  * so GSAP never weighs on first-load JS or LCP. While it runs, html.gsap tells motion.css to stand
  * its own scroll-linked fallbacks down. Everything is reverted on route change and under reduced motion.
+ * An element may carry several scene names (data-scene="read depth").
  *
- *   [data-scene="hero"]     copy drifts up, drawing card lifts and tilts, light and grid move at
- *                           different depths as the hero scrolls away ([data-part] copy/visual/light/grid)
- *   [data-scene="process"]  connector fills with scroll, each step lights up as the line reaches it,
- *                           and the drawing in the sticky column ([data-scrub-draw]) is drawn by the scroll
- *   [data-scene="marquee"]  brand names speed up and lean with scroll velocity, then settle
- *   [data-scene="depth"]    [data-depth] children drift at a slower depth (768 px and up)
+ *   hero     every page hero: copy drifts up, the drawing card lifts and tilts, light and grid move at
+ *            different depths as the hero scrolls away ([data-part] copy/visual/light/grid; any may be absent)
+ *   process  (home) connector fills with scroll, each step lights up as the line reaches it,
+ *            and the drawing in the sticky column ([data-scrub-draw]) is drawn by the scroll
+ *   marquee  (home) brand names speed up and lean with scroll velocity, then settle
+ *   depth    [data-depth] children drift at a slower depth; the value is the travel in px (default 22),
+ *            768 px and up
+ *   read     long pages: the bar under the header (.read-progress > span) fills as [data-part="body"] is read,
+ *            and the "On this page" list ([data-part="toc"]) follows the section in view
+ *   cta      closing band: its circuit trace ([data-scrub-draw]) is drawn by the scroll, then current runs
  */
 type Cleanup = () => void;
 
-const SHAPES = ":is(path, rect, circle, line, polyline, ellipse)";
+const SHAPES = ":is(path, rect, circle, line, polyline, ellipse):not(.flow *)";
 
 export async function mountScenes(): Promise<Cleanup> {
   const [{ gsap }, { ScrollTrigger }] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger")]);
@@ -21,6 +26,19 @@ export async function mountScenes(): Promise<Cleanup> {
   ScrollTrigger.config({ ignoreMobileResize: true });
   const html = document.documentElement;
   const all = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)] as T[];
+  const scenes = (name: string) => all(`[data-scene~="${name}"]`);
+
+  /** Strokes inside [data-scrub-draw] are drawn by the scroll; the current (.flow) switches on at the end. */
+  const scrubDraw = (root: Element, trigger: Element, start: string, end: string) => {
+    for (const art of all("[data-scrub-draw]", root)) {
+      const shapes = all<SVGGeometryElement>(SHAPES, art);
+      if (!shapes.length) continue;
+      const tl = gsap.timeline({ scrollTrigger: { trigger, start, end, scrub: 0.6 } });
+      tl.fromTo(shapes, { strokeDashoffset: 1400 }, { strokeDashoffset: 0, ease: "none", stagger: 0.03 });
+      const flow = art.querySelector(".flow");
+      if (flow) tl.fromTo(flow, { opacity: 0 }, { opacity: 1, duration: 0.15 });
+    }
+  };
 
   const mm = gsap.matchMedia();
   mm.add({ motion: "(prefers-reduced-motion: no-preference)", wide: "(min-width: 768px)" }, (ctx) => {
@@ -29,7 +47,7 @@ export async function mountScenes(): Promise<Cleanup> {
     html.classList.add("gsap");
     const undo: Cleanup[] = [() => html.classList.remove("gsap")];
 
-    for (const hero of all('[data-scene="hero"]')) {
+    for (const hero of scenes("hero")) {
       const part = (name: string) => hero.querySelector<HTMLElement>(`[data-part="${name}"]`);
       const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.6 } });
       const copy = part("copy");
@@ -42,7 +60,7 @@ export async function mountScenes(): Promise<Cleanup> {
       if (grid) tl.to(grid, { y: 140 }, 0);
     }
 
-    for (const scene of all('[data-scene="process"]')) {
+    for (const scene of scenes("process")) {
       const list = scene.querySelector("ol");
       if (!list) continue;
       const fill = scene.querySelector(".process-fill");
@@ -57,18 +75,11 @@ export async function mountScenes(): Promise<Cleanup> {
           onLeaveBack: () => step.removeAttribute("data-on"),
         });
       }
-      const shapes = all<SVGGeometryElement>(`[data-scrub-draw] ${SHAPES}`, scene);
-      if (shapes.length) {
-        gsap.fromTo(
-          shapes,
-          { strokeDashoffset: 1400 },
-          { strokeDashoffset: 0, ease: "none", stagger: 0.03, scrollTrigger: { trigger: list, start: "top 78%", end: "bottom 58%", scrub: 0.6 } },
-        );
-      }
+      scrubDraw(scene, list, "top 78%", "bottom 58%");
       undo.push(() => all(".process-step", scene).forEach((s) => s.removeAttribute("data-on")));
     }
 
-    for (const wrap of all('[data-scene="marquee"]')) {
+    for (const wrap of scenes("marquee")) {
       const band = wrap.querySelector<HTMLElement>(".marquee");
       if (!band) continue;
       const tracks = all(".marquee-track", wrap);
@@ -103,15 +114,44 @@ export async function mountScenes(): Promise<Cleanup> {
     }
 
     if (wide) {
-      for (const el of all('[data-scene="depth"] [data-depth]')) {
-        gsap.fromTo(el, { y: 22 }, { y: -22, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
+      for (const el of scenes("depth").flatMap((s) => all("[data-depth]", s))) {
+        const travel = Number(el.dataset.depth) || 22;
+        gsap.fromTo(el, { y: travel }, { y: -travel, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
       }
     }
+
+    const bar = document.querySelector<HTMLElement>(".read-progress > span");
+    for (const page of scenes("read")) {
+      const body = page.querySelector("[data-part='body']") ?? page;
+      if (bar) {
+        gsap.fromTo(bar, { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { trigger: body, start: "top 64px", end: "bottom bottom", scrub: 0.3 } });
+      }
+      const toc = page.querySelector<HTMLElement>("[data-part='toc']");
+      if (!toc) continue;
+      const marker = toc.querySelector<HTMLElement>(".toc-marker");
+      const links = all<HTMLAnchorElement>('a[href^="#"]', toc);
+      const show = (i: number) => {
+        links.forEach((l, j) => (j === i ? l.setAttribute("aria-current", "true") : l.removeAttribute("aria-current")));
+        if (!marker) return;
+        const item = links[i]?.closest("li");
+        if (!item) return void gsap.to(marker, { opacity: 0, duration: 0.3, overwrite: true });
+        gsap.to(marker, { opacity: 1, y: item.offsetTop, height: item.offsetHeight, duration: 0.45, ease: "power3.out", overwrite: true });
+      };
+      // Each section takes over when its top passes 35% of the viewport; scrolling back hands it to the one before.
+      links.forEach((link, i) => {
+        const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+        if (!target) return;
+        ScrollTrigger.create({ trigger: target.closest("section") ?? target, start: "top 35%", onEnter: () => show(i), onLeaveBack: () => show(i - 1) });
+      });
+      undo.push(() => links.forEach((l) => l.removeAttribute("aria-current")));
+    }
+
+    for (const band of scenes("cta")) scrubDraw(band, band, "top 92%", "center 50%");
 
     return () => undo.forEach((f) => f());
   });
 
-  // Content that changes height (showcase slides, late fonts) moves every trigger below it.
+  // Content that changes height (showcase slides, FAQ answers, late fonts) moves every trigger below it.
   let timer = 0;
   const ro = new ResizeObserver(() => {
     window.clearTimeout(timer);

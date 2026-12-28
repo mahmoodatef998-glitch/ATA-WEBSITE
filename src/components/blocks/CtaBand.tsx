@@ -9,17 +9,19 @@ import { site, telLink, waLink } from "@/lib/site";
 /**
  * Closing call to action. Motion (motion.css): the band scales in, the heading arrives word by word,
  * a circuit trace draws itself with current running along it, and two soft shapes morph behind.
+ * With GSAP (scenes.ts "cta") the trace is drawn by the scroll instead, then the current switches on.
  */
 export async function CtaBand({ locale, label = "cta-band" }: { locale: Locale; label?: string }) {
   const t = await getTranslations({ locale, namespace: "cta" });
   return (
     <section className="mt-16">
       <Container>
-        <div data-reveal="scale" data-live className="cta-band relative overflow-hidden rounded-2xl px-6 py-10 text-white sm:px-10 sm:py-12">
+        <div data-reveal="scale" data-live data-scene="cta" className="cta-band relative overflow-hidden rounded-2xl px-6 py-10 text-white sm:px-10 sm:py-12">
           <span className="blob -end-16 -top-20 h-64 w-64" aria-hidden="true" />
           <span className="blob -bottom-24 end-40 h-48 w-48 [animation-delay:-6s]" aria-hidden="true" />
           <svg
             viewBox="0 0 420 200"
+            data-scrub-draw
             className="art-draw pointer-events-none absolute end-0 bottom-0 hidden h-full w-auto text-brand-300/35 md:block rtl:-scale-x-100"
             fill="none"
             stroke="currentColor"
