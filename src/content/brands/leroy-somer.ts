@@ -4,8 +4,8 @@ export const leroySomer: TopicEntry = {
   slug: "leroy-somer",
   art: "genset",
   brands: ["Leroy-Somer"],
-  siblings: ["stamford", "baudouin", "perkins"],
-  related: ["/generators", "/switchgear/synchronizing-panels", "/switchgear/ats-panels"],
+  siblings: ["stamford", "ls", "schneider-electric"],
+  related: ["/generators", "/generators/baudouin", "/generators/perkins", "/switchgear/ats-panels"],
   content: {
     en: {
       meta: {

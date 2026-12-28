@@ -42,8 +42,11 @@ next-env.d.ts
 !.env.example
 
 # Company documents never go in git (licence, MOA, tenancy, letterhead, terms).
-# Letterhead for quotations lives in a private Supabase bucket. No PDFs in this repo.
+# Letterhead for quotations lives in a private Supabase bucket. No PDFs in this repo, except the
+# generated ATA generator datasheets (npm run datasheets: built from site.ts + range data only).
 *.pdf
+!/public/datasheets/
+!/public/datasheets/ATA-*.pdf
 /private/
 
 # Lighthouse CI / Playwright output

@@ -4,6 +4,8 @@
       "url": [
         "http://localhost:3100/en",
         "http://localhost:3100/ar",
+        "http://localhost:3100/en/generators",
+        "http://localhost:3100/ar/generators/cummins/ata-c150",
         "http://localhost:3100/en/switchgear",
         "http://localhost:3100/ar/switchgear/mdb",
         "http://localhost:3100/en/cables/armoured-cables",

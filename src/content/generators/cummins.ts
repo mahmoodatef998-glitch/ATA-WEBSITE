@@ -1,15 +1,16 @@
 import type { TopicEntry } from "../types";
+import { familyTitle } from "./range";
 
 export const cummins: TopicEntry = {
   slug: "cummins",
   art: "genset",
   brands: ["Cummins"],
-  siblings: ["perkins", "baudouin", "stamford"],
-  related: ["/generators", "/switchgear/amf-panels", "/switchgear/synchronizing-panels"],
+  siblings: ["perkins", "baudouin", "lister-petter"],
+  related: ["/switchgear/ats-panels", "/switchgear/amf-panels", "/switchgear/synchronizing-panels", "/brands/stamford"],
   content: {
     en: {
       meta: {
-        title: "Diesel Generator Sets with Cummins Engines in the UAE",
+        title: familyTitle("cummins", "en"),
         description:
           "ATA supplies diesel generator sets built on Cummins engines in the UAE, from small standby sets to large prime-power units, with AMF, ATS and sync panels.",
       },
@@ -91,7 +92,7 @@ export const cummins: TopicEntry = {
     },
     ar: {
       meta: {
-        title: "مولدات ديزل بمحركات Cummins للمباني والمصانع في الإمارات",
+        title: familyTitle("cummins", "ar"),
         description:
           "تورّد ATA مولدات ديزل مبنية على محركات Cummins في الإمارات، من مولدات احتياطية صغيرة إلى وحدات كبيرة للتشغيل الرئيسي، مع لوحات AMF وATS والتزامن.",
       },

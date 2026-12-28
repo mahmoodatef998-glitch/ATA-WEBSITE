@@ -4,6 +4,12 @@
  * certification claims (see CLAUDE.md).
  */
 import type { Faq, L, Section } from "./types";
+import { ENGINE_FAMILIES, fmt, rangeOf, warrantyText } from "@/lib/gensets";
+
+const R = rangeOf();
+const ENGINES = ENGINE_FAMILIES.map((f) => f.brand);
+const list = (xs: string[], and: string) => `${xs.slice(0, -1).join(", ")} ${and} ${xs[xs.length - 1]}`;
+const listAr = (xs: string[]) => `${xs.slice(0, -1).join(" و")} و${xs[xs.length - 1]}`;
 
 export type StaticPage = { h1: string; intro: string; sections: Section[]; faqs: Faq[] };
 
@@ -11,22 +17,22 @@ export type StaticPage = { h1: string; intro: string; sections: Section[]; faqs:
 
 export const home = {
   en: {
-    eyebrow: "Switchgear · Control panels · Cables",
-    h1: "Switchgear, control panels and power cables for UAE projects",
-    intro:
-      "ATA handles the design, supply and integration of LV switchgear and control panels, and supplies power, control and fire-resistant cables to contractors, consultants and facility teams across the UAE. Send a BOQ or SLD and get a clear, itemised quotation.",
+    eyebrow: "Diesel generators · ATS & AMF · Switchgear",
+    h1: "Diesel generators and switchgear for UAE projects",
+    intro: `ATA supplies ${R.count} diesel generator models from ${fmt(R.min)} to ${fmt(R.max)} kVA on ${list(ENGINES, "and")} engines, and handles the design, supply and integration of the ATS, AMF and synchronizing panels and MDBs that go with them. Send a load list, BOQ or SLD and get a clear, itemised quotation.`,
     families: [
-      { href: "/switchgear", title: "Switchgear & control panels", body: "MDB, SMDB, MCC, ATS, AMF, synchronizing, capacitor banks, control panels and distribution boards, built around the brands your specification names." },
-      { href: "/cables", title: "Cables & wires", body: "LV power cables, armoured cables, building wires, flexible, control and instrumentation, and fire-resistant LSZH cables, sized and sourced to your schedule." },
+      { href: "/generators", art: "genset" as const, title: "Diesel generators", body: `${R.count} ATA models from ${fmt(R.min)} to ${fmt(R.max)} kVA, open or in a silent canopy, each with a full specification and a downloadable datasheet.` },
+      { href: "/switchgear", art: "panel" as const, title: "Switchgear & control panels", body: "ATS, AMF and synchronizing panels for the generator side, then MDB, SMDB, MCC, distribution boards, capacitor banks and control panels." },
+      { href: "/cables", art: "cable" as const, title: "Cables & wires", body: "LV power, armoured, flexible, control and fire-resistant cables to connect the set, the changeover panel and the MDB, sized to your schedule." },
     ],
     showcaseHeading: "What we supply",
     /** Labels for the counters under the hero; the numbers are counted from the catalogue and site.ts. */
-    stats: { switchgear: "Switchgear and panel types", cables: "Cable families", brands: "Brands we supply", emirates: "Emirates we supply" },
+    stats: { models: "ATA generator models", engines: "Engine makes", switchgear: "Switchgear and panel types", brands: "Brands we supply" },
     stepsHeading: "How a quotation works",
-    stepsIntro: "From your BOQ to delivery on site, in four steps.",
+    stepsIntro: "From your load list or BOQ to delivery on site, in four steps.",
     steps: [
-      { title: "Send your documents", body: "BOQ, SLD, panel schedule or cable schedule. PDF, Excel and DWG are all fine, or describe the load on WhatsApp." },
-      { title: "Engineering review", body: "An engineer checks ratings, breaking capacity, forms of separation, IP and cable sizes against your specification and flags gaps." },
+      { title: "Send your documents", body: "Load list, BOQ, SLD, panel schedule or cable schedule. PDF, Excel and DWG are all fine, or describe the load on WhatsApp." },
+      { title: "Engineering review", body: "An engineer sizes the set for the load and duty, then checks the changeover panel, breaking capacity, IP and cable sizes against your specification and flags gaps." },
       { title: "Itemised quotation", body: "You get a clear offer per item with brand, rating and lead time on request, plus any alternatives worth considering." },
       { title: "Supply and coordination", body: "We coordinate drawings, approvals paperwork you need from us, and delivery to site anywhere in the UAE." },
     ],
@@ -41,29 +47,30 @@ export const home = {
       { href: "/tools/panel-rfq-builder", title: "Panel RFQ builder", body: "Specify panel type, incomer, feeders, form and IP in a few steps, then attach your SLD." },
     ],
     faqs: [
-      { q: "What does ATA supply?", a: "LV switchgear and control panels (MDB, SMDB, MCC, ATS, AMF, synchronizing panels, capacitor banks, distribution boards) and cables (LV power, armoured, building wires, flexible, control and fire-resistant). Generator-related panels are supplied too." },
+      { q: "What does ATA supply?", a: `Diesel generating sets (${R.count} ATA models from ${fmt(R.min)} to ${fmt(R.max)} kVA), the panels around them (ATS, AMF, synchronizing panels, MDB, SMDB, MCC, capacitor banks, distribution boards and control panels) and the cables that connect them.` },
+      { q: "Which generator sizes and engines do you offer?", a: `The ATA range runs from ${fmt(R.min)} to ${fmt(R.max)} kVA prime on ${list(ENGINES, "and")} engines. Each model page lists the ratings, fuel use, dimensions and a datasheet; sets carry a warranty of ${warrantyText("en")}.` },
       { q: "Do you work from a consultant's BOQ?", a: "Yes. Most requests arrive as a BOQ or SLD. We price each line against the specification and call out anything missing or inconsistent before you place an order." },
-      { q: "Which brands can you quote?", a: "We regularly quote Schneider Electric, ABB, Eaton, LS, Legrand and EKF for switchgear and LS and RR Kabel for cables, among others. All trademarks belong to their respective owners." },
+      { q: "Which brands can you quote?", a: "Generating sets come with Cummins, Perkins, Lister Petter, Baudouin or Kubota engines and Leroy-Somer or Stamford alternators. For switchgear we regularly quote Schneider Electric, ABB, Eaton, LS, Legrand and EKF, and LS and RR Kabel for cables. All trademarks belong to their respective owners." },
       { q: "Do you deliver outside Sharjah?", a: "Yes. We supply projects in Abu Dhabi, Dubai, Sharjah, Ajman, Umm Al Quwain, Ras Al Khaimah and Fujairah. Lead time and delivery are confirmed on each quotation." },
       { q: "How do I send drawings?", a: "Use the request-a-quote form to upload up to five files (PDF, Excel, Word, DWG or images, 20 MB each), email sales@ataswg.com, or share them on WhatsApp." },
     ],
   },
   ar: {
-    eyebrow: "لوحات كهربائية · لوحات تحكم · كابلات",
-    h1: "لوحات كهربائية ولوحات تحكم وكابلات طاقة لمشاريع الإمارات",
-    intro:
-      "تتولى ATA تصميم وتوريد وتجميع لوحات الجهد المنخفض ولوحات التحكم، وتورّد كابلات الطاقة والتحكم والكابلات المقاومة للحريق للمقاولين والاستشاريين وفرق إدارة المرافق في كل الإمارات. أرسل جدول الكميات أو المخطط أحادي الخط واحصل على عرض سعر واضح ومفصّل.",
+    eyebrow: "مولدات ديزل · لوحات ATS وAMF · لوحات كهربائية",
+    h1: "مولدات ديزل ولوحات كهربائية لمشاريع الإمارات",
+    intro: `تورّد ATA ‏${R.count} طرازاً من مجموعات توليد الديزل من ${fmt(R.min)} إلى ${fmt(R.max)} ك.ف.أ بمحركات ${listAr(ENGINES)}، وتتولى تصميم وتوريد وتجميع لوحات ATS وAMF والتزامن ولوحات التوزيع الرئيسية المرافقة لها. أرسل قائمة الأحمال أو جدول الكميات أو المخطط أحادي الخط واحصل على عرض سعر واضح ومفصّل.`,
     families: [
-      { href: "/switchgear", title: "اللوحات الكهربائية ولوحات التحكم", body: "لوحات MDB وSMDB وMCC وATS وAMF ولوحات التزامن ومكثفات تحسين معامل القدرة ولوحات التحكم ولوحات التوزيع، وفق العلامات التجارية المحددة في مواصفاتك." },
-      { href: "/cables", title: "الكابلات والأسلاك", body: "كابلات الجهد المنخفض والكابلات المسلحة وأسلاك المباني والكابلات المرنة وكابلات التحكم والقياس والكابلات المقاومة للحريق LSZH، بالمقاسات المطلوبة في جدولك." },
+      { href: "/generators", art: "genset" as const, title: "مولدات الديزل", body: `${R.count} طرازاً من ATA من ${fmt(R.min)} إلى ${fmt(R.max)} ك.ف.أ، مفتوحة أو داخل كابينة عازلة للصوت، لكل منها مواصفات كاملة ونشرة بيانات قابلة للتنزيل.` },
+      { href: "/switchgear", art: "panel" as const, title: "اللوحات الكهربائية ولوحات التحكم", body: "لوحات ATS وAMF والتزامن لجهة المولد، ثم لوحات MDB وSMDB وMCC ولوحات التوزيع ومكثفات تحسين معامل القدرة ولوحات التحكم." },
+      { href: "/cables", art: "cable" as const, title: "الكابلات والأسلاك", body: "كابلات الجهد المنخفض والمسلحة والمرنة وكابلات التحكم والمقاومة للحريق لتوصيل المولد ولوحة التحويل ولوحة التوزيع الرئيسية، بالمقاسات المطلوبة في جدولك." },
     ],
     showcaseHeading: "ما الذي نورّده",
-    stats: { switchgear: "أنواع من اللوحات الكهربائية ولوحات التحكم", cables: "فئات من الكابلات", brands: "علامة تجارية نوردها", emirates: "إمارات نورّد إليها" },
+    stats: { models: "طرازاً من مولدات ATA", engines: "علامات محركات", switchgear: "أنواع من اللوحات الكهربائية ولوحات التحكم", brands: "علامة تجارية نوردها" },
     stepsHeading: "كيف نُعدّ عرض السعر",
-    stepsIntro: "من جدول الكميات إلى التسليم في الموقع، في أربع خطوات.",
+    stepsIntro: "من قائمة الأحمال أو جدول الكميات إلى التسليم في الموقع، في أربع خطوات.",
     steps: [
-      { title: "أرسل مستنداتك", body: "جدول الكميات أو المخطط أحادي الخط أو جدول اللوحات أو الكابلات. نقبل PDF وExcel وDWG، أو صف الحمل عبر واتساب." },
-      { title: "مراجعة هندسية", body: "يراجع مهندس القيم الاسمية وسعة القطع وأشكال الفصل ودرجة الحماية ومقاسات الكابلات مقابل مواصفاتك وينبّه إلى أي نقص." },
+      { title: "أرسل مستنداتك", body: "قائمة الأحمال أو جدول الكميات أو المخطط أحادي الخط أو جدول اللوحات أو الكابلات. نقبل PDF وExcel وDWG، أو صف الحمل عبر واتساب." },
+      { title: "مراجعة هندسية", body: "يحدد مهندس قدرة المولد وفق الحمل وطبيعة التشغيل، ثم يراجع لوحة التحويل وسعة القطع ودرجة الحماية ومقاسات الكابلات مقابل مواصفاتك وينبّه إلى أي نقص." },
       { title: "عرض سعر مفصّل", body: "تحصل على عرض واضح لكل بند يتضمن العلامة التجارية والقيمة الاسمية ومدة التوريد عند الطلب، مع بدائل تستحق النظر." },
       { title: "التوريد والتنسيق", body: "ننسّق المخططات والمستندات المطلوبة منا للاعتماد، والتسليم إلى الموقع في أي إمارة." },
     ],
@@ -78,9 +85,10 @@ export const home = {
       { href: "/tools/panel-rfq-builder", title: "منشئ طلب عرض سعر اللوحة", body: "حدّد نوع اللوحة والقاطع الرئيسي والمخارج وشكل الفصل ودرجة الحماية بخطوات قليلة، ثم أرفق المخطط." },
     ],
     faqs: [
-      { q: "ماذا تورّد ATA؟", a: "لوحات الجهد المنخفض ولوحات التحكم (MDB وSMDB وMCC وATS وAMF ولوحات التزامن ومكثفات تحسين معامل القدرة ولوحات التوزيع) والكابلات (كابلات الطاقة والمسلحة وأسلاك المباني والمرنة وكابلات التحكم والمقاومة للحريق)، إضافة إلى اللوحات المرتبطة بالمولدات." },
+      { q: "ماذا تورّد ATA؟", a: `مجموعات توليد الديزل (${R.count} طرازاً من ATA من ${fmt(R.min)} إلى ${fmt(R.max)} ك.ف.أ)، واللوحات المحيطة بها (ATS وAMF ولوحات التزامن وMDB وSMDB وMCC ومكثفات تحسين معامل القدرة ولوحات التوزيع ولوحات التحكم)، والكابلات التي تربط بينها.` },
+      { q: "ما قدرات المولدات والمحركات المتاحة؟", a: `تمتد فئة ATA من ${fmt(R.min)} إلى ${fmt(R.max)} ك.ف.أ تشغيلاً أساسياً بمحركات ${listAr(ENGINES)}. تعرض صفحة كل طراز القدرات واستهلاك الوقود والأبعاد ونشرة البيانات، وتحمل المجموعات ضماناً لمدة ${warrantyText("ar")}.` },
       { q: "هل تعملون من جدول كميات الاستشاري؟", a: "نعم. تصلنا معظم الطلبات كجدول كميات أو مخطط أحادي الخط. نسعّر كل بند وفق المواصفات وننبّه إلى أي نقص أو تعارض قبل تأكيد الطلب." },
-      { q: "ما العلامات التجارية التي تسعّرونها؟", a: "نسعّر بانتظام Schneider Electric وABB وEaton وLS وLegrand وEKF للوحات، وLS وRR Kabel للكابلات، وغيرها. جميع العلامات التجارية مملوكة لأصحابها." },
+      { q: "ما العلامات التجارية التي تسعّرونها؟", a: "تأتي مجموعات التوليد بمحركات Cummins أو Perkins أو Lister Petter أو Baudouin أو Kubota ومولّدات Leroy-Somer أو Stamford. وللوحات نسعّر بانتظام Schneider Electric وABB وEaton وLS وLegrand وEKF، وLS وRR Kabel للكابلات. جميع العلامات التجارية مملوكة لأصحابها." },
       { q: "هل توردون خارج الشارقة؟", a: "نعم. نورّد للمشاريع في أبوظبي ودبي والشارقة وعجمان وأم القيوين ورأس الخيمة والفجيرة، وتُؤكَّد مدة التوريد والتسليم في كل عرض سعر." },
       { q: "كيف أرسل المخططات؟", a: "استخدم نموذج طلب عرض السعر لرفع حتى خمسة ملفات (PDF أو Excel أو Word أو DWG أو صور، حتى 20 ميغابايت لكل ملف)، أو راسل sales@ataswg.com، أو شاركها عبر واتساب." },
     ],
@@ -93,13 +101,13 @@ export const about: L<StaticPage & { licenceHeading: string; verify: string; lab
   en: {
     h1: "About ATA",
     intro:
-      "ATA (AL TAQA AL MALAWNA GENERATORS & SWITCHGEAR SOLUTIONS FZC) is a SAIF Zone, Sharjah company that handles the design, supply and integration of switchgear and control panels and supplies power and control cables for projects across the UAE.",
+      "ATA (AL TAQA AL MALAWNA GENERATORS & SWITCHGEAR SOLUTIONS FZC) is a SAIF Zone, Sharjah company that supplies diesel generating sets, handles the design, supply and integration of switchgear and control panels, and supplies power and control cables for projects across the UAE.",
     sections: [
       {
         heading: "What we do",
         paragraphs: [
           "We work from the documents you already have: the BOQ, the single-line diagram, the panel schedule or the cable schedule. Each line is checked against the specification for ratings, breaking capacity, form of separation, IP rating and cable size, then quoted with the brand and lead time stated clearly.",
-          "Our scope covers LV switchgear (MDB, SMDB, MCC, distribution boards), changeover and generator panels (ATS, AMF, synchronizing), power factor correction, control panels, and LV power, armoured, flexible, control and fire-resistant cables.",
+          "Our scope covers diesel generating sets (the ATA range, on engines and alternators from the brands named on each model), changeover and generator panels (ATS, AMF, synchronizing), LV switchgear (MDB, SMDB, MCC, distribution boards), power factor correction, control panels, and LV power, armoured, flexible, control and fire-resistant cables.",
         ],
       },
       {
@@ -130,13 +138,13 @@ export const about: L<StaticPage & { licenceHeading: string; verify: string; lab
   ar: {
     h1: "من نحن",
     intro:
-      "ATA (الطاقة الملونة جينيريتورز اند سويتشجير سوليوشنز ش.م.ح) شركة في المنطقة الحرة لمطار الشارقة الدولي (سيف زون) تتولى تصميم وتوريد وتجميع اللوحات الكهربائية ولوحات التحكم، وتورّد كابلات الطاقة والتحكم للمشاريع في كل الإمارات.",
+      "ATA (الطاقة الملونة جينيريتورز اند سويتشجير سوليوشنز ش.م.ح) شركة في المنطقة الحرة لمطار الشارقة الدولي (سيف زون) تورّد مجموعات توليد الديزل، وتتولى تصميم وتوريد وتجميع اللوحات الكهربائية ولوحات التحكم، وتورّد كابلات الطاقة والتحكم للمشاريع في كل الإمارات.",
     sections: [
       {
         heading: "ماذا نفعل",
         paragraphs: [
           "نعمل من المستندات المتوفرة لديك: جدول الكميات أو المخطط أحادي الخط أو جدول اللوحات أو جدول الكابلات. نراجع كل بند مقابل المواصفات من حيث القيمة الاسمية وسعة القطع وشكل الفصل ودرجة الحماية ومقاس الكابل، ثم نسعّره مع توضيح العلامة التجارية ومدة التوريد.",
-          "يشمل نطاقنا لوحات الجهد المنخفض (MDB وSMDB وMCC ولوحات التوزيع)، ولوحات التحويل والمولدات (ATS وAMF والتزامن)، وتحسين معامل القدرة، ولوحات التحكم، وكابلات الجهد المنخفض والمسلحة والمرنة وكابلات التحكم والمقاومة للحريق.",
+          "يشمل نطاقنا مجموعات توليد الديزل (فئة ATA بمحركات ومولّدات من العلامات المذكورة على كل طراز)، ولوحات التحويل والمولدات (ATS وAMF والتزامن)، ولوحات الجهد المنخفض (MDB وSMDB وMCC ولوحات التوزيع)، وتحسين معامل القدرة، ولوحات التحكم، وكابلات الجهد المنخفض والمسلحة والمرنة وكابلات التحكم والمقاومة للحريق.",
         ],
       },
       {

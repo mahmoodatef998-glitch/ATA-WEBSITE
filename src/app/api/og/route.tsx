@@ -13,7 +13,9 @@ export function GET(req: Request) {
   const r = routeFor(p) ?? routeFor("/")!;
   const title = r.meta.en.title;
   const label =
-    r.kind === "child"
+    r.kind === "model" || r.path.startsWith("/generators")
+      ? "Diesel generating sets"
+      : r.kind === "child"
       ? r.path.startsWith("/cables")
         ? "Cables & Wires"
         : "Switchgear & Panels"
@@ -21,7 +23,7 @@ export function GET(req: Request) {
         ? "Free engineering tool"
         : r.kind === "article"
           ? "Technical article"
-          : "Switchgear · Control panels · Cables";
+          : "Generators · Switchgear · Control panels";
 
   return new ImageResponse(
     (

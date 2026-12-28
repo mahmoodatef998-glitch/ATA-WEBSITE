@@ -2,6 +2,8 @@ import type { Locale } from "@/i18n/routing";
 import type { L } from "@/content/types";
 import { families, familyByKey, standalones } from "@/content/families";
 import { allArticles, articlePath } from "@/content/articles";
+import { gensetByPath } from "@/lib/gensets";
+import { modelSummary } from "@/content/gensets/copy";
 
 export type NavLink = { href: string; label: string };
 
@@ -10,6 +12,7 @@ const childLinks = (key: Parameters<typeof familyByKey>[0]) => (l: Locale): NavL
   return f.entries.map((e) => ({ href: `${f.hub.path}/${e.slug}`, label: e.content[l].navLabel }));
 };
 
+export const generatorLinks = childLinks("generators");
 export const switchgearLinks = childLinks("switchgear");
 export const cableLinks = childLinks("cables");
 export const industryLinks = childLinks("industries");
@@ -36,6 +39,8 @@ export function labelFor(path: string, l: Locale): string {
   if (s) return s.content[l].navLabel;
   const a = allArticles.find((x) => articlePath(x.slug) === path);
   if (a) return a.content[l].navLabel;
+  const g = gensetByPath(path);
+  if (g) return g.code;
   for (const f of families) {
     if (f.hub.path === path) return f.hub.content[l].navLabel;
     const e = f.entries.find((x) => `${f.hub.path}/${x.slug}` === path);
@@ -50,6 +55,8 @@ export function summaryFor(path: string, l: Locale): string | undefined {
   if (s) return s.content[l].summary;
   const a = allArticles.find((x) => articlePath(x.slug) === path);
   if (a) return a.content[l].summary;
+  const g = gensetByPath(path);
+  if (g) return modelSummary(g, l);
   for (const f of families) {
     if (f.hub.path === path) return f.hub.content[l].summary;
     const e = f.entries.find((x) => `${f.hub.path}/${x.slug}` === path);

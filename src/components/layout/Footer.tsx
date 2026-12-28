@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { Container } from "@/components/ui/primitives";
 import { Logo } from "./Logo";
-import { cableLinks, switchgearLinks } from "@/lib/nav";
+import { generatorLinks, switchgearLinks } from "@/lib/nav";
 import { site, telLink, waLink } from "@/lib/site";
 
 export async function Footer({ locale }: { locale: Locale }) {
@@ -28,6 +28,18 @@ export async function Footer({ locale }: { locale: Locale }) {
         </div>
 
         <div>
+          <h2 className="mb-3 text-sm font-bold text-white">{n("generatorsLong")}</h2>
+          <ul className="space-y-2">
+            {generatorLinks(locale).map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className={col}>{l.label}</Link>
+              </li>
+            ))}
+            <li><Link href="/generators" className={col}>{n("allGenerators")}</Link></li>
+          </ul>
+        </div>
+
+        <div>
           <h2 className="mb-3 text-sm font-bold text-white">{n("switchgear")}</h2>
           <ul className="space-y-2">
             {switchgearLinks(locale).map((l) => (
@@ -39,20 +51,9 @@ export async function Footer({ locale }: { locale: Locale }) {
         </div>
 
         <div>
-          <h2 className="mb-3 text-sm font-bold text-white">{n("cables")}</h2>
-          <ul className="space-y-2">
-            {cableLinks(locale).map((l) => (
-              <li key={l.href}>
-                <Link href={l.href} className={col}>{l.label}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
           <h2 className="mb-3 text-sm font-bold text-white">{n("more")}</h2>
           <ul className="space-y-2">
-            <li><Link href="/generators" className={col}>{n("generators")}</Link></li>
+            <li><Link href="/cables" className={col}>{n("cables")}</Link></li>
             <li><Link href="/components" className={col}>{n("components")}</Link></li>
             <li><Link href="/brands" className={col}>{n("brands")}</Link></li>
             <li><Link href="/industries" className={col}>{n("industries")}</Link></li>

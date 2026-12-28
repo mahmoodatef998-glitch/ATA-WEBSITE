@@ -27,6 +27,8 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: securityHeaders },
       // Self-hosted fonts: rename the file when it changes (cached for a year).
       { source: "/fonts/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      // Datasheets change when the range data does: cache for a day; the model page (not the PDF) is the search landing page.
+      { source: "/datasheets/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=86400" }, { key: "X-Robots-Tag", value: "noindex" }] },
     ];
   },
   async redirects() {

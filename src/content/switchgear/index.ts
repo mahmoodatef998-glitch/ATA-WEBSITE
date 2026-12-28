@@ -13,13 +13,14 @@ export { switchgearHub } from "./hub";
 
 /** Order = order on the hub page and in menus. MV/RMU is added only once site.scope.mvSwitchgear is true. */
 export const switchgearTypes: TopicEntry[] = [
+  // Generator-side panels lead (site focus: generators + their switchgear), then distribution.
+  atsPanels,
+  amfPanels,
+  synchronizingPanels,
   mdb,
   smdb,
   distributionBoards,
   mcc,
   controlPanels,
-  atsPanels,
-  amfPanels,
-  synchronizingPanels,
   capacitorBanks,
 ];

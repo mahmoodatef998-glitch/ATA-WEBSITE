@@ -1,15 +1,16 @@
 import type { TopicEntry } from "../types";
+import { familyTitle } from "./range";
 
 export const baudouin: TopicEntry = {
   slug: "baudouin",
   art: "genset",
   brands: ["Baudouin"],
-  siblings: ["cummins", "perkins", "leroy-somer"],
-  related: ["/generators", "/switchgear/synchronizing-panels", "/switchgear/amf-panels"],
+  siblings: ["cummins", "perkins", "lister-petter"],
+  related: ["/switchgear/synchronizing-panels", "/switchgear/amf-panels", "/brands/leroy-somer"],
   content: {
     en: {
       meta: {
-        title: "Diesel Generator Sets with Baudouin Engines in the UAE",
+        title: familyTitle("baudouin", "en"),
         description:
           "ATA supplies diesel generator sets on Baudouin engines in the UAE, from medium to large ratings for standby and prime power, with AMF, ATS and sync panels.",
       },
@@ -97,7 +98,7 @@ export const baudouin: TopicEntry = {
     },
     ar: {
       meta: {
-        title: "مولدات ديزل بمحركات Baudouin للمباني والمصانع في الإمارات",
+        title: familyTitle("baudouin", "ar"),
         description:
           "تورّد ATA مولدات ديزل بمحركات Baudouin في الإمارات، بقدرات متوسطة وكبيرة للتشغيل الاحتياطي والرئيسي، مع لوحات AMF وATS والتزامن المناسبة لكل موقع.",
       },

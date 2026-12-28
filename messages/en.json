@@ -20,6 +20,8 @@
     "allSwitchgear": "All switchgear & panels",
     "allCables": "All cables & wires",
     "generators": "Generators",
+    "generatorsLong": "Diesel generators",
+    "allGenerators": "All generators",
     "components": "Components",
     "brands": "Brands",
     "industries": "Industries",
@@ -42,7 +44,7 @@
   },
   "trust": {
     "licensed": "SAIF Zone licensed · Licence {number}",
-    "brands": "Brands: Schneider · ABB · Eaton · LS · Legrand · EKF",
+    "brands": "Brands: Cummins · Perkins · Schneider · ABB · LS",
     "supply": "UAE-wide supply",
     "bilingual": "Bilingual engineering support"
   },

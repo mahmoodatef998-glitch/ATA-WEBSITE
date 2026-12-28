@@ -11,10 +11,10 @@ import { industriesHub, industries } from "./industries";
 import { locationsHub, locations } from "./locations";
 import { brandsHub, brandPages } from "./brands";
 import { components } from "./components";
-import { generators } from "./generators";
+import { generatorsHub, engineFamilies } from "./generators";
 
 export type Family = {
-  key: "switchgear" | "cables" | "industries" | "locations" | "brands";
+  key: "generators" | "switchgear" | "cables" | "industries" | "locations" | "brands";
   hub: Hub;
   entries: TopicEntry[];
   /** Tool every child links to. */
@@ -29,7 +29,18 @@ export type Family = {
   childLd?: (e: TopicEntry, locale: Locale) => object[];
 };
 
+/** Order = order of hubs in menus and lists: generators and switchgear lead, cables follow. */
 export const families: Family[] = [
+  {
+    key: "generators",
+    hub: generatorsHub,
+    entries: engineFamilies,
+    tool: "/request-quote",
+    product: true,
+    category: "Diesel generating sets",
+    hubRelated: ["/switchgear/ats-panels", "/switchgear/amf-panels", "/switchgear/synchronizing-panels", "/switchgear/mdb", "/request-quote", "/contact"],
+    priority: { hub: 0.95, child: 0.9 },
+  },
   {
     key: "switchgear",
     hub: switchgearHub,
@@ -37,7 +48,7 @@ export const families: Family[] = [
     tool: "/tools/panel-rfq-builder",
     product: true,
     category: "LV switchgear",
-    hubRelated: ["/tools/panel-rfq-builder", "/request-quote", "/components", "/cables", "/industries", "/contact"],
+    hubRelated: ["/tools/panel-rfq-builder", "/generators", "/request-quote", "/components", "/cables", "/industries", "/contact"],
     priority: { hub: 0.9, child: 0.8 },
   },
   {
@@ -87,11 +98,11 @@ export const families: Family[] = [
     tool: "/tools/panel-rfq-builder",
     product: false,
     category: "Brands",
-    hubRelated: ["/components", "/switchgear", "/cables", "/generators", "/request-quote"],
+    hubRelated: ["/generators", "/generators/cummins", "/generators/perkins", "/components", "/switchgear", "/cables", "/request-quote"],
     priority: { hub: 0.6, child: 0.5 },
   },
 ];
 
-export const standalones: Standalone[] = [components, generators];
+export const standalones: Standalone[] = [components];
 
 export const familyByKey = (k: Family["key"]) => families.find((f) => f.key === k)!;

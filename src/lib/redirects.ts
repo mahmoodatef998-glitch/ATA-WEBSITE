@@ -31,9 +31,20 @@ export const ALIASES: Record<string, string> = {
   "/terms-of-use": "/terms",
 };
 
+/**
+ * Pages that moved. Unlike ALIASES these may sit under a live hub (the old child path is gone, the hub stays).
+ * Engine brand pages moved into the generators family on 28 Dec 2026.
+ */
+export const MOVED: Record<string, string> = {
+  "/brands/cummins": "/generators/cummins",
+  "/brands/perkins": "/generators/perkins",
+  "/brands/kubota": "/generators/kubota",
+  "/brands/baudouin": "/generators/baudouin",
+};
+
 type Redirect = { source: string; destination: string; permanent: true };
 
-export const redirects: Redirect[] = Object.entries(ALIASES).flatMap(([from, to]) => [
+export const redirects: Redirect[] = Object.entries({ ...ALIASES, ...MOVED }).flatMap(([from, to]) => [
   { source: `/:locale(en|ar)${from}`, destination: `/:locale${to}`, permanent: true as const },
   { source: from, destination: to, permanent: true as const },
 ]);

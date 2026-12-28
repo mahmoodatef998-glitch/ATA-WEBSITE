@@ -4,6 +4,10 @@
   warranty or "manufacturer/authorised dealer" claims.
 - No prices in git or HTML. Prices live in Supabase (admin only).
 - Never commit the licence, MOA, tenancy contract, letterhead or terms PDFs.
+- Generators: the owner approved ATA model codes (ATA-C150 …) and the warranty in `site.gensets`. Never name the
+  source catalogue or its brand; never say ATA makes engines or alternators (they are the named brands').
+  Range data: `src/content/gensets/`. Datasheets: `npm run datasheets` → `public/datasheets/*.pdf` (generated from
+  site.ts + range data, OK to commit; the owner's letterhead template PDF is still never committed).
 - Brand logos = "Brands we supply" + trademark disclaimer.
 - Legal name: AL TAQA AL MALAWNA GENERATORS & SWITCHGEAR SOLUTIONS (FZC), SAIF Zone licence 25442.
 - Regulatory/tariff articles need the owner's review (⚠️ in docs/content-calendar.md).

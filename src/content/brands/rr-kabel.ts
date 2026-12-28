@@ -4,7 +4,7 @@ export const rrKabel: TopicEntry = {
   slug: "rr-kabel",
   art: "cable",
   brands: ["RR Kabel"],
-  siblings: ["schneider-electric", "legrand", "cummins"],
+  siblings: ["schneider-electric", "legrand", "ekf"],
   related: ["/cables", "/cables/lv-power-cables", "/cables/building-wires", "/cables/armoured-cables"],
   content: {
     en: {

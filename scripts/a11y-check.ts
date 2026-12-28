@@ -11,6 +11,9 @@ import { locales } from "../src/i18n/routing";
 const BASE = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const PAGES = [
   "",
+  "/generators",
+  "/generators/cummins",
+  "/generators/cummins/ata-c150",
   "/switchgear",
   "/switchgear/mdb",
   "/cables/armoured-cables",

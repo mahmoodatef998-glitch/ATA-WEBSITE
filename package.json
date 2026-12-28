@@ -15,6 +15,7 @@
     "check:admin": "tsx scripts/admin-check.ts",
     "check:a11y": "tsx scripts/a11y-check.ts",
     "check:lighthouse": "lhci autorun",
+    "datasheets": "tsx scripts/build-datasheets.ts",
     "admin:hash": "tsx scripts/admin-hash.ts",
     "indexnow": "tsx scripts/indexnow.ts"
   },
@@ -35,6 +36,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@eslint/eslintrc": "^3.3.7",
+    "@fontsource/inter": "^5.3.2",
     "@lhci/cli": "^0.16.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.20.7",
