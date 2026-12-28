@@ -14,7 +14,7 @@ export async function LegalPage({ locale, path, page }: { locale: Locale; path: 
       <PageHero locale={locale} crumbs={[{ name: tn("home"), path: "/" }, { name: page.h1, path }]} h1={page.h1} intro={page.intro}>
         <p className="mt-3 text-sm text-muted">{page.updated}</p>
       </PageHero>
-      <Container className="mt-4 max-w-3xl">
+      <Container data-scene="read" className="mt-4 max-w-3xl">
         <Prose sections={page.sections} />
         <FaqBlock heading={tc("faq")} faqs={page.faqs} />
         <RelatedLinks

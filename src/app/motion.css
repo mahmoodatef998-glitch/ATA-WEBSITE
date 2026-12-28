@@ -423,7 +423,10 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
    scroll-linked fallbacks above stand down so the two never fight. */
 .gsap .parallax { animation: none; }
 .gsap .process-track .process-fill { animation: none !important; transition: none !important; }
-.gsap [data-scrub-draw] * { animation: none !important; }
+/* Scrubbed drawings: GSAP owns the strokes and switches the current (.flow) on at the end;
+   the current's own dash loop keeps running. */
+.gsap [data-scrub-draw] :is(path, rect, circle, line, polyline, ellipse):not(.flow *),
+.gsap [data-scrub-draw] .flow { animation: none !important; }
 .gsap .process-step:not([data-on]) .process-dot { background: var(--color-elevated); color: var(--color-muted); border-color: var(--color-border); animation: none; }
 .gsap .process-step[data-on] .process-dot { animation: dot-on 1100ms var(--ease-out) both; }
 .gsap .process-step > div { transition: border-color 500ms var(--ease-out), box-shadow 500ms var(--ease-out); }
@@ -432,6 +435,44 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
   box-shadow: 0 18px 40px -28px color-mix(in srgb, var(--color-brand-700) 60%, transparent);
 }
 [data-scene="marquee"] .marquee { will-change: transform; }
+
+/* Reading progress (scene "read"): sits on the header's bottom edge and follows it when the
+   bar compacts on desktop. The wrapper moves with the header (CSS); GSAP only scales the fill,
+   which stays at scaleX(0), so invisible, on pages without the scene. */
+.read-progress {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  pointer-events: none;
+  transition: transform 500ms var(--ease-out);
+}
+@media (min-width: 1024px) {
+  html:not([data-at-top]) .read-progress { transform: translate3d(0, -8px, 0); }
+}
+.read-progress > span {
+  display: block;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: linear-gradient(90deg, var(--color-brand-500), var(--color-volt-400));
+}
+[dir="rtl"] .read-progress > span { transform-origin: right; background: linear-gradient(-90deg, var(--color-brand-500), var(--color-volt-400)); }
+
+/* "On this page" follows the section in view (scene "read"): a marker slides to the current item. */
+.toc-marker {
+  position: absolute;
+  inset-inline-start: -0.75rem;
+  top: 0;
+  width: 2px;
+  height: 0;
+  border-radius: 2px;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(var(--color-brand-500), var(--color-volt-400));
+}
+.toc a { transition: color var(--dur-med) var(--ease-out); }
+.toc a[aria-current] { color: var(--color-primary); }
 
 /* ----------------------------------------------------------------- Safety */
 @media print {

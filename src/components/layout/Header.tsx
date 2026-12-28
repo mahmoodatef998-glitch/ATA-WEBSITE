@@ -60,6 +60,10 @@ export async function Header({ locale, pathname }: { locale: Locale; pathname: s
   return (
     <header className="site-header sticky top-0 z-40">
       <span className="hdr-bg" aria-hidden="true" />
+      {/* Reading progress for long pages, driven by the GSAP "read" scene (scenes.ts). */}
+      <span className="read-progress" aria-hidden="true">
+        <span />
+      </span>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded focus:bg-elevated focus:px-3 focus:py-2">
         {t("skip")}
       </a>
