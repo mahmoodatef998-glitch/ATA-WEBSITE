@@ -15,7 +15,7 @@ import { FaqBlock } from "@/components/blocks/FaqBlock";
 import { CtaBand } from "@/components/blocks/CtaBand";
 import { JsonLd } from "@/components/blocks/JsonLd";
 import { Showcase, type Slide } from "@/components/home/Showcase";
-import { BuildHero } from "@/components/home/BuildHero";
+import { GensetHero } from "@/components/home/GensetHero";
 import { site } from "@/lib/site";
 import { urlFor, webPageLd } from "@/lib/seo";
 import { pageMeta } from "@/content/pages";
@@ -32,8 +32,9 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 /*
  * Motion map (src/app/motion.css):
  * hero        load sequence: header → eyebrow → H1 words (blur to sharp) → intro → CTAs while the set pops in
- *             on its blueprint board; on screens ≥ 1024 × 640 the stage stays pinned and the scroll opens the
- *             set up in five steps (BuildHero.tsx, scene "build"); elsewhere a light drift and a row of step cards
+ *             on its navy board; on screens ≥ 1024 × 640 the stage stays pinned and the scroll builds the set in
+ *             3D, part by part, then shows its real size and a model picker (GensetHero.tsx, scene "genset");
+ *             elsewhere a light drift, the picker card, the parts as cards and a button that plays the 3D build
  * counters    count up from zero as they enter (numbers come from the catalogue and site.ts)
  * products    staggered entrance, drawing draws in, 3D tilt + pointer spotlight + lift + art zoom
  * showcase    heading blur-in; each tab change crossfades the panel and redraws its drawing
@@ -88,8 +89,8 @@ export default async function Home({ params }: P) {
 
   return (
     <>
-      {/* Hero: the layers of a set, scrubbed by the scroll on large screens (BuildHero.tsx). */}
-      <BuildHero locale={locale} copy={c} cta={{ sendBoq: t("sendBoq"), whatsapp: t("whatsapp") }} />
+      {/* Hero: an ATA set built in 3D by the scroll on large screens, then any model at its real size (GensetHero.tsx). */}
+      <GensetHero locale={locale} copy={c} cta={{ sendBoq: t("sendBoq"), whatsapp: t("whatsapp") }} />
 
       {/* Counters, overlapping the hero edge */}
       <Container className="relative z-10 -mt-10">
