@@ -87,9 +87,28 @@ export function businessLd(locale: Locale) {
     hasMap: site.gbpUrl ?? a.mapUrl,
     areaServed: [
       { "@type": "Country", name: "United Arab Emirates" },
-      ...site.scope.exportMarkets.map((name) => ({ "@type": "Country", name })),
+      ...site.scope.exportMarkets.map((name) => ({ "@type": "Place", name })),
     ],
-    knowsAbout: ["LV switchgear", "Main distribution boards", "Motor control centres", "ATS panels", "Power factor correction", "LV power cables", "Armoured cables"],
+    knowsAbout: [
+      "Diesel generators",
+      "Diesel generating sets",
+      "ATS panels",
+      "AMF panels",
+      "Synchronizing panels",
+      "LV switchgear",
+      "Main distribution boards",
+      "Motor control centres",
+      "Power factor correction",
+      "LV power cables",
+      "Armoured cables",
+    ],
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "sales",
+      telephone: site.phone.e164,
+      email: site.email.sales,
+      availableLanguage: ["English", "Arabic"],
+    },
     ...(site.hours
       ? {
           openingHoursSpecification: site.hours.map((h) => ({

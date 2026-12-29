@@ -1,4 +1,4 @@
-import { site } from "@/lib/site";
+import { DOMAIN, site } from "@/lib/site";
 import type { LeadInput } from "@/lib/forms/schema";
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -16,7 +16,7 @@ export async function sendEmail(e: Email): Promise<"sent" | "skipped"> {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: process.env.LEADS_EMAIL_FROM ?? `ATA Website <web@ataswg.com>`,
+      from: process.env.LEADS_EMAIL_FROM ?? `ATA Website <web@${DOMAIN}>`,
       to: e.to,
       subject: e.subject,
       html: e.html,

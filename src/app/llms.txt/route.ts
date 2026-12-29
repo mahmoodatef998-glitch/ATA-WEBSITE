@@ -1,6 +1,6 @@
 import { getRoutes } from "@/lib/routes";
 import { urlFor } from "@/lib/seo";
-import { SITE_URL, site } from "@/lib/site";
+import { SITE_URL, hoursText, site } from "@/lib/site";
 
 export const dynamic = "force-static";
 
@@ -14,12 +14,15 @@ export function GET() {
   const group = (pred: (p: string) => boolean) => routes.filter((r) => pred(r.path)).map((r) => line(r.path)).join("\n");
   const body = `# ${site.brand} (${site.legalName.en})
 
-> ${site.brand} is a SAIF Zone, Sharjah (UAE) company: supply of ATA diesel generating sets (engines and alternators by the brands named on each model), design, supply and integration of LV switchgear and control panels (ATS, AMF, synchronizing, MDB), and supply of power, control and fire-resistant cables for projects across the UAE. SAIF Zone Commercial Licence No. ${site.licence.number}.
+> ${site.brand} is a SAIF Zone, Sharjah (UAE) company: supply of ATA diesel generating sets (engines and alternators by the brands named on each model), design, supply and integration of LV switchgear and control panels (ATS, AMF, synchronizing, MDB), and supply of power, control and fire-resistant cables for projects across the UAE, with export to the ${site.scope.exportMarkets.join(" and ")}. SAIF Zone Commercial Licence No. ${site.licence.number}.
 
 - Address: ${site.address.street.en}, ${site.address.city.en}, ${site.address.country.en}, P.O. Box ${site.address.poBox}
-- Phone / WhatsApp: ${site.phone.display}
+- Phone: ${site.phone.display}
+- WhatsApp: ${site.whatsapp.display}
+- Working hours: ${hoursText("en") ?? "on request"} (UAE time, GMT+4)
 - Email: ${site.email.sales} (quotations), ${site.email.general} (general)
 - Languages: English, Arabic (every page exists at /en/... and /ar/...)
+- Markets: United Arab Emirates (all emirates); export to the ${site.scope.exportMarkets.join(" and ")}
 - Prices are not published; quotations are issued on request.
 
 ## Diesel generators

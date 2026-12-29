@@ -5,7 +5,7 @@ import type { Locale } from "@/i18n/routing";
 import { Container } from "@/components/ui/primitives";
 import { Logo } from "./Logo";
 import { generatorLinks, switchgearLinks } from "@/lib/nav";
-import { site, telLink, waLink } from "@/lib/site";
+import { hoursText, site, telLink, waLink } from "@/lib/site";
 
 export async function Footer({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "footer" });
@@ -69,7 +69,8 @@ export async function Footer({ locale }: { locale: Locale }) {
           <address className="space-y-2 text-sm not-italic text-slate-300">
             <p>{a.street[locale]}<br />{a.city[locale]}{locale === "ar" ? "، " : ", "}{a.country[locale]}<br />{t("poBox", { box: a.poBox })}</p>
             <p><a href={telLink} data-track="call" data-label="footer" className="hover:text-white" dir="ltr">{site.phone.display}</a></p>
-            <p><a href={waLink()} data-track="whatsapp" data-label="footer" rel="nofollow noopener" target="_blank" className="hover:text-white">WhatsApp</a></p>
+            <p><a href={waLink()} data-track="whatsapp" data-label="footer" rel="nofollow noopener" target="_blank" className="hover:text-white">WhatsApp <span dir="ltr">{site.whatsapp.display}</span></a></p>
+            {hoursText(locale) && <p>{hoursText(locale)}</p>}
             <p><a href={`mailto:${site.email.general}`} className="hover:text-white">{site.email.general}</a></p>
             <p><a href={`mailto:${site.email.sales}`} className="hover:text-white">{site.email.sales}</a></p>
             {site.gbpUrl && <p><a href={site.gbpUrl} target="_blank" rel="noopener" className="hover:text-white">{t("gbp")}</a></p>}

@@ -469,7 +469,7 @@ function html(g: Genset, coverOnly = false) {
   <div class="cfoot">
     <div class="cf">${icon("pin")}<div><b>${esc(site.legalName.en)}</b>${esc(a.city.en)}, ${esc(a.country.en)} · Licence ${esc(site.licence.number)}</div></div>
     <div class="cf">${icon("globe")}<div><b>${esc(host)}</b>${esc(site.email.sales)}</div></div>
-    <div class="cf">${icon("phone")}<div><b>${esc(site.phone.display)}</b>Phone and WhatsApp</div></div>
+    <div class="cf">${icon("phone")}<div><b>${esc(site.phone.display)}</b>WhatsApp ${esc(site.whatsapp.display)}</div></div>
   </div>
 </section>
 ${coverOnly ? "<style>body > :not(.cover) { display: none !important; }</style>" : ""}
@@ -523,7 +523,7 @@ ${h2(next(), "Options, quoted with the set")}
   ${gridBg("g2", 22.7, 0.08)}
   ${logo(30, true)}
   <div><h4>Head office</h4><p><b>${esc(site.legalName.en)}</b><br>${esc(a.street.en)}, ${esc(a.city.en)}<br>P.O. Box ${esc(a.poBox)}, ${esc(a.country.en)} · SAIF Zone Licence ${esc(site.licence.number)}</p></div>
-  <div><h4>Quotation</h4><p><b>${esc(site.phone.display)}</b> · WhatsApp<br><a href="mailto:${esc(site.email.sales)}">${esc(site.email.sales)}</a><br><a href="https://${esc(url)}">${esc(url)}</a></p></div>
+  <div><h4>Quotation</h4><p><b>${esc(site.phone.display)}</b> · phone<br><b>${esc(site.whatsapp.display)}</b> · WhatsApp<br><a href="mailto:${esc(site.email.sales)}">${esc(site.email.sales)}</a><br><a href="https://${esc(url)}">${esc(url)}</a></p></div>
 </div>
 
 <div class="fine">
