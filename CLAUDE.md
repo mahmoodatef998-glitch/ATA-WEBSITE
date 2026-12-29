@@ -29,4 +29,7 @@
 - Motion: CSS first (src/app/motion.css). GSAP + ScrollTrigger (owner-approved) is the only animation
   library: loaded lazily (dynamic import on idle, only on pages with `[data-scene]`, never in first-load JS),
   for scroll scenes in src/components/motion/scenes.ts. No Motion/Framer, Lenis or other animation libraries.
+- 3D: Three.js (owner-approved) only for the parametric genset in src/components/three/ (built in code from
+  range-data dimensions, no 3D model files). Same loading rule as GSAP: dynamic import after first paint, never
+  in first-load JS; a static poster stays the LCP element and the fallback for reduced motion / no WebGL.
 - Never run Prettier over whole files (huge diffs). Format only what you touch.
