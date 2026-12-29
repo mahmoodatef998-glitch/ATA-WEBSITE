@@ -435,6 +435,8 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
   box-shadow: 0 18px 40px -28px color-mix(in srgb, var(--color-brand-700) 60%, transparent);
 }
 [data-scene="marquee"] .marquee { will-change: transform; }
+/* Build hero: the scene switches the current on at the end of step 5. */
+.gsap .build .flow { animation: none; }
 
 /* Reading progress (scene "read"): sits on the header's bottom edge and follows it when the
    bar compacts on desktop. The wrapper moves with the header (CSS); GSAP only scales the fill,
@@ -473,6 +475,136 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 }
 .toc a { transition: color var(--dur-med) var(--ease-out); }
 .toc a[aria-current] { color: var(--color-primary); }
+
+/* -------------------------------------------------------- Build hero (home) */
+/* src/components/home/BuildHero.tsx. Static by default: the set on its blueprint board and the steps
+   as a row of cards. The pinned, scrubbed story (scene "build") needs html.motion and a screen at least
+   1024 × 640: the CSS gives the hero its scroll track (sticky stage) from the first paint, so the page
+   never moves when GSAP arrives; GSAP only scrubs what is inside. */
+.build-board { position: relative; aspect-ratio: 750 / 494; }
+.build-board-bg {
+  position: absolute;
+  inset: -7% -6% -11%;
+  border-radius: 1.75rem;
+  --g: color-mix(in srgb, var(--color-brand-300) 11%, transparent);
+  background:
+    linear-gradient(var(--g) 1px, transparent 1px) 0 0 / 30px 30px,
+    linear-gradient(90deg, var(--g) 1px, transparent 1px) 0 0 / 30px 30px,
+    radial-gradient(120% 100% at 50% 72%, #15406f, var(--color-brand-900) 74%);
+  box-shadow: 0 44px 90px -52px rgb(11 37 69 / 0.8), inset 0 0 0 1px rgb(255 255 255 / 0.07);
+}
+.build-gen { position: absolute; inset: 0; }
+.build-layer, .build-layer img, .build-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.build-svg { overflow: visible; fill: none; stroke: var(--color-brand-300); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.build-svg .b-thin { stroke-width: 1.25; opacity: 0.8; }
+.build-svg .b-volt { stroke: var(--color-volt-400); stroke-width: 2.5; }
+.build-svg .b-fill { fill: var(--color-brand-300); stroke: none; }
+.build-svg .b-dash { stroke-dasharray: 7 6; }
+.build-svg .b-exhaust { stroke-width: 3; opacity: 0.9; }
+/* Canopy and base frame are the same picture, cut apart at the top of the base frame (y 378 of 494). */
+.build-canopy { clip-path: polygon(0 0, 90.94% 0, 90.94% 76.52%, 0 76.52%); }
+.build-base { clip-path: polygon(0 76.52%, 90.94% 76.52%, 90.94% 60.7%, 100% 60.7%, 100% 100%, 0 100%); }
+.build-shadow {
+  position: absolute; inset: auto 2% -3%; height: 9%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
+}
+.build-note {
+  position: absolute; inset-inline-end: -4%; bottom: -9.5%;
+  font-size: 0.6875rem; letter-spacing: 0.02em; color: rgb(255 255 255 / 0.6);
+}
+.build-lines, .build-inside, .build-back, .build-front, .build-zoom, .build-tags, .build-rail, .build-hint { display: none; }
+
+/* The steps, static: a scrollable row of cards under the calls to action. */
+.build-steps {
+  display: flex; gap: 0.75rem; margin: 2rem 0 0; padding: 0 0 0.5rem; list-style: none;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin;
+}
+.build-step {
+  flex: 0 0 min(17rem, 80%); scroll-snap-align: start;
+  border: 1px solid var(--color-border); border-radius: var(--radius-card, 1rem);
+  background: var(--color-elevated); padding: 1rem 1.1rem;
+}
+.build-step h2 { font-size: 1rem; }
+.build-step p { font-size: 0.875rem; }
+.build-step-n { display: block; margin-bottom: 0.35rem; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; color: var(--color-primary); }
+.build-step-cta { display: none; }
+/* Phones and tablets: the set comes straight after the calls to action, the step cards after it. */
+@media (max-width: 1023px) {
+  .build-grid { row-gap: 0; }
+  .build-grid > [data-part="copy"], .build-swap { display: contents; }
+  .build-swap > [data-part="intro"] { margin-top: 1.5rem; }
+  .build-visual { order: 1; margin-top: 3rem; }
+  .build-steps { order: 2; min-width: 0; margin-top: 3.75rem; }
+  .build-board-bg { inset: -6% -4% -12%; border-radius: 1.25rem; }
+}
+
+@media (min-width: 1024px) and (min-height: 640px) {
+  .motion .build { height: 400vh; }
+  .motion .build-stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; }
+  .motion .build-stage > .build-grid { width: 100%; }
+  .motion .build-board { aspect-ratio: 750 / 600; }
+  .motion .build-gen { top: 17.67%; height: 82.33%; bottom: auto; }
+  .motion .build-board-bg { inset: -6% -6% -8%; }
+  .motion .build-note { bottom: -7%; }
+  .motion :is(.build-lines, .build-zoom) { display: block; }
+  .motion :is(.build-inside, .build-back, .build-front) { display: block; }
+  .motion .build-tags { display: block; position: absolute; inset: 0; pointer-events: none; }
+  .motion .build-hint { display: inline-flex; }
+  .motion .build-rail { display: flex; }
+  .motion .build-lines { opacity: 0; }
+  .motion .build-inside, .motion .build-back > g, .motion .build-front > g { opacity: 0; }
+
+  /* Steps share one slot; the scene shows one at a time. */
+  .motion .build-swap { min-height: 17rem; }
+  .motion .build-steps { position: absolute; inset: 0 0 auto; display: block; margin: 0; padding: 0; overflow: visible; }
+  .motion .build-step { position: absolute; inset: 0 0 auto; border: 0; background: none; padding: 0; opacity: 0; visibility: hidden; max-width: 34rem; }
+  .motion .build-step h2 { font-size: 1.75rem; line-height: 1.2; }
+  .motion .build-step p { font-size: 1.0625rem; }
+  .motion .build-step-n { font-size: 0.875rem; margin-bottom: 0.6rem; }
+  .motion .build-step-cta { display: inline-flex; }
+
+  .build-rail { position: absolute; inset-inline-start: 0; bottom: -2.75rem; align-items: center; gap: 1.6rem; height: 0.75rem; }
+  .build-rail::before, .build-rail-fill {
+    content: ""; position: absolute; inset-inline-start: 0.3rem; top: 50%; height: 2px; width: calc(100% - 0.6rem);
+    background: var(--color-border); translate: 0 -50%;
+  }
+  .build-rail-fill { background: linear-gradient(90deg, var(--color-brand-500), var(--color-volt-400)); transform: scaleX(0); transform-origin: left; }
+  [dir="rtl"] .build-rail-fill { transform-origin: right; }
+  .build-rail-dot {
+    position: relative; width: 0.75rem; height: 0.75rem; border-radius: 9999px;
+    background: var(--color-elevated); border: 2px solid var(--color-border);
+    transition: background 300ms var(--ease-out), border-color 300ms var(--ease-out), scale 300ms var(--ease-out);
+  }
+  .build-rail-dot[data-on] { background: var(--color-volt-400); border-color: var(--color-volt-400); scale: 1.15; }
+
+  .build-hint-dot { width: 1.1rem; height: 1.75rem; border: 2px solid currentColor; border-radius: 9999px; position: relative; }
+  .build-hint-dot::after {
+    content: ""; position: absolute; left: 50%; top: 0.3rem; width: 3px; height: 0.4rem; margin-left: -1.5px;
+    border-radius: 2px; background: currentColor; animation: hint-wheel 1.6s var(--ease-in-out) infinite;
+  }
+
+  .build-tag {
+    position: absolute; display: inline-flex; align-items: center; gap: 0.45rem; white-space: nowrap;
+    padding: 0.3rem 0.7rem; border-radius: 9999px; font-size: 0.8125rem; font-weight: 600;
+    color: #fff; background: rgb(11 37 69 / 0.78); border: 1px solid rgb(147 193 240 / 0.45);
+    backdrop-filter: blur(6px); opacity: 0;
+  }
+  .build-tag-dot { width: 0.45rem; height: 0.45rem; border-radius: 9999px; background: var(--color-volt-400); box-shadow: 0 0 0 4px rgb(245 197 24 / 0.2); }
+  .build-kva {
+    position: absolute; padding: 0.35rem 0.8rem; border-radius: 0.6rem; font-size: 0.875rem; font-weight: 600;
+    color: var(--color-brand-100); background: rgb(11 37 69 / 0.7); border: 1px solid rgb(147 193 240 / 0.4); opacity: 0;
+  }
+  .build-kva b { color: var(--color-volt-400); font-size: 1.125rem; }
+
+  /* The controller, lifted out of the canopy and enlarged (stage 3). */
+  .build-zoom {
+    position: absolute; left: 70.4%; top: 12.1%; width: 14.4%; height: 17.2%;
+    overflow: hidden; border-radius: 0.5rem; opacity: 0; transform-origin: 50% 50%;
+    box-shadow: 0 0 0 2px var(--color-volt-400), 0 24px 50px -20px rgb(0 0 0 / 0.7);
+  }
+  .build-zoom-img { position: absolute; left: -488.9%; top: -70.6%; width: 694.4%; max-width: none; height: auto; }
+}
+@keyframes hint-wheel { 0% { opacity: 0; translate: 0 -2px; } 40% { opacity: 1; } 100% { opacity: 0; translate: 0 8px; } }
 
 /* ----------------------------------------------------------------- Safety */
 @media print {

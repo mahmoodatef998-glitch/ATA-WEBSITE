@@ -7,15 +7,16 @@ import { switchgearTypes } from "@/content/switchgear";
 import { cableTypes } from "@/content/cables";
 import { engineFamilies } from "@/content/generators";
 import { ENGINE_FAMILIES, gensets } from "@/lib/gensets";
-import { Container, Eyebrow, Section, Words, buttonClass, vars } from "@/components/ui/primitives";
-import { ArrowIcon, PinIcon, UploadIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { Container, Section, Words, buttonClass, vars } from "@/components/ui/primitives";
+import { ArrowIcon, PinIcon, UploadIcon } from "@/components/ui/icons";
 import { Art } from "@/components/art/Art";
 import { TrustStrip } from "@/components/blocks/TrustStrip";
 import { FaqBlock } from "@/components/blocks/FaqBlock";
 import { CtaBand } from "@/components/blocks/CtaBand";
 import { JsonLd } from "@/components/blocks/JsonLd";
 import { Showcase, type Slide } from "@/components/home/Showcase";
-import { site, waLink } from "@/lib/site";
+import { BuildHero } from "@/components/home/BuildHero";
+import { site } from "@/lib/site";
 import { urlFor, webPageLd } from "@/lib/seo";
 import { pageMeta } from "@/content/pages";
 import { familyByKey } from "@/content/families";
@@ -24,18 +25,15 @@ import { articleCards } from "@/lib/articles";
 
 type P = { params: Promise<{ locale: string }> };
 
-/** Floating labels around the hero drawing: the generator-side panels. */
-const HERO_CHIPS = ["ats-panels", "amf-panels", "synchronizing-panels"];
-
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   return metaFor((await params).locale, "/");
 }
 
 /*
  * Motion map (src/app/motion.css):
- * hero        load sequence: header → eyebrow → H1 words (blur to sharp) → intro → CTAs; the drawing
- *             pops in, wipes up, draws itself and current starts to flow; floating panel labels;
- *             ambient light drift and a blueprint grid on scroll parallax
+ * hero        load sequence: header → eyebrow → H1 words (blur to sharp) → intro → CTAs while the set pops in
+ *             on its blueprint board; on screens ≥ 1024 × 640 the stage stays pinned and the scroll opens the
+ *             set up in five steps (BuildHero.tsx, scene "build"); elsewhere a light drift and a row of step cards
  * counters    count up from zero as they enter (numbers come from the catalogue and site.ts)
  * products    staggered entrance, drawing draws in, 3D tilt + pointer spotlight + lift + art zoom
  * showcase    heading blur-in; each tab change crossfades the panel and redraws its drawing
@@ -81,7 +79,6 @@ export default async function Home({ params }: P) {
     };
   });
 
-  const chips = HERO_CHIPS.map((slug) => switchgearTypes.find((e) => e.slug === slug)).filter((e) => e !== undefined);
   const stats = [
     { n: gensets.length, label: c.stats.models },
     { n: ENGINE_FAMILIES.length, label: c.stats.engines },
@@ -91,69 +88,8 @@ export default async function Home({ params }: P) {
 
   return (
     <>
-      {/* Hero: runs under the transparent header (-mt-16 pt-16). */}
-      <div data-scene="hero" className="relative -mt-16 overflow-hidden border-b border-border bg-surface pt-16" data-live>
-        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <div data-part="light" className="absolute inset-0">
-            <span className="hero-orb hero-orb-a" />
-            <span className="hero-orb hero-orb-b" />
-          </div>
-          <div data-part="grid" className="parallax hero-grid absolute inset-0" style={vars({ "--p": "120px" })} />
-        </div>
-        <Container className="relative grid items-center gap-12 pt-12 pb-20 lg:grid-cols-[1.15fr_1fr] lg:pt-20 lg:pb-28">
-          <div data-part="copy">
-            <div className="hero-in" style={vars({ "--d": "80ms" })}>
-              <Eyebrow>{c.eyebrow}</Eyebrow>
-            </div>
-            <h1 className="split split-in text-4xl font-extrabold leading-[1.12] tracking-tight text-heading sm:text-5xl lg:text-[3.35rem]" style={vars({ "--d": "160ms" })}>
-              <Words text={c.h1} />
-            </h1>
-            <p className="hero-in mt-6 max-w-2xl text-lg leading-relaxed text-muted" style={vars({ "--d": "520ms" })}>
-              {c.intro}
-            </p>
-            <div className="hero-in mt-8 flex flex-wrap gap-3" style={vars({ "--d": "680ms" })}>
-              <Link href="/request-quote" data-magnetic className={buttonClass("primary", "px-6 text-base")}>
-                <UploadIcon className="h-5 w-5" />
-                {t("sendBoq")}
-                <ArrowIcon className="nudge h-4 w-4" />
-              </Link>
-              <a href={waLink()} data-track="whatsapp" data-label="home-hero" target="_blank" rel="nofollow noopener" data-magnetic className={buttonClass("whatsapp", "px-6 text-base")}>
-                <WhatsAppIcon className="h-5 w-5" />
-                {t("whatsapp")}
-              </a>
-            </div>
-          </div>
-
-          <div data-part="visual" className="parallax relative" style={vars({ "--p": "-48px" })}>
-            <div
-              className="hero-pop relative mx-auto w-full max-w-lg rounded-[1.25rem] border border-border bg-elevated/85 p-6 shadow-[0_32px_80px_-40px_rgb(11_37_69/0.5)] backdrop-blur-sm sm:p-8"
-              style={vars({ "--d": "180ms" })}
-            >
-              <div className="hero-mask" style={vars({ "--d": "300ms" })}>
-                <Art kind="sld" draw flow style={vars({ "--draw-delay": "0.45s", "--draw-dur": "1.9s", "--flow-delay": "2.3s" })} />
-              </div>
-              <ul className="hidden xl:block">
-                {chips.map((e, i) => (
-                  <li
-                    key={e.slug}
-                    className={`hero-in absolute ${["-start-14 top-6", "-end-10 top-[46%]", "start-10 -bottom-6"][i]}`}
-                    style={vars({ "--d": `${1300 + i * 160}ms` })}
-                  >
-                    <Link
-                      href={`/switchgear/${e.slug}`}
-                      className="float chip inline-flex items-center gap-2 rounded-full border border-border bg-elevated/95 px-3.5 py-2 text-sm font-semibold text-heading shadow-lg hover:border-brand-500 hover:text-primary"
-                      style={vars({ "--fd": `${-i * 2.3}s` })}
-                    >
-                      <span className="h-2 w-2 rounded-full bg-volt-400" aria-hidden="true" />
-                      {e.content[locale].navLabel}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </Container>
-      </div>
+      {/* Hero: the layers of a set, scrubbed by the scroll on large screens (BuildHero.tsx). */}
+      <BuildHero locale={locale} copy={c} cta={{ sendBoq: t("sendBoq"), whatsapp: t("whatsapp") }} />
 
       {/* Counters, overlapping the hero edge */}
       <Container className="relative z-10 -mt-10">

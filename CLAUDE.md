@@ -9,6 +9,8 @@
   Range data: `src/content/gensets/`. Datasheets: `npm run datasheets` → `public/datasheets/*.pdf` (generated from
   site.ts + range data, OK to commit; the owner's letterhead template PDF is still never committed).
 - Brand logos = "Brands we supply" + trademark disclaimer.
+- Product photos (`public/images/products/`, mapped in `src/lib/photos.ts`): the owner's own renders, re-branded ATA
+  and approved for this site; always shown with the "Illustrative image" note. Never use the sister site's brand assets.
 - Legal name: AL TAQA AL MALAWNA GENERATORS & SWITCHGEAR SOLUTIONS (FZC), SAIF Zone licence 25442.
 - Regulatory/tariff articles need the owner's review (⚠️ in docs/content-calendar.md).
 - Checks: tsc, eslint, npm test, npm run check:seo, link check.
