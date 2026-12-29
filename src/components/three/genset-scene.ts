@@ -57,18 +57,8 @@ export type GensetShape = {
   layout: "inline" | "V" | null;
 };
 
-export type StageKey = "base" | "engine" | "alternator" | "cooling" | "controller" | "canopy" | "dims";
-
-/** Scroll windows (fractions of the whole scene progress) in which each stage moves into place. */
-export const STAGES: readonly { key: StageKey; a: number; b: number }[] = [
-  { key: "base", a: 0.02, b: 0.15 },
-  { key: "engine", a: 0.13, b: 0.29 },
-  { key: "alternator", a: 0.27, b: 0.41 },
-  { key: "cooling", a: 0.37, b: 0.49 },
-  { key: "controller", a: 0.45, b: 0.55 },
-  { key: "canopy", a: 0.55, b: 0.86 },
-  { key: "dims", a: 0.86, b: 0.97 },
-];
+import type { StageKey } from "./stages";
+export { STAGES, type StageKey } from "./stages";
 
 export type Anchor = { key: string; x: number; y: number; t: number };
 
@@ -81,8 +71,13 @@ export type SceneOptions = {
   shift?: number;
   /** screen anchors (CSS px in the canvas box) for captions, called after every rendered frame */
   onLayout?: (anchors: Anchor[]) => void;
+  /** called once the decal has loaded (or failed) and the full model has been drawn */
+  onReady?: () => void;
   maxPixelRatio?: number;
 };
+
+/** Height (m) of the label over the 1.75 m scale figure. */
+const PERSON_LABEL_Y = 1.95;
 
 const C = {
   canopy: 0xeef1f5,
@@ -601,7 +596,8 @@ function build(shape: GensetShape, M: Mats, logo: Texture | null, plate: Texture
     { key: "dim-l", p: new Vector3(0, y0, W / 2 + off + tick * 1.6) },
     { key: "dim-w", p: new Vector3(-L / 2 - off - tick * 1.6, y0, 0) },
     { key: "dim-h", p: new Vector3(L / 2 + off + tick * 1.2, H / 2, W / 2) },
-    { key: "person", p: new Vector3(person.position.x, 1.95, person.position.z) },
+    // Over the figure's head, or under its feet on sets tall enough for the height label to reach that height.
+    { key: "person", p: new Vector3(person.position.x, H > 2.5 ? -0.3 : PERSON_LABEL_Y, person.position.z) },
   ];
   return { root, owned, parts, dims, dimMats, outline, person, labels, size: { L, W, H } };
 }
@@ -716,7 +712,8 @@ export function createGensetScene(opts: SceneOptions) {
     sc.far = H * 8 + L * 3;
     sc.updateProjectionMatrix();
     rim.position.set(L * 1.4, H * 2, -W * 3);
-    fitTarget = 0.5 * Math.hypot(L, W, H);
+    // Small sets: frame the 1.75 m figure and its label too (they stand beside the set and rise above it).
+    fitTarget = 0.5 * Math.hypot(Math.max(L, 2.6), W, Math.max(H, 1.95));
   };
   sizeGround();
   fit = fitTarget;
@@ -844,12 +841,26 @@ export function createGensetScene(opts: SceneOptions) {
     request();
   }
 
-  new TextureLoader().load(opts.logoUrl, (tex) => {
-    tex.colorSpace = SRGBColorSpace;
-    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    logo = tex;
-    rebuild(opts.shape, false);
-  });
+  let disposed = false;
+  const ready = () => {
+    if (disposed) return;
+    if (raf) cancelAnimationFrame(raf);
+    render();
+    opts.onReady?.();
+  };
+  new TextureLoader().load(
+    opts.logoUrl,
+    (tex) => {
+      if (disposed) return void tex.dispose();
+      tex.colorSpace = SRGBColorSpace;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      logo = tex;
+      rebuild(opts.shape, false);
+      ready();
+    },
+    undefined,
+    ready,
+  );
 
   return {
     setProgress(p: number) {
@@ -867,6 +878,7 @@ export function createGensetScene(opts: SceneOptions) {
     resize,
     render,
     dispose() {
+      disposed = true;
       if (raf) cancelAnimationFrame(raf);
       ro?.disconnect();
       disposeBuilt(built);
