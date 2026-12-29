@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -15,6 +16,7 @@ import { CtaBand } from "./CtaBand";
 import { JsonLd } from "./JsonLd";
 import { urlFor, webPageLd } from "@/lib/seo";
 import { waLink } from "@/lib/site";
+import { photoFor, photoNote } from "@/lib/photos";
 
 const slugify = (s: string, i: number) => `s${i + 1}`;
 
@@ -42,6 +44,7 @@ export async function TopicView(props: {
   const txt = props.text ?? ((s: string) => s);
   const t = await getTranslations({ locale, namespace: "common" });
   const tc = await getTranslations({ locale, namespace: "cta" });
+  const photo = photoFor(props.path);
 
   return (
     <>
@@ -76,11 +79,19 @@ export async function TopicView(props: {
             </div>
           </div>
           <div data-part="visual">
-            <div className="hero-pop mx-auto w-full max-w-sm rounded-2xl border border-border bg-elevated p-6 shadow-[0_24px_60px_-36px_rgb(11_37_69/0.45)]" style={vars({ "--d": "160ms" })}>
-              <div className="hero-mask" style={vars({ "--d": "280ms" })}>
-                <Art kind={props.art} draw style={vars({ "--draw-delay": "0.4s", "--draw-dur": "1.8s" })} />
+            {/* Phones: capped at 16rem so the intro, not the photo, is the page's largest paint (LCP budget). */}
+            {photo ? (
+              <figure className="hero-pop relative m-0 mx-auto w-full max-w-[16rem] overflow-hidden rounded-2xl border border-border bg-elevated shadow-[0_24px_60px_-36px_rgb(11_37_69/0.45)] sm:max-w-md lg:max-w-xl" style={vars({ "--d": "160ms" })}>
+                <Image src={photo.src} width={photo.w} height={photo.h} alt={photo.alt[locale]} priority fetchPriority="high" sizes="(min-width: 1024px) 36rem, (min-width: 640px) 28rem, 16rem" className="block h-auto w-full" />
+                <figcaption className="absolute bottom-2 end-2 rounded-md bg-brand-900/60 px-2 py-0.5 text-[0.6875rem] text-white">{photoNote[locale]}</figcaption>
+              </figure>
+            ) : (
+              <div className="hero-pop mx-auto w-full max-w-sm rounded-2xl border border-border bg-elevated p-6 shadow-[0_24px_60px_-36px_rgb(11_37_69/0.45)]" style={vars({ "--d": "160ms" })}>
+                <div className="hero-mask" style={vars({ "--d": "280ms" })}>
+                  <Art kind={props.art} draw style={vars({ "--draw-delay": "0.4s", "--draw-dur": "1.8s" })} />
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </Container>
       </div>

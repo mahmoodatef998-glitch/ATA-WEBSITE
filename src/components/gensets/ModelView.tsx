@@ -1,9 +1,9 @@
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { Container, Eyebrow, Words, buttonClass, vars } from "@/components/ui/primitives";
 import { CheckIcon, ShieldIcon, UploadIcon, WhatsAppIcon } from "@/components/ui/icons";
-import { Art } from "@/components/art/Art";
 import { Breadcrumbs } from "@/components/blocks/Breadcrumbs";
 import { TrustStrip } from "@/components/blocks/TrustStrip";
 import { FaqBlock } from "@/components/blocks/FaqBlock";
@@ -12,6 +12,7 @@ import { CtaBand } from "@/components/blocks/CtaBand";
 import { JsonLd } from "@/components/blocks/JsonLd";
 import { urlFor, webPageLd } from "@/lib/seo";
 import { waLink } from "@/lib/site";
+import { modelPhoto, photoNote } from "@/lib/photos";
 import { labelFor, summaryFor } from "@/lib/nav";
 import {
   GENERATORS_PATH,
@@ -38,6 +39,7 @@ export async function ModelView({ locale: l, g }: { locale: Locale; g: Genset })
   const tc = await getTranslations({ locale: l, namespace: "common" });
   const tcta = await getTranslations({ locale: l, namespace: "cta" });
   const fam = familyInfo(g.family);
+  const photo = modelPhoto(g);
   const path = modelPath(g);
   const famLabel = labelFor(familyPath(g.family), l);
   const genLabel = labelFor(GENERATORS_PATH, l);
@@ -120,9 +122,10 @@ export async function ModelView({ locale: l, g }: { locale: Locale; g: Genset })
           </div>
           <div data-part="visual">
             <div className="hero-pop mx-auto w-full max-w-sm rounded-2xl border border-border bg-elevated p-6 shadow-[0_24px_60px_-36px_rgb(11_37_69/0.45)]" style={vars({ "--d": "160ms" })}>
-              <div className="hero-mask" style={vars({ "--d": "280ms" })}>
-                <Art kind="genset" draw className="mx-auto h-28 w-auto" style={vars({ "--draw-delay": "0.4s", "--draw-dur": "1.8s" })} />
-              </div>
+              <figure className="relative m-0 overflow-hidden rounded-xl bg-surface">
+                <Image src={photo.src} width={photo.w} height={photo.h} alt={photo.alt[l]} priority fetchPriority="high" sizes="(min-width: 640px) 21rem, 86vw" className="block h-auto w-full" />
+                <figcaption className="absolute bottom-1.5 end-1.5 rounded bg-brand-900/60 px-1.5 py-0.5 text-[0.625rem] text-white">{photoNote[l]}</figcaption>
+              </figure>
               <p dir="ltr" className="mt-4 text-center text-2xl font-extrabold tracking-tight text-heading">{g.code}</p>
               <dl className="mt-4 grid grid-cols-2 gap-3">
                 {figures.map(([k, v]) => (
