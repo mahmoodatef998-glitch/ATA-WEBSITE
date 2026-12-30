@@ -5,7 +5,7 @@
  */
 import type { Faq, L, Section } from "./types";
 import { ENGINE_FAMILIES, fmt, rangeOf, warrantyText } from "@/lib/gensets";
-import { DOMAIN, site } from "@/lib/site";
+import { DOMAIN, hoursText, site } from "@/lib/site";
 
 const PHONE = site.phone.display;
 const WA = site.whatsapp.display;
@@ -30,11 +30,35 @@ export const home = {
       { href: "/switchgear", art: "panel" as const, title: "Switchgear & control panels", body: "ATS, AMF and synchronizing panels for the generator side, then MDB, SMDB, MCC, distribution boards, capacitor banks and control panels." },
       { href: "/cables", art: "cable" as const, title: "Cables & wires", body: "LV power, armoured, flexible, control and fire-resistant cables to connect the set, the changeover panel and the MDB, sized to your schedule." },
     ],
-    showcaseHeading: "What we supply",
+    showcaseHeading: "Switchgear, control panels and cables",
+    // Home sections under the cinematic hero (owner's brief, 30 Dec 2026). Facts from site.ts and the range data.
+    aboutEyebrow: "About ATA",
+    aboutHeading: "Generating sets and switchgear from one UAE supplier",
+    aboutBody: `ATA is a SAIF Zone, Sharjah company (licence ${site.licence.number}). We supply ${R.count} generator models under ATA model codes, assemble the ATS, AMF and distribution panels that go with them and source the cables, for projects in all seven emirates and for export to the Middle East and Asia.`,
+    aboutLink: "More about ATA",
+    capabilitiesEyebrow: "Our capabilities",
+    capabilitiesHeading: "From the generator to the last distribution board",
+    generatorsEyebrow: "Generator solutions",
+    generatorsHeading: `${R.count} ATA models from ${fmt(R.min)} to ${fmt(R.max)} kVA`,
+    generatorsIntro: "See an ATA set built in 3D, then pick any model from any engine brand to see its canopy size and its weight.",
+    browse: "Browse the generator range",
+    switchgearEyebrow: "Switchgear solutions",
+    assemblyEyebrow: "Assembly & engineering",
+    sectorsEyebrow: "Sectors",
+    whyEyebrow: "Why ATA",
+    whyHeading: "Why work with ATA",
+    why: [
+      { title: "ATA model codes, full datasheets", body: `Each of the ${R.count} models has its own page and a downloadable datasheet with ratings, fuel use and dimensions.` },
+      { title: "Named engine and alternator brands", body: `Sets come with ${list(ENGINES, "or")} engines and Leroy-Somer or Stamford alternators.` },
+      { title: "Set, panels and cables in one offer", body: "The generator, its ATS or AMF panel, the MDB and the cables, priced line by line in a single quotation." },
+      { title: "A warranty on every set", body: `Generating sets carry a warranty of ${warrantyText("en")}.` },
+      { title: "SAIF Zone, Sharjah", body: "Next to Sharjah International Airport, supplying all seven emirates and exporting to the Middle East and Asia." },
+      { title: "Talk to an engineer", body: `WhatsApp ${WA}, call ${PHONE} or email ${SALES}${hoursText("en") ? `, ${hoursText("en")}` : ""}.` },
+    ],
     /** Labels for the counters under the hero; the numbers are counted from the catalogue and site.ts. */
     stats: { models: "ATA generator models", engines: "Engine makes", switchgear: "Switchgear and panel types", brands: "Brands we supply" },
     stepsHeading: "How a quotation works",
-    stepsIntro: "From your load list or BOQ to delivery on site, in four steps.",
+    stepsIntro: "We size the set from your load list, design the ATS, AMF or synchronizing panel around it and assemble the switchgear to your single-line diagram. Every quotation follows the same four steps, from your documents to delivery on site.",
     steps: [
       { title: "Send your documents", body: "Load list, BOQ, SLD, panel schedule or cable schedule. PDF, Excel and DWG are all fine, or describe the load on WhatsApp." },
       { title: "Engineering review", body: "An engineer sizes the set for the load and duty, then checks the changeover panel, breaking capacity, IP and cable sizes against your specification and flags gaps." },
@@ -69,10 +93,33 @@ export const home = {
       { href: "/switchgear", art: "panel" as const, title: "اللوحات الكهربائية ولوحات التحكم", body: "لوحات ATS وAMF والتزامن لجهة المولد، ثم لوحات MDB وSMDB وMCC ولوحات التوزيع ومكثفات تحسين معامل القدرة ولوحات التحكم." },
       { href: "/cables", art: "cable" as const, title: "الكابلات والأسلاك", body: "كابلات الجهد المنخفض والمسلحة والمرنة وكابلات التحكم والمقاومة للحريق لتوصيل المولد ولوحة التحويل ولوحة التوزيع الرئيسية، بالمقاسات المطلوبة في جدولك." },
     ],
-    showcaseHeading: "ما الذي نورّده",
+    showcaseHeading: "لوحات كهربائية ولوحات تحكم وكابلات",
+    aboutEyebrow: "عن ATA",
+    aboutHeading: "مجموعات توليد ولوحات كهربائية من مورّد واحد في الإمارات",
+    aboutBody: `ATA شركة في المنطقة الحرة لمطار الشارقة الدولي (سيف زون)، رخصة رقم ${site.licence.number}. نورّد ${R.count} طرازاً من المولدات بأكواد طرازات ATA، ونجمّع لوحات ATS وAMF والتوزيع المرافقة لها ونوفّر الكابلات، لمشاريع في الإمارات السبع وللتصدير إلى الشرق الأوسط وآسيا.`,
+    aboutLink: "المزيد عن ATA",
+    capabilitiesEyebrow: "قدراتنا",
+    capabilitiesHeading: "من المولد حتى آخر لوحة توزيع",
+    generatorsEyebrow: "حلول المولدات",
+    generatorsHeading: `${R.count} طرازاً من ATA من ${fmt(R.min)} إلى ${fmt(R.max)} ك.ف.أ`,
+    generatorsIntro: "شاهد مجموعة ATA تُبنى أمامك ثلاثية الأبعاد، ثم اختر أي طراز من أي علامة محركات لترى مقاس كابينته ووزنه.",
+    browse: "تصفّح فئة المولدات",
+    switchgearEyebrow: "حلول اللوحات الكهربائية",
+    assemblyEyebrow: "التجميع والهندسة",
+    sectorsEyebrow: "القطاعات",
+    whyEyebrow: "لماذا ATA",
+    whyHeading: "لماذا تتعامل مع ATA",
+    why: [
+      { title: "أكواد طرازات ATA بنشرات بيانات كاملة", body: `لكل طراز من الطرازات الـ${R.count} صفحة خاصة ونشرة بيانات قابلة للتنزيل تضم القدرات واستهلاك الوقود والأبعاد.` },
+      { title: "علامات محركات ومولّدات معروفة", body: `تأتي المجموعات بمحركات ${listAr(ENGINES)} ومولّدات Leroy-Somer أو Stamford.` },
+      { title: "المولد واللوحات والكابلات في عرض واحد", body: "المولد ولوحة ATS أو AMF ولوحة التوزيع الرئيسية والكابلات، مسعّرة بنداً بنداً في عرض سعر واحد." },
+      { title: "ضمان على كل مجموعة", body: `تحمل مجموعات التوليد ضماناً لمدة ${warrantyText("ar")}.` },
+      { title: "سيف زون، الشارقة", body: "بجوار مطار الشارقة الدولي، نورّد إلى الإمارات السبع ونصدّر إلى الشرق الأوسط وآسيا." },
+      { title: "تحدّث مع مهندس", body: `واتساب ‎${WA}، أو اتصل على ‎${PHONE}، أو راسل ${SALES}${hoursText("ar") ? `، ${hoursText("ar")}` : ""}.` },
+    ],
     stats: { models: "طرازاً من مولدات ATA", engines: "علامات محركات", switchgear: "أنواع من اللوحات الكهربائية ولوحات التحكم", brands: "علامة تجارية نوردها" },
     stepsHeading: "كيف نُعدّ عرض السعر",
-    stepsIntro: "من قائمة الأحمال أو جدول الكميات إلى التسليم في الموقع، في أربع خطوات.",
+    stepsIntro: "نحدد قدرة المولد من قائمة أحمالك، ونصمّم لوحة ATS أو AMF أو التزامن حوله، ونجمّع اللوحات الكهربائية وفق مخططك أحادي الخط. ويمر كل عرض سعر بالخطوات الأربع نفسها، من مستنداتك حتى التسليم في الموقع.",
     steps: [
       { title: "أرسل مستنداتك", body: "قائمة الأحمال أو جدول الكميات أو المخطط أحادي الخط أو جدول اللوحات أو الكابلات. نقبل PDF وExcel وDWG، أو صف الحمل عبر واتساب." },
       { title: "مراجعة هندسية", body: "يحدد مهندس قدرة المولد وفق الحمل وطبيعة التشغيل، ثم يراجع لوحة التحويل وسعة القطع ودرجة الحماية ومقاسات الكابلات مقابل مواصفاتك وينبّه إلى أي نقص." },

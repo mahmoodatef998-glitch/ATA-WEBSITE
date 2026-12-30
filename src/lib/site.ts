@@ -88,6 +88,9 @@ export const site = {
     // Owner, 28 Dec 2026: panels are built in-house. The licence is Commercial (trading only), so the wording stays
     // "design, supply and integration" until a manufacturing/industrial activity is added to it; then set true.
     manufacturing: false,
+    // Owner, 30 Dec 2026 ("احنا بنجمع"): panels are assembled in-house, so copy may say "design, supply and assembly";
+    // "manufacture" still waits for the licence (manufacturing above).
+    assembly: true,
     mvSwitchgear: false, // Owner, 28 Dec 2026: MV switchgear / RMU out of scope
     exportMarkets: ["Middle East", "Asia"] as string[], // Owner, 28 Dec 2026: regions served beyond the UAE
   },

@@ -100,8 +100,8 @@ body { overflow-x: clip; }
   animation-duration: 28s;
   animation-direction: alternate-reverse;
 }
-.dark .hero-orb-a { background: radial-gradient(closest-side, color-mix(in srgb, var(--color-brand-500) 24%, transparent), transparent); }
-.dark .hero-orb-b { background: radial-gradient(closest-side, color-mix(in srgb, var(--color-brand-700) 40%, transparent), transparent); }
+:is(.dark, :root:has([data-night])) .hero-orb-a { background: radial-gradient(closest-side, color-mix(in srgb, var(--color-brand-500) 24%, transparent), transparent); }
+:is(.dark, :root:has([data-night])) .hero-orb-b { background: radial-gradient(closest-side, color-mix(in srgb, var(--color-brand-700) 40%, transparent), transparent); }
 @keyframes orb-drift { to { transform: translate3d(-7%, 9%, 0) scale(1.12); } }
 
 /* Blueprint grid, fading out from the drawing. */
@@ -112,7 +112,7 @@ body { overflow-x: clip; }
   mask-image: radial-gradient(ellipse 75% 70% at 72% 42%, #000 25%, transparent 78%);
 }
 [dir="rtl"] .hero-grid { mask-image: radial-gradient(ellipse 75% 70% at 28% 42%, #000 25%, transparent 78%); }
-.dark .hero-grid { --grid: color-mix(in srgb, var(--color-brand-300) 8%, transparent); }
+:is(.dark, :root:has([data-night])) .hero-grid { --grid: color-mix(in srgb, var(--color-brand-300) 8%, transparent); }
 
 /* Gentle float for small floating labels. */
 .float { animation: float 7s var(--ease-in-out) infinite alternate; animation-delay: var(--fd, 0s); }
@@ -474,7 +474,7 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 .toc a[aria-current] { color: var(--color-primary); }
 
 /* ----------------------------------------------------------- 3D hero (home) */
-/* src/components/home/GensetHero.tsx. Static by default: the poster on its navy board, the model card, and the
+/* src/components/home/GensetHero.tsx (home "Generator solutions"). Static by default: the poster on its navy board, the model card, and the
    part captions as a row of cards; with html.motion a button can play the assembly in 3D. On screens at least
    1024 × 640 the CSS gives the hero its scroll track and pins the stage from the first paint, so the page never
    moves when GSAP and Three.js arrive (scene "genset"); the canvas then fades in over the poster (.g3d-live). */
@@ -503,6 +503,41 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
   color: #dbe9fb; background: rgb(8 26 52 / 0.82); border: 1px solid rgb(147 193 240 / 0.4);
 }
 .g3d-note { margin-top: 0.6rem; text-align: end; font-size: 0.6875rem; letter-spacing: 0.02em; color: var(--color-muted); }
+
+/* 3D viewer (model pages): src/components/gensets/ModelVisual.tsx + three/genset-viewer.ts. The photo fills the
+   board until the hand-turned set fades in; the bar holds the "View in 3D" button, then the hint and turn buttons. */
+.g3v-board { border-radius: 1rem; }
+.g3v-canvas { touch-action: pan-y; cursor: grab; }
+.g3v[data-dragging] .g3v-canvas { cursor: grabbing; }
+.g3v-board .g3d-dim { font-size: 0.6875rem; padding: 0.25rem 0.4rem; }
+.g3v-bar {
+  position: absolute; inset-inline: 0.6rem; bottom: 0.6rem; display: flex; align-items: center; gap: 0.5rem;
+  pointer-events: none;
+}
+.g3v-bar > * { pointer-events: auto; }
+.g3v-load {
+  display: inline-flex; min-height: 2.5rem; align-items: center; gap: 0.45rem; padding: 0 0.95rem; border-radius: 9999px;
+  font-size: 0.8125rem; font-weight: 700; color: #0b1a2c; background: var(--color-accent);
+  box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.6); transition: transform 200ms var(--ease-out);
+}
+.g3v-load[hidden] { display: none; }
+.g3v-load:hover { transform: translateY(-1px); }
+.g3v-load[data-busy] { opacity: 0.75; cursor: progress; }
+.g3v-hint, .g3v-turns { display: none; }
+.g3d-live .g3v-hint {
+  display: inline-block; padding: 0.3rem 0.6rem; border-radius: 9999px; font-size: 0.6875rem; font-weight: 600;
+  color: #dbe9fb; background: rgb(8 26 52 / 0.7); border: 1px solid rgb(147 193 240 / 0.35);
+}
+.g3d-live .g3v-turns { display: inline-flex; gap: 0.35rem; margin-inline-start: auto; }
+.g3v-turns button {
+  display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 9999px; font-size: 1.25rem; line-height: 1;
+  color: #fff; background: rgb(8 26 52 / 0.72); border: 1px solid rgb(147 193 240 / 0.4);
+}
+.g3v-turns button:hover { background: rgb(8 26 52 / 0.92); }
+.g3v-note {
+  position: absolute; top: 0.5rem; inset-inline-end: 0.5rem; padding: 0.15rem 0.4rem; border-radius: 0.25rem;
+  font-size: 0.625rem; color: #fff; background: rgb(8 26 52 / 0.6);
+}
 
 /* "Watch it assemble in 3D": small screens only, and only with motion allowed. */
 .g3d-play { display: none; }
@@ -610,17 +645,167 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 }
 /* Short large screens (most laptops): a smaller heading and a tighter card keep it clear of the bottom edge. */
 @media (min-width: 1024px) and (min-height: 640px) and (max-height: 820px) {
-  .motion .g3d h1 { font-size: 2.5rem; }
+  .motion .g3d-h { font-size: 2.35rem; }
   .motion .g3d-swap { margin-top: 1rem; }
 }
 @media (min-width: 1024px) and (min-height: 640px) and (max-height: 720px) {
-  .motion .g3d h1 { font-size: 2.15rem; }
+  .motion .g3d-h { font-size: 2.05rem; }
   .motion .g3d-card { padding-block: 0.85rem; }
   .motion .g3d-card-pick { margin-top: 0.6rem; }
   .motion .g3d-specs { font-size: 0.8125rem; margin-top: 0.5rem; }
   .motion .g3d-specs > div { padding-block: 0.2rem; }
 }
 @keyframes hint-wheel { 0% { opacity: 0; translate: 0 -2px; } 40% { opacity: 1; } 100% { opacity: 0; translate: 0 8px; } }
+
+/* --------------------------------------------- Cinematic hero (home, src/components/home/CineHero.tsx) */
+/* Brand night palette (owner's brief, 30 Dec 2026): cyan and electric yellow only on these dark grounds. */
+.cine {
+  --cine-cyan: #79d0df;
+  --cine-volt: #f5e500;
+  --cine-night: #05090d;
+  --cine-navy: #07131d;
+  --cine-edge: max(1rem, calc((100% - 44rem) / 2));
+  --cine-shade: linear-gradient(90deg, rgb(5 9 13 / 0.95) 0%, rgb(5 9 13 / 0.82) 36%, rgb(5 9 13 / 0.3) 60%, rgb(5 9 13 / 0) 76%, rgb(5 9 13 / 0) 84%, rgb(5 9 13 / 0.6) 100%),
+    linear-gradient(0deg, rgb(5 9 13 / 0.88) 0%, rgb(5 9 13 / 0) 30%), linear-gradient(180deg, rgb(5 9 13 / 0.65) 0%, rgb(5 9 13 / 0) 20%);
+  position: relative;
+  isolation: isolate;
+  background: var(--cine-night);
+  color: #fff;
+}
+[dir="rtl"] .cine {
+  --cine-shade: linear-gradient(270deg, rgb(5 9 13 / 0.95) 0%, rgb(5 9 13 / 0.82) 36%, rgb(5 9 13 / 0.3) 60%, rgb(5 9 13 / 0) 76%, rgb(5 9 13 / 0) 84%, rgb(5 9 13 / 0.6) 100%),
+    linear-gradient(0deg, rgb(5 9 13 / 0.88) 0%, rgb(5 9 13 / 0) 30%), linear-gradient(180deg, rgb(5 9 13 / 0.65) 0%, rgb(5 9 13 / 0) 20%);
+}
+.cine-stage, .cine-scene, .cine-media, .cine-face { position: relative; }
+.cine-media { overflow: hidden; }
+.cine-face { width: 100%; height: 100%; }
+.cine-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cine-shade { position: absolute; inset: 0; pointer-events: none; }
+.cine-veil { display: none; }
+
+/* Copy */
+.cine-kicker { display: flex; align-items: center; gap: 0.55rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: var(--cine-cyan); }
+.cine-kicker:lang(ar) { font-size: 0.875rem; letter-spacing: 0; }
+.cine-n { color: #fff; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+.cine-bolt { width: 0.6rem; height: 0.9rem; flex: none; color: var(--cine-volt); filter: drop-shadow(0 0 6px rgb(245 229 0 / 0.55)); }
+.cine-title { margin-top: 1rem; }
+.cine-seo { display: block; max-width: 34rem; margin-bottom: 0.75rem; font-size: 0.9375rem; font-weight: 600; line-height: 1.45; color: rgb(255 255 255 / 0.8); }
+.cine-head { display: block; font-size: clamp(2.4rem, 10vw, 3.4rem); font-weight: 800; line-height: 1.02; letter-spacing: -0.025em; color: #fff; text-wrap: balance; }
+.cine-head:lang(en) { text-transform: uppercase; }
+.cine-head:lang(ar) { line-height: 1.32; letter-spacing: 0; }
+.cine-head > span:last-child .cine-w { color: var(--cine-cyan); }
+/* Each word rises inside its own mask; the padding keeps descenders and Arabic marks inside it. */
+.cine-w { display: inline-block; overflow: hidden; vertical-align: top; padding-block: 0.06em 0.14em; margin-block: -0.06em -0.14em; }
+.cine-w > span { display: inline-block; }
+.cine-sub { max-width: 34rem; margin-top: 1rem; font-size: 1.125rem; font-weight: 500; line-height: 1.5; color: rgb(255 255 255 / 0.9); }
+.cine-intro, .cine-detail { max-width: 36rem; margin-top: 0.85rem; font-size: 1rem; line-height: 1.7; color: #b4c2ce; }
+.cine-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 1.5rem; }
+.cine-ctas:empty { display: none; }
+.cine-link { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.4rem; font-weight: 700; color: var(--cine-cyan); text-underline-offset: 5px; }
+.cine-link:hover { text-decoration: underline; }
+.cine :focus-visible { outline-color: var(--cine-cyan); }
+
+/* Load: the scene-1 headline rises word by word and its photo settles. */
+.motion .cine-title-lead .cine-w > span { animation: cine-rise 1100ms var(--ease-out) both; animation-delay: calc(240ms + var(--i, 0) * 90ms); }
+.motion .cine-scene:first-child .cine-img { animation: cine-settle 2600ms var(--ease-out) both; }
+@keyframes cine-rise { from { translate: 0 108%; } }
+@keyframes cine-settle { from { scale: 1.1; } }
+
+/* HUD: only the image note shows outside the pinned stage. */
+.cine-hud > :not(.cine-note) { display: none; }
+.cine-note { padding: 1rem var(--cine-edge) 1.5rem; font-size: 0.6875rem; letter-spacing: 0.02em; text-align: end; color: rgb(255 255 255 / 0.55); }
+
+/* Small screens: scene 1 is the copy over its blurred photo, then the photo; scenes 2–5 are cards. */
+@media (max-width: 1023.98px) {
+  .cine-scene:first-child .cine-media { position: absolute; inset: 0; }
+  .cine-img-lead { filter: blur(18px) saturate(1.25); scale: 1.25; opacity: 0.75; }
+  .motion .cine-scene:first-child .cine-img-lead { animation: none; }
+  .cine-scene:first-child .cine-shade { background: linear-gradient(180deg, rgb(5 9 13 / 0.6) 0%, rgb(5 9 13 / 0.3) 45%, var(--cine-night) 100%); }
+  /* A full first screen of copy: the photo below it stays out of the LCP slot. */
+  .cine-scene:first-child .cine-copy {
+    position: relative; display: flex; flex-direction: column; justify-content: center;
+    min-height: 100vh; min-height: 100svh; padding: 6.5rem var(--cine-edge) 3rem;
+  }
+  .cine-still, .cine-scene + .cine-scene .cine-media {
+    aspect-ratio: 16 / 10; overflow: hidden; border-radius: 1rem;
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(121 208 223 / 0.18);
+  }
+  .cine-still { position: relative; margin: 0 var(--cine-edge); }
+  .cine-scene + .cine-scene { padding: 3.25rem var(--cine-edge) 0; }
+  .cine-scene + .cine-scene .cine-copy { padding-top: 1.35rem; }
+}
+
+/* Large screens without the pinned stage (short windows, reduced motion): full-width bands. */
+@media (min-width: 1024px) {
+  .cine-still { display: none; }
+  .cine-scene { display: flex; align-items: center; min-height: 86vh; min-height: 86svh; }
+  .cine-scene:first-child { min-height: 100svh; }
+  .cine-media { position: absolute; inset: 0; }
+  .cine-shade { background: var(--cine-shade); }
+  .cine-copy { position: relative; width: min(40rem, 50%); margin-inline-start: max(1.5rem, calc((100% - 72rem) / 2 + 1.5rem)); padding-block: 7rem 4.5rem; }
+  .cine-head { font-size: clamp(3rem, min(5.4vw, 9.6svh), 5.6rem); }
+  .cine-seo { font-size: 1rem; }
+  .cine-sub { font-size: clamp(1.125rem, 1.5vw, 1.4rem); }
+}
+
+/* Pinned stage: the drum. The scroll (scene "cine", scenes.ts) turns each face and runs the copy and the HUD;
+   before it loads only scene 1 shows, so nothing jumps when it takes over. */
+@media (min-width: 1024px) and (min-height: 640px) {
+  .motion .cine { height: 480vh; height: 480svh; }
+  .motion .cine-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  .motion .cine-scene { position: absolute; inset: 0; display: block; min-height: 0; }
+  .motion .cine-media { z-index: 1; overflow: visible; perspective: 150vh; perspective: 150svh; }
+  .motion .cine-face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; will-change: transform; }
+  /* Turning faces darken; a cyan line lights the edge where two faces meet. */
+  .motion .cine-face::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--cine-night);
+    opacity: calc(var(--tilt, 0) * 0.7);
+  }
+  .motion .cine-face::before {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    box-shadow: inset 0 2px 0 rgb(121 208 223 / 0.9), inset 0 -2px 0 rgb(121 208 223 / 0.9), inset 0 0 60px rgb(121 208 223 / 0.12);
+    opacity: min(1, calc(var(--tilt, 0) * 5));
+  }
+  .motion .cine-scene:not(:first-child) .cine-face { visibility: hidden; }
+  .motion .cine-shade { display: none; }
+  .motion .cine-veil { display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: var(--cine-shade); }
+  .motion .cine-copy { position: absolute; z-index: 3; top: 50%; translate: 0 -50%; inset-inline-start: max(1.5rem, calc((100% - 72rem) / 2 + 1.5rem)); width: min(40rem, 48%); margin: 0; padding: 0; }
+  .motion .cine-scene:not(:first-child) .cine-copy { opacity: 0; }
+  .motion .cine-scene:not(:first-child) .cine-copy, .motion .cine-scene[data-off] .cine-copy { pointer-events: none; }
+  .motion .cine-scene[data-on] .cine-copy { pointer-events: auto; }
+
+  .motion .cine-hud { position: absolute; inset: 0; z-index: 4; pointer-events: none; --side: max(1.5rem, calc((100% - 72rem) / 2 + 1.5rem)); }
+  .motion .cine-hud > * { display: revert; pointer-events: auto; }
+  .motion .cine-count { position: absolute; bottom: 1.9rem; inset-inline-start: var(--side); display: flex; align-items: baseline; gap: 0.45rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .motion .cine-count [data-cine-cur] { font-size: 2.25rem; line-height: 1; color: #fff; }
+  .motion .cine-count-of { font-size: 0.8125rem; letter-spacing: 0.12em; color: rgb(255 255 255 / 0.55); }
+  .motion .cine-progress { position: absolute; bottom: 2.55rem; inset-inline-start: calc(var(--side) + 7rem); display: block; width: 9rem; height: 2px; background: rgb(255 255 255 / 0.18); }
+  .motion .cine-progress > span { position: absolute; inset: 0; background: linear-gradient(90deg, var(--cine-cyan), var(--cine-volt)); transform: scaleX(0); transform-origin: left; }
+  [dir="rtl"] .motion .cine-progress > span { background: linear-gradient(270deg, var(--cine-cyan), var(--cine-volt)); transform-origin: right; }
+  .motion .cine-index { position: absolute; top: 50%; translate: 0 -50%; inset-inline-end: var(--side); }
+  .motion .cine-index ol { display: grid; gap: 0.2rem; }
+  .motion .cine-index a {
+    display: flex; min-height: 2.5rem; align-items: center; justify-content: flex-end; gap: 0.7rem;
+    font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: rgb(255 255 255 / 0.62);
+    text-shadow: 0 1px 10px rgb(5 9 13 / 0.9), 0 0 2px rgb(5 9 13 / 0.8);
+    transition: color 400ms var(--ease-out);
+  }
+  .motion .cine-index a:lang(ar) { font-size: 0.8125rem; letter-spacing: 0; }
+  .motion .cine-index a::after { content: ""; width: 1.25rem; height: 2px; background: currentColor; opacity: 0.6; transition: width 500ms var(--ease-out), background 400ms; }
+  .motion .cine-index a:hover { color: #fff; }
+  .motion .cine-index a[aria-current] { color: #fff; }
+  .motion .cine-index a[aria-current]::after { width: 2.75rem; opacity: 1; background: var(--cine-cyan); box-shadow: 0 0 10px rgb(121 208 223 / 0.7); }
+  .motion .cine-index-n { color: var(--cine-cyan); font-variant-numeric: tabular-nums; }
+  .motion .cine-scroll {
+    position: absolute; bottom: 1.4rem; left: 50%; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 0.55rem;
+    font-size: 0.625rem; font-weight: 700; letter-spacing: 0.26em; text-transform: uppercase; color: rgb(255 255 255 / 0.72);
+  }
+  .motion .cine-scroll:lang(ar) { font-size: 0.75rem; letter-spacing: 0; }
+  .motion .cine-scroll-line { position: relative; display: block; width: 1px; height: 2.5rem; overflow: hidden; background: rgb(255 255 255 / 0.2); }
+  .motion .cine-scroll-line::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent, var(--cine-cyan)); animation: cine-cue 2.2s var(--ease-out) infinite; }
+  .motion .cine-note { position: absolute; bottom: 1.2rem; inset-inline-end: var(--side); padding: 0; }
+}
+@keyframes cine-cue { from { translate: 0 -100%; } to { translate: 0 100%; } }
 
 /* ----------------------------------------------------------------- Safety */
 @media print {

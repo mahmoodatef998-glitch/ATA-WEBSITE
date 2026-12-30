@@ -17,6 +17,11 @@ export const UploadIcon = ({ className }: P) => (
     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
   </svg>
 );
+export const CubeIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base}>
+    <path d="M21 8 12 3 3 8v8l9 5 9-5V8ZM3 8l9 5 9-5M12 13v8" />
+  </svg>
+);
 export const ArrowIcon = ({ className }: P) => (
   <svg viewBox="0 0 24 24" className={`rtl-flip ${className ?? ""}`} {...base}>
     <path d="M5 12h14M13 6l6 6-6 6" />

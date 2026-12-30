@@ -4,6 +4,7 @@ export function ThemeToggle({ label }: { label: string }) {
   return (
     <button
       type="button"
+      data-theme-toggle
       aria-label={label}
       title={label}
       className="grid h-11 w-11 place-items-center rounded-lg text-muted hover:text-fg"

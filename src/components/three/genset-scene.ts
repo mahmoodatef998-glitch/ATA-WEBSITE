@@ -737,6 +737,9 @@ export function createGensetScene(opts: SceneOptions) {
   };
 
   const target = new Vector3();
+  // Turn by hand (genset-viewer.ts): added to the keyframed azimuth and elevation.
+  let orbitAz = 0;
+  let orbitEl = 0;
   const apply = () => {
     const p = progress;
     for (const part of built.parts) {
@@ -769,10 +772,12 @@ export function createGensetScene(opts: SceneOptions) {
     const hfov = Math.atan(Math.tan(vfov) * camera.aspect);
     const dist = (fit / Math.sin(Math.min(hfov * (1 - Math.abs(shift)), vfov))) * cam.d * 0.62;
     target.set(0, H * cam.ty, 0);
+    const az = cam.az + orbitAz;
+    const el = clamp(cam.el + orbitEl, 0.04, 1.05);
     camera.position.set(
-      target.x - Math.sin(cam.az) * Math.cos(cam.el) * dist,
-      target.y + Math.sin(cam.el) * dist,
-      target.z + Math.cos(cam.az) * Math.cos(cam.el) * dist,
+      target.x - Math.sin(az) * Math.cos(el) * dist,
+      target.y + Math.sin(el) * dist,
+      target.z + Math.cos(az) * Math.cos(el) * dist,
     );
     camera.lookAt(target);
   };
@@ -865,6 +870,12 @@ export function createGensetScene(opts: SceneOptions) {
   return {
     setProgress(p: number) {
       progress = clamp(p, 0, 1);
+      request();
+    },
+    /** Camera offset from the keyframed view, radians (azimuth from +z towards -x, elevation up). */
+    setOrbit(az: number, el: number) {
+      orbitAz = az;
+      orbitEl = el;
       request();
     },
     setShape(shape: GensetShape) {
