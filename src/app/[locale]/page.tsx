@@ -5,9 +5,8 @@ import { assertLocale, metaFor } from "@/lib/meta";
 import { home } from "@/content/static";
 import { switchgearTypes } from "@/content/switchgear";
 import { cableTypes } from "@/content/cables";
-import { engineFamilies } from "@/content/generators";
 import { ENGINE_FAMILIES, gensets } from "@/lib/gensets";
-import { Container, Section, Words, buttonClass, vars } from "@/components/ui/primitives";
+import { Container, Eyebrow, Section, Words, buttonClass, vars } from "@/components/ui/primitives";
 import { ArrowIcon, PinIcon, UploadIcon } from "@/components/ui/icons";
 import { Art } from "@/components/art/Art";
 import { TrustStrip } from "@/components/blocks/TrustStrip";
@@ -15,6 +14,7 @@ import { FaqBlock } from "@/components/blocks/FaqBlock";
 import { CtaBand } from "@/components/blocks/CtaBand";
 import { JsonLd } from "@/components/blocks/JsonLd";
 import { Showcase, type Slide } from "@/components/home/Showcase";
+import { CineHero } from "@/components/home/CineHero";
 import { GensetHero } from "@/components/home/GensetHero";
 import { site } from "@/lib/site";
 import { urlFor, webPageLd } from "@/lib/seo";
@@ -31,10 +31,13 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 
 /*
  * Motion map (src/app/motion.css):
- * hero        load sequence: header → eyebrow → H1 words (blur to sharp) → intro → CTAs while the set pops in
- *             on its navy board; on screens ≥ 1024 × 640 the stage stays pinned and the scroll builds the set in
- *             3D, part by part, then shows its real size and a model picker (GensetHero.tsx, scene "genset");
- *             elsewhere a light drift, the picker card, the parts as cards and a button that plays the 3D build
+ * page        night identity ([data-night] on the hero: src/app/globals.css swaps the tokens for the whole page)
+ * hero        five cinematic scenes (CineHero.tsx): on load the scene-1 headline rises word by word and its photo
+ *             settles; on screens ≥ 1024 × 640 the stage stays pinned and the scroll turns a drum of photos, one
+ *             face per scene, with headline reveals, a counter, a progress line and a scene index (scene "cine");
+ *             elsewhere the scenes stack as bands or cards
+ * generators  the 3D set (GensetHero.tsx, scene "genset"): pinned on large screens, the scroll builds the set part
+ *             by part, then shows its real size and a model picker; elsewhere the parts as cards and a play button
  * counters    count up from zero as they enter (numbers come from the catalogue and site.ts)
  * products    staggered entrance, drawing draws in, 3D tilt + pointer spotlight + lift + art zoom
  * showcase    heading blur-in; each tab change crossfades the panel and redraws its drawing
@@ -54,10 +57,9 @@ export default async function Home({ params }: P) {
   const tp = await getTranslations({ locale, namespace: "pages" });
   const latest = await articleCards(locale, 3);
 
-  // Generators first, then the generator-side panels and MDB family, then two cable lines.
+  // Switchgear solutions: the panel types, then two cable lines (generators have their own 3D section).
   const featured = [
-    ...engineFamilies.map((e) => ({ e, base: "/generators" })),
-    ...switchgearTypes.slice(0, 6).map((e) => ({ e, base: "/switchgear" })),
+    ...switchgearTypes.map((e) => ({ e, base: "/switchgear" })),
     ...cableTypes.slice(0, 2).map((e) => ({ e, base: "/cables" })),
   ];
   const slides: Slide[] = featured.map(({ e, base }) => {
@@ -89,42 +91,65 @@ export default async function Home({ params }: P) {
 
   return (
     <>
-      {/* Hero: an ATA set built in 3D by the scroll on large screens, then any model at its real size (GensetHero.tsx). */}
-      <GensetHero locale={locale} copy={c} cta={{ sendBoq: t("sendBoq"), whatsapp: t("whatsapp") }} />
+      {/* Hero: five cinematic scenes; scene 1 carries the H1, the answer-first intro and the main calls to action. */}
+      <CineHero locale={locale} h1={c.h1} intro={c.intro} cta={{ sendBoq: t("sendBoq"), whatsapp: t("whatsapp") }} />
 
-      {/* Counters, overlapping the hero edge */}
-      <Container className="relative z-10 -mt-10">
-        <dl data-stagger="rise" className="grid grid-cols-2 gap-x-6 gap-y-6 rounded-2xl border border-border bg-elevated p-6 shadow-[0_24px_60px_-40px_rgb(11_37_69/0.55)] sm:p-8 lg:grid-cols-4">
-          {stats.map((s) => (
-            <div key={s.label} className="flex flex-col-reverse">
-              <dt className="mt-1 text-sm leading-snug text-muted">{s.label}</dt>
-              <dd className="text-4xl font-extrabold tracking-tight text-heading tabular-nums sm:text-5xl">
-                <span data-count={s.n}>{s.n}</span>
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </Container>
-
-      <Container className="mt-6">
-        <TrustStrip locale={locale} />
-      </Container>
-
-      {/* Families: the two product lines */}
-      <Section>
+      {/* About ATA: who we are, the counters (from the catalogue and site.ts) and the trust strip */}
+      <Section id="about-ata" className="relative">
         <Container>
-          <div data-stagger data-scene="depth" className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-14">
+            <div>
+              <div data-reveal>
+                <Eyebrow>{c.aboutEyebrow}</Eyebrow>
+              </div>
+              <h2 data-reveal="words" className="split text-3xl font-bold leading-tight text-heading sm:text-4xl">
+                <Words text={c.aboutHeading} />
+              </h2>
+              <p data-reveal className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">
+                {c.aboutBody}
+              </p>
+              <Link href="/about" className="group mt-4 inline-flex min-h-11 items-center gap-1 font-semibold text-primary hover:underline">
+                {c.aboutLink} <ArrowIcon className="nudge h-4 w-4" />
+              </Link>
+            </div>
+            <dl data-stagger="rise" className="night-card grid grid-cols-2 gap-x-6 gap-y-7 rounded-2xl border border-border bg-elevated p-6 sm:p-8">
+              {stats.map((s) => (
+                <div key={s.label} className="flex flex-col-reverse">
+                  <dt className="mt-1 text-sm leading-snug text-muted">{s.label}</dt>
+                  <dd className="text-4xl font-extrabold tracking-tight text-heading tabular-nums sm:text-5xl">
+                    <span data-count={s.n}>{s.n}</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className="mt-10">
+            <TrustStrip locale={locale} />
+          </div>
+        </Container>
+      </Section>
+
+      {/* Our capabilities: the three product lines */}
+      <Section id="capabilities" className="scroll-mt-16 bg-surface">
+        <Container>
+          <div data-reveal>
+            <Eyebrow>{c.capabilitiesEyebrow}</Eyebrow>
+          </div>
+          <h2 data-reveal="blur" className="max-w-3xl text-3xl font-bold text-heading sm:text-4xl">
+            {c.capabilitiesHeading}
+          </h2>
+          <div data-stagger data-scene="depth" className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {c.families.map((f, i) => (
               <Link
                 key={f.href}
                 href={f.href}
                 data-tilt
-                className="card-fx group flex flex-col overflow-hidden rounded-card border border-border bg-elevated p-6 sm:p-8"
+                className="card-fx night-card group flex flex-col overflow-hidden rounded-card border border-border bg-elevated p-6 sm:p-8"
               >
                 <div data-depth className="mb-5 flex h-32 items-end">
                   <Art kind={f.art} draw className="card-art h-32 w-auto" style={vars({ "--draw-delay": `${0.25 + i * 0.15}s` })} />
                 </div>
-                <h2 className="text-2xl font-bold text-heading group-hover:text-primary">{f.title}</h2>
+                <h3 className="text-2xl font-bold text-heading group-hover:text-primary">{f.title}</h3>
                 <p className="mt-2 text-muted">{f.body}</p>
                 <span className="mt-5 inline-flex items-center gap-1 font-semibold text-primary">
                   {tp("viewAll")} <ArrowIcon className="nudge h-4 w-4" />
@@ -135,9 +160,19 @@ export default async function Home({ params }: P) {
         </Container>
       </Section>
 
-      {/* Showcase */}
-      <Section className="bg-surface">
+      {/* Generator solutions: an ATA set built in 3D by the scroll, then any model at its real size and weight. */}
+      <GensetHero
+        locale={locale}
+        copy={{ eyebrow: c.generatorsEyebrow, heading: c.generatorsHeading, intro: c.generatorsIntro }}
+        cta={{ browse: c.browse, sendBoq: t("sendBoq") }}
+      />
+
+      {/* Switchgear solutions */}
+      <Section>
         <Container>
+          <div data-reveal>
+            <Eyebrow>{c.switchgearEyebrow}</Eyebrow>
+          </div>
           <h2 data-reveal="blur" className="text-3xl font-bold text-heading sm:text-4xl">
             {c.showcaseHeading}
           </h2>
@@ -147,10 +182,13 @@ export default async function Home({ params }: P) {
         </Container>
       </Section>
 
-      {/* How we work: sticky intro, steps scroll past a connector that fills */}
-      <Section>
+      {/* Assembly & engineering: sticky intro, the quotation steps scroll past a connector that fills */}
+      <Section className="bg-surface">
         <Container data-scene="process" className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
           <div className="lg:sticky lg:top-28 lg:self-start">
+            <div data-reveal>
+              <Eyebrow>{c.assemblyEyebrow}</Eyebrow>
+            </div>
             <h2 data-reveal="words" className="split text-3xl font-bold text-heading sm:text-4xl">
               <Words text={c.stepsHeading} />
             </h2>
@@ -193,8 +231,52 @@ export default async function Home({ params }: P) {
         </Container>
       </Section>
 
-      {/* Brands: continuous marquee (names only, with the trademark notice) */}
+      {/* Industries we serve */}
+      <Section>
+        <Container>
+          <div data-reveal>
+            <Eyebrow>{c.sectorsEyebrow}</Eyebrow>
+          </div>
+          <h2 data-reveal="blur" className="text-3xl font-bold text-heading sm:text-4xl">
+            {c.sectorsHeading}
+          </h2>
+          <ul data-stagger="scale" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {familyByKey("industries").entries.map((e) => (
+              <li key={e.slug}>
+                <Link href={`/industries/${e.slug}`} className="card-fx night-card group flex h-full flex-col rounded-card border border-border bg-elevated p-5">
+                  <h3 className="font-bold text-heading group-hover:text-primary">{e.content[locale].navLabel}</h3>
+                  <p className="mt-1 flex-1 text-sm text-muted">{e.content[locale].summary}</p>
+                  <ArrowIcon className="nudge mt-4 h-4 w-4 text-brand-500" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </Section>
+
+      {/* Why choose ATA: reasons from site.ts and the range data only (no invented clients or claims) */}
       <Section className="bg-surface">
+        <Container>
+          <div data-reveal>
+            <Eyebrow>{c.whyEyebrow}</Eyebrow>
+          </div>
+          <h2 data-reveal="words" className="split text-3xl font-bold text-heading sm:text-4xl">
+            <Words text={c.whyHeading} />
+          </h2>
+          <ul data-stagger className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {c.why.map((w, i) => (
+              <li key={w.title} className="night-card why-card relative overflow-hidden rounded-card border border-border bg-elevated p-6">
+                <span className="text-sm font-extrabold tabular-nums text-primary">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="mt-2 text-lg font-bold text-heading">{w.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{w.body}</p>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </Section>
+
+      {/* Brands: continuous marquee (names only, with the trademark notice) */}
+      <Section>
         <Container className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 data-reveal="blur" className="text-3xl font-bold text-heading sm:text-4xl">
@@ -227,26 +309,6 @@ export default async function Home({ params }: P) {
             </button>
           </Container>
         </div>
-      </Section>
-
-      {/* Sectors */}
-      <Section>
-        <Container>
-          <h2 data-reveal="blur" className="text-3xl font-bold text-heading sm:text-4xl">
-            {c.sectorsHeading}
-          </h2>
-          <ul data-stagger="scale" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {familyByKey("industries").entries.map((e) => (
-              <li key={e.slug}>
-                <Link href={`/industries/${e.slug}`} className="card-fx group flex h-full flex-col rounded-card border border-border bg-elevated p-5">
-                  <h3 className="font-bold text-heading group-hover:text-primary">{e.content[locale].navLabel}</h3>
-                  <p className="mt-1 flex-1 text-sm text-muted">{e.content[locale].summary}</p>
-                  <ArrowIcon className="nudge mt-4 h-4 w-4 text-brand-500" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Container>
       </Section>
 
       {/* Coverage + tools */}
@@ -319,7 +381,10 @@ export default async function Home({ params }: P) {
         <FaqBlock heading={tc("faq")} faqs={c.faqs} />
       </Container>
 
-      <CtaBand locale={locale} label="home" />
+      {/* Contact / request a quote */}
+      <div id="contact-rfq">
+        <CtaBand locale={locale} label="home" />
+      </div>
       <JsonLd data={webPageLd({ url: urlFor(locale, "/"), name: c.h1, description: pageMeta.home[locale].description, locale })} />
     </>
   );

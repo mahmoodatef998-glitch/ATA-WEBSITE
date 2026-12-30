@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -12,7 +11,8 @@ import { CtaBand } from "@/components/blocks/CtaBand";
 import { JsonLd } from "@/components/blocks/JsonLd";
 import { urlFor, webPageLd } from "@/lib/seo";
 import { waLink } from "@/lib/site";
-import { modelPhoto, photoNote } from "@/lib/photos";
+import { modelPhoto } from "@/lib/photos";
+import { ModelVisual } from "./ModelVisual";
 import { labelFor, summaryFor } from "@/lib/nav";
 import {
   GENERATORS_PATH,
@@ -57,12 +57,16 @@ export async function ModelView({ locale: l, g }: { locale: Locale; g: Genset })
     link("/switchgear/amf-panels"),
     link("/request-quote"),
   ];
-  const figures: [string, string][] = [
+  const e = g.enclosed;
+  const figures: [string, string, boolean?][] = [
     [t(l, "Prime", "أساسي"), `${fmt(g.prime.kva)} kVA`],
     [t(l, "Standby", "احتياطي"), `${fmt(g.standby.kva)} kVA`],
     g.hz === 50 ? [t(l, "Current at 400 V", "التيار على 400 فولت"), `${fmt(amps400(g.prime.kva))} A`] : [t(l, "Frequency", "التردد"), "60 Hz"],
     [t(l, "Engine", "المحرك"), `${fam.brand} ${g.engine.model}`],
   ];
+  if (e?.l && e.w && e.h) figures.push([t(l, "Canopy L × W × H", "الكابينة: طول × عرض × ارتفاع"), `${fmt(e.l)} × ${fmt(e.w)} × ${fmt(e.h)} mm`, true]);
+  if (e?.kg) figures.push([t(l, "Weight with canopy", "الوزن بالكابينة"), `${fmt(e.kg)} kg`]);
+  if (e?.tankL) figures.push([t(l, "Base fuel tank", "خزان القاعدة"), `${fmt(e.tankL)} L`]);
   const productLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -84,7 +88,7 @@ export async function ModelView({ locale: l, g }: { locale: Locale; g: Genset })
     <>
       <div data-scene="hero" className="relative -mt-16 overflow-hidden border-b border-border bg-surface pt-16">
         <div data-part="grid" className="hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-        <Container className="relative grid items-center gap-8 py-10 lg:grid-cols-[1.3fr_1fr] lg:py-14">
+        <Container className="relative grid items-center gap-8 py-10 lg:grid-cols-[1fr_1.05fr] lg:gap-12 lg:py-14">
           <div data-part="copy">
             <div className="hero-in">
               <Breadcrumbs
@@ -121,15 +125,12 @@ export async function ModelView({ locale: l, g }: { locale: Locale; g: Genset })
             </div>
           </div>
           <div data-part="visual">
-            <div className="hero-pop mx-auto w-full max-w-sm rounded-2xl border border-border bg-elevated p-6 shadow-[0_24px_60px_-36px_rgb(11_37_69/0.45)]" style={vars({ "--d": "160ms" })}>
-              <figure className="relative m-0 overflow-hidden rounded-xl bg-surface">
-                <Image src={photo.src} width={photo.w} height={photo.h} alt={photo.alt[l]} priority fetchPriority="high" sizes="(min-width: 640px) 21rem, 86vw" className="block h-auto w-full" />
-                <figcaption className="absolute bottom-1.5 end-1.5 rounded bg-brand-900/60 px-1.5 py-0.5 text-[0.625rem] text-white">{photoNote[l]}</figcaption>
-              </figure>
+            <div className="hero-pop mx-auto w-full max-w-xl rounded-2xl border border-border bg-elevated p-5 sm:p-6 shadow-[0_24px_60px_-36px_rgb(11_37_69/0.45)]" style={vars({ "--d": "160ms" })}>
+              <ModelVisual locale={l} g={g} photo={photo} />
               <p dir="ltr" className="mt-4 text-center text-2xl font-extrabold tracking-tight text-heading">{g.code}</p>
               <dl className="mt-4 grid grid-cols-2 gap-3">
-                {figures.map(([k, v]) => (
-                  <div key={k} className="rounded-lg bg-surface px-3 py-2">
+                {figures.map(([k, v, wide]) => (
+                  <div key={k} className={`rounded-lg bg-surface px-3 py-2${wide ? " col-span-2" : ""}`}>
                     <dt className="text-xs text-muted">{k}</dt>
                     <dd dir="ltr" className="text-sm font-bold text-heading">{v}</dd>
                   </div>

@@ -28,7 +28,7 @@ export const buttonClass = (variant: keyof typeof variants = "primary", classNam
 
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className="mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-brand-700 dark:text-brand-300">
+    <p className="eyebrow mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-brand-700 dark:text-brand-300">
       <span className="eyebrow-bar h-0.5 w-6 bg-volt-400" aria-hidden="true" />
       {children}
     </p>

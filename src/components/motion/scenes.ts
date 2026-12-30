@@ -15,7 +15,10 @@
  *   read     long pages: the bar under the header (.read-progress > span) fills as [data-part="body"] is read,
  *            and the "On this page" list ([data-part="toc"]) follows the section in view
  *   cta      closing band: its circuit trace ([data-scrub-draw]) is drawn by the scroll, then current runs
- *   genset   (home hero, src/components/home/GensetHero.tsx) on screens ≥ 1024 × 640: the CSS pins the stage
+ *   cine     (home hero, src/components/home/CineHero.tsx) on screens ≥ 1024 × 640: the CSS pins the stage and this
+ *            turns a drum of five photos, one face per scene, with word-by-word headlines, a counter, a progress
+ *            line, a scene index and settling on each scene. Elsewhere the scenes stack (no script needed).
+ *   genset   (home "Generator solutions", src/components/home/GensetHero.tsx) on screens ≥ 1024 × 640: the CSS pins the stage
  *            (sticky) and this scrubs the part captions and the model card across the hero's scroll track, and
  *            loads the 3D set (src/components/three/genset-hero.ts, its own chunk) which it drives with the same
  *            scroll. Smaller screens get the plain hero drift (and a button that plays the 3D assembly).
@@ -47,7 +50,7 @@ export async function mountScenes(): Promise<Cleanup> {
   };
 
   /**
-   * Home hero (GensetHero.tsx): one scrubbed timeline 0–1 over the hero's scroll track. A short lead-in, then the
+   * Home "Generator solutions" (GensetHero.tsx): one scrubbed timeline 0–1 over the section's scroll track. A short lead-in, then the
    * part captions follow the 3D stages (src/components/three/stages.ts) and the model card closes the story.
    * The 3D set itself loads on top (src/components/three/genset-hero.ts) where WebGL works; without it the
    * captions still run over the poster.
@@ -107,6 +110,141 @@ export async function mountScenes(): Promise<Cleanup> {
     };
   };
 
+  /**
+   * Home hero (CineHero.tsx), where the CSS pins it: one scrubbed timeline 0 → (scenes − 1) over the section's
+   * scroll track. The photos are the faces of a drum (five faces, 72° apart) that the scroll turns one face per
+   * scene: the face in front tips up and away while the next rolls up from below, darkening as they turn and
+   * drifting inside their frames. Each headline rises word by word as its face arrives; the counter, the progress
+   * line and the index follow; the scroll settles on each scene. A click in the index, the scroll cue or focus
+   * inside a scene's copy brings that scene to the front.
+   */
+  const cineScene = (root: HTMLElement): Cleanup => {
+    const stage = root.querySelector<HTMLElement>(".cine-stage");
+    const items = all(".cine-scene", root);
+    const n = items.length;
+    if (!stage || n < 2) return () => {};
+    const faces = items.map((s) => s.querySelector<HTMLElement>(".cine-face"));
+    const imgs = items.map((s) => s.querySelector<HTMLElement>(".cine-img"));
+    const cur = root.querySelector<HTMLElement>("[data-cine-cur]");
+    const bar = root.querySelector<HTMLElement>(".cine-progress > span");
+    const go = all<HTMLAnchorElement>("[data-cine-go]", root);
+    const next = root.querySelector<HTMLAnchorElement>("[data-cine-next]");
+    const STEP = 360 / n;
+    let r = 0; // the drum's apothem: each face sits r in front of the axis
+    const measure = () => void (r = stage.clientHeight / (2 * Math.tan(Math.PI / n)));
+    const state = { p: 0 };
+    let shown = -1;
+
+    const render = () => {
+      const p = state.p;
+      faces.forEach((f, i) => {
+        if (!f) return;
+        const d = p - i; // 0 in front, +1 turned away above, −1 waiting below
+        const on = Math.abs(d) < 1;
+        f.style.visibility = on ? "visible" : "hidden";
+        if (!on) return;
+        f.style.transform = `translate3d(0,0,${-r}px) rotateX(${(d * STEP).toFixed(3)}deg) translate3d(0,0,${r}px)`;
+        f.style.setProperty("--tilt", Math.abs(d).toFixed(3));
+        const img = imgs[i];
+        if (img) img.style.transform = `translate3d(0,${(d * 7).toFixed(2)}%,0) scale(${(1.04 + Math.abs(d) * 0.1).toFixed(3)})`;
+      });
+      if (bar) bar.style.transform = `scaleX(${(p / (n - 1)).toFixed(4)})`;
+      const k = Math.round(gsap.utils.clamp(0, n - 1, p));
+      if (k === shown) return;
+      shown = k;
+      if (cur) cur.textContent = String(k + 1).padStart(2, "0");
+      items.forEach((s, i) => {
+        s.toggleAttribute("data-on", i === k);
+        s.toggleAttribute("data-off", i !== k);
+      });
+      go.forEach((a, i) => (i === k ? a.setAttribute("aria-current", "step") : a.removeAttribute("aria-current")));
+    };
+
+    // Where the scroll settles: on a scene it stays; a little past one it returns; further on, the next scene in
+    // the direction of travel. From the current position, not GSAP's projected end (that overshoots after a fling).
+    const settle = (v: number, dir: number) => {
+      const f = v * (n - 1);
+      const base = Math.floor(f + 1e-6);
+      const frac = f - base;
+      if (frac < 0.02 || frac > 0.98) return Math.round(f) / (n - 1);
+      const k = dir > 0 ? (frac < 0.18 ? base : base + 1) : frac > 0.82 ? base + 1 : base;
+      return gsap.utils.clamp(0, n - 1, k) / (n - 1);
+    };
+
+    const tl = gsap.timeline({
+      defaults: { ease: "none" },
+      scrollTrigger: {
+        trigger: root,
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 1,
+        snap: { snapTo: (v, self) => settle(self ? self.progress : v, self?.direction ?? 1), duration: { min: 0.35, max: 0.9 }, delay: 0.12, ease: "power2.inOut" },
+        onRefresh: () => {
+          measure();
+          render();
+        },
+      },
+    });
+    for (let i = 0; i < n; i++) tl.addLabel(`scene-${i + 1}`, i);
+    tl.to(state, { p: n - 1, duration: n - 1, onUpdate: render }, 0);
+    items.forEach((s, i) => {
+      const copy = s.querySelector<HTMLElement>(".cine-copy");
+      if (!copy) return;
+      if (i > 0) {
+        tl.fromTo(copy, { opacity: 0 }, { opacity: 1, duration: 0.1 }, i - 0.5);
+        tl.fromTo(all(".cine-w > span", copy), { yPercent: 112 }, { yPercent: 0, duration: 0.32, stagger: 0.04, ease: "power3.out" }, i - 0.5);
+        tl.fromTo(all(":scope > :not(.cine-title)", copy), { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26, stagger: 0.05, ease: "power2.out" }, i - 0.4);
+      }
+      if (i < n - 1) tl.to(copy, { y: -48, opacity: 0, filter: "blur(6px)", duration: 0.3, ease: "power2.in" }, i + 0.08);
+    });
+    measure();
+    render();
+
+    const st = tl.scrollTrigger;
+    const toScene = (i: number) => {
+      if (!st) return;
+      window.scrollTo({ top: Math.round(st.start + ((st.end - st.start) * i) / (n - 1)), behavior: "smooth" });
+    };
+    const onGo = (e: Event) => {
+      e.preventDefault();
+      toScene(Number((e.currentTarget as HTMLElement).dataset.cineGo));
+    };
+    const onNext = (e: Event) => {
+      e.preventDefault();
+      const k = Math.round(state.p);
+      if (k < n - 1) return toScene(k + 1);
+      window.scrollTo({ top: Math.round(root.getBoundingClientRect().bottom + window.scrollY - 64), behavior: "smooth" });
+    };
+    const onFocus = (e: FocusEvent) => {
+      const scene = (e.target as Element | null)?.closest?.(".cine-scene");
+      const i = scene ? items.indexOf(scene as HTMLElement) : -1;
+      if (i >= 0 && i !== Math.round(state.p)) toScene(i);
+    };
+    go.forEach((a) => a.addEventListener("click", onGo));
+    next?.addEventListener("click", onNext);
+    root.addEventListener("focusin", onFocus);
+
+    return () => {
+      go.forEach((a) => a.removeEventListener("click", onGo));
+      next?.removeEventListener("click", onNext);
+      root.removeEventListener("focusin", onFocus);
+      faces.forEach((f) => {
+        if (!f) return;
+        f.style.removeProperty("visibility");
+        f.style.removeProperty("transform");
+        f.style.removeProperty("--tilt");
+      });
+      imgs.forEach((img) => img?.style.removeProperty("transform"));
+      items.forEach((s) => {
+        s.removeAttribute("data-on");
+        s.removeAttribute("data-off");
+      });
+      go.forEach((a, i) => (i === 0 ? a.setAttribute("aria-current", "step") : a.removeAttribute("aria-current")));
+      bar?.style.removeProperty("transform");
+      if (cur) cur.textContent = "01";
+    };
+  };
+
   const mm = gsap.matchMedia();
   mm.add(
     { motion: "(prefers-reduced-motion: no-preference)", wide: "(min-width: 768px)", stage: "(min-width: 1024px) and (min-height: 640px)" },
@@ -116,7 +254,8 @@ export async function mountScenes(): Promise<Cleanup> {
     html.classList.add("gsap");
     const undo: Cleanup[] = [() => html.classList.remove("gsap")];
 
-    // The home hero runs its own story where the CSS pins it; elsewhere it drifts like any other hero.
+    // The pinned home scenes run their own stories where the CSS pins them; the 3D set drifts elsewhere.
+    if (stage) for (const root of scenes("cine")) undo.push(cineScene(root));
     if (stage) for (const root of scenes("genset")) undo.push(gensetScene(root));
     for (const hero of [...scenes("hero"), ...(stage ? [] : scenes("genset"))]) {
       const part = (name: string) => hero.querySelector<HTMLElement>(`[data-part="${name}"]`);

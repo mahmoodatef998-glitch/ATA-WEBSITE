@@ -17,7 +17,8 @@
 
 ## Project notes
 - Wording defaults: "design, supply and integration of switchgear and control panels" (not "manufacture");
-  "supply / sourcing / lead time on request" (not "in stock"). Change only when `site.scope` says so.
+  "supply / sourcing / lead time on request" (not "in stock"). Change only when `site.scope` says so
+  (`scope.assembly`: the owner confirmed panels are assembled in-house, so "assembly" is allowed; "manufacture" is not).
 - Never show passport numbers, nationalities, share capital, shareholding or rent. Owner names only after approval.
 - `[OWNER]` items stay `null`/`false` in `src/lib/site.ts`; `npm run check:launch` lists what is still open.
 - Pages: add to `src/lib/routes.ts` (feeds sitemap, metadata, check:seo, link check). Long-form copy lives in
@@ -34,4 +35,11 @@
   in first-load JS; a static poster stays the fallback for small screens, reduced motion and no WebGL. The poster
   (public/images/hero/genset-3d.webp) is a transparent render of the scene itself (ATA-C150, progress 0.86, 5:4):
   re-render it when the scene's look changes. On mobile the hero text must stay the LCP element.
+  Model pages: ModelVisual + ViewerBoot (src/components/gensets/) put the same set at the model's canopy size in a
+  turnable viewer: auto-loads in view from 1024 px, a "View in 3D" button below; the photo poster stays the fallback.
+- Home: night identity (`[data-night]` swaps the colour tokens for the page; brand cyan #79D0DF and electric yellow
+  #F5E500 only on dark grounds). Hero = CineHero (five scenes, GSAP scene "cine": pinned drum ≥ 1024 × 640, stacked
+  elsewhere); scene photos in public/images/hero/scene-*.webp are generated illustrations (note "Illustrative images"),
+  with the official ATA mark composited on the canopy, never an AI-drawn logo. The 3D set is the "Generator solutions"
+  section. Featured projects stay off the home page until the owner sends real ones.
 - Never run Prettier over whole files (huge diffs). Format only what you touch.

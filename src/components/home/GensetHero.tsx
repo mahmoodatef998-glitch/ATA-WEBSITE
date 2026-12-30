@@ -1,17 +1,17 @@
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { Container, Eyebrow, Words, buttonClass, vars } from "@/components/ui/primitives";
-import { ArrowIcon, UploadIcon, WhatsAppIcon } from "@/components/ui/icons";
-import { waLink } from "@/lib/site";
+import { Container, Eyebrow, Words, buttonClass } from "@/components/ui/primitives";
+import { ArrowIcon, UploadIcon } from "@/components/ui/icons";
 import { HERO_DEFAULT, heroModels } from "@/lib/hero-models";
 import { PART_KEYS, heroText, modelHref, optionLabel, sheetHref, specRows, stageCopy } from "@/content/genset3d-copy";
 import { GensetBoot } from "./GensetBoot";
 
 /*
- * Home hero: an ATA set built in 3D as the visitor scrolls, then any model of the range at its real size.
- * Server-rendered and complete without script: copy, calls to action, a poster of the set (the LCP image and the
- * fallback for small screens, reduced motion and no WebGL), the part captions and the model card.
+ * Home "Generator solutions" (under the cinematic hero): an ATA set built in 3D as the visitor scrolls, then any
+ * model of the range, from any engine brand, at its real size and weight.
+ * Server-rendered and complete without script: copy, calls to action, a poster of the set (the fallback for small
+ * screens, reduced motion and no WebGL), the part captions and the model card.
  * - GensetBoot loads src/components/home/genset-picker.ts on idle: it enables the model picker, which swaps the
  *   card, the captions and (when it runs) the 3D model. On small screens a button plays the assembly in 3D.
  * - On screens ≥ 1024 × 640 the CSS pins the stage (src/app/motion.css, .g3d) and the GSAP scene "genset"
@@ -22,8 +22,8 @@ import { GensetBoot } from "./GensetBoot";
  */
 const ID = "g3d";
 
-type Copy = { eyebrow: string; h1: string; intro: string };
-type Cta = { sendBoq: string; whatsapp: string };
+type Copy = { eyebrow: string; heading: string; intro: string };
+type Cta = { browse: string; sendBoq: string };
 
 export function GensetHero({ locale, copy, cta }: { locale: Locale; copy: Copy; cta: Cta }) {
   const x = heroText[locale];
@@ -33,7 +33,7 @@ export function GensetHero({ locale, copy, cta }: { locale: Locale; copy: Copy; 
   const brands = [...new Set(models.map((g) => g.brand))];
 
   return (
-    <div id={ID} data-scene="genset" data-model={m.code} data-locale={locale} className="g3d relative -mt-16 border-b border-border bg-surface" data-live>
+    <div id={ID} data-scene="genset" data-model={m.code} data-locale={locale} className="g3d relative border-y border-border bg-surface" data-live>
       <div className="g3d-stage relative overflow-hidden pt-16">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
           <div data-part="light" className="absolute inset-0">
@@ -45,31 +45,30 @@ export function GensetHero({ locale, copy, cta }: { locale: Locale; copy: Copy; 
 
         <Container className="g3d-grid relative grid items-center gap-10 pt-10 pb-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.2fr)] lg:gap-12 lg:pt-12 lg:pb-20">
           <div data-part="copy" className="relative min-w-0">
-            <div className="hero-in" style={vars({ "--d": "80ms" })}>
+            <div data-reveal>
               <Eyebrow>{copy.eyebrow}</Eyebrow>
             </div>
-            <h1 className="split split-in text-4xl font-extrabold leading-[1.12] tracking-tight text-heading sm:text-5xl lg:text-[3.2rem]" style={vars({ "--d": "160ms" })}>
-              <Words text={copy.h1} />
-            </h1>
+            <h2 data-reveal="words" className="g3d-h split text-3xl font-extrabold leading-[1.15] tracking-tight text-heading sm:text-4xl lg:text-[2.75rem]">
+              <Words text={copy.heading} />
+            </h2>
 
             {/* Swap area: on large screens the intro gives way to one part caption at a time, then to the card. */}
             <div className="g3d-swap relative mt-6">
               <div data-part="intro">
-                <p className="hero-in max-w-2xl text-lg leading-relaxed text-muted" style={vars({ "--d": "520ms" })}>
+                <p data-reveal className="max-w-2xl text-lg leading-relaxed text-muted">
                   {copy.intro}
                 </p>
-                <div className="hero-in mt-8 flex flex-wrap gap-3" style={vars({ "--d": "680ms" })}>
-                  <Link href="/request-quote" data-magnetic className={buttonClass("primary", "px-6 text-base")}>
-                    <UploadIcon className="h-5 w-5" />
-                    {cta.sendBoq}
+                <div data-reveal className="mt-8 flex flex-wrap gap-3">
+                  <Link href="/generators" data-magnetic className={buttonClass("primary", "px-6 text-base")}>
+                    {cta.browse}
                     <ArrowIcon className="nudge h-4 w-4" />
                   </Link>
-                  <a href={waLink()} data-track="whatsapp" data-label="home-hero" target="_blank" rel="nofollow noopener" data-magnetic className={buttonClass("whatsapp", "px-6 text-base")}>
-                    <WhatsAppIcon className="h-5 w-5" />
-                    {cta.whatsapp}
-                  </a>
+                  <Link href="/request-quote" className={buttonClass("secondary", "px-6 text-base")}>
+                    <UploadIcon className="h-5 w-5" />
+                    {cta.sendBoq}
+                  </Link>
                 </div>
-                <p className="g3d-hint hero-in mt-8 hidden items-center gap-2 text-sm font-semibold text-muted" style={vars({ "--d": "1100ms" })} aria-hidden="true">
+                <p className="g3d-hint mt-8 hidden items-center gap-2 text-sm font-semibold text-muted" aria-hidden="true">
                   <span className="g3d-hint-dot" />
                   {x.hint}
                 </p>
@@ -148,7 +147,7 @@ export function GensetHero({ locale, copy, cta }: { locale: Locale; copy: Copy; 
             </div>
           </div>
 
-          <figure data-part="visual" className="g3d-visual hero-pop relative m-0 min-w-0" style={vars({ "--d": "180ms" })}>
+          <figure data-part="visual" data-reveal="scale" className="g3d-visual relative m-0 min-w-0">
             <div className="g3d-board" dir="ltr">
               <Image
                 src="/images/hero/genset-3d.webp"
@@ -156,8 +155,6 @@ export function GensetHero({ locale, copy, cta }: { locale: Locale; copy: Copy; 
                 height={1200}
                 sizes="(min-width: 1024px) 50vw, 92vw"
                 alt={x.alt}
-                priority
-                fetchPriority="high"
                 className="g3d-poster"
               />
               <div className="g3d-labels" aria-hidden="true">

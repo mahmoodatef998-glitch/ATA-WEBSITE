@@ -147,3 +147,21 @@ export const heroText: L<{
     cardBody: "اختر أي مجموعة من التشكيلة، فيتغيّر النموذج وأبعاده ونشرة بياناته معها.",
   },
 };
+
+/** The hand-turned 3D view on model pages (src/components/gensets/ModelVisual.tsx). */
+export const viewerText: L<{ view: string; hint: string; left: string; right: string; label: string }> = {
+  en: {
+    view: "View in 3D",
+    hint: "Drag to turn",
+    left: "Turn left",
+    right: "Turn right",
+    label: "3D view with the canopy dimensions",
+  },
+  ar: {
+    view: "عرض ثلاثي الأبعاد",
+    hint: "اسحب للتدوير",
+    left: "تدوير لليسار",
+    right: "تدوير لليمين",
+    label: "عرض ثلاثي الأبعاد بمقاسات الكابينة",
+  },
+};
