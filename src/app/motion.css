@@ -770,6 +770,11 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 .sk-spark { display: none; }
 .sk-spark.on { display: inline; }
 .sk-core { fill: #fffbe0; stroke: var(--sk-volt); stroke-width: 2; }
+/* The real site (the last beat): wiped in by scenes.ts, then alive: a slow push-in while it stays on screen. */
+.sk-scan { opacity: 0; transition: opacity 250ms; }
+.sk-real image { transform-box: fill-box; transform-origin: 62% 56%; }
+.sk[data-real] .sk-real image { animation: sk-live 26s ease-in-out infinite alternate; }
+@keyframes sk-live { from { transform: scale(1); } to { transform: scale(1.05) translate(-0.5%, -0.4%); } }
 
 /* Copy. */
 .sk-kicker { display: flex; align-items: center; gap: 0.55rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: var(--sk-blue); }
@@ -813,7 +818,8 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
    The scroll (scene "spark", scenes.ts) runs the drawing, the rail and the copy; before it loads, scene 1 shows
    complete, so nothing jumps when it takes over. */
 @media (min-height: 520px) {
-  .story .sk { height: 520vh; height: 520svh; }
+  /* Five scenes and a last beat (the real site): six screens of scroll after the first. */
+  .story .sk { height: 620vh; height: 620svh; }
   /* clip, not hidden: no scroll area, so a station's flash at the screen edge never shifts the stage. */
   .story .sk-stage { position: sticky; top: 0; display: block; height: 100vh; height: 100svh; overflow: hidden; overflow: clip; padding: 0; }
   .story .sk-art { position: absolute; z-index: 1; width: auto; max-width: none; aspect-ratio: auto; margin: 0; }
@@ -858,7 +864,7 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
   .sk-node::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid var(--sk-volt); opacity: 0; pointer-events: none; }
   .sk-rail a[data-lit] .sk-node::after { animation: sk-zap 700ms var(--ease-out); }
   .sk-rail a:hover .sk-node { border-color: var(--sk-blue); }
-  .sk-node-t { text-shadow: 0 0 6px var(--sk-bg), 0 0 2px var(--sk-bg); position: absolute; top: 50%; inset-inline-start: calc(100% + 0.7rem); translate: 0 -50%; display: flex; gap: 0.45rem; white-space: nowrap; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-muted); }
+  .sk-node-t { text-shadow: 0 0 8px var(--sk-bg), 0 0 3px var(--sk-bg), 0 0 1px var(--sk-bg); position: absolute; top: 50%; inset-inline-start: calc(100% + 0.7rem); translate: 0 -50%; display: flex; gap: 0.45rem; white-space: nowrap; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-muted); }
   .sk-node-t:lang(ar) { font-size: 0.8125rem; letter-spacing: 0; }
   .sk-node-n { color: var(--sk-blue); font-variant-numeric: tabular-nums; }
   .sk-rail a[aria-current] .sk-node-t { color: var(--sk-ink); }
@@ -873,17 +879,23 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 @keyframes sk-cue { from { translate: 0 -100%; } to { translate: 0 100%; } }
 @keyframes sk-zap { 0% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.9; } }
 
-/* Wide screens: copy at the inline start, the rail beside it, the drawing filling the rest. */
+/* Wide screens: one drawing across the whole stage, the copy over its inline start (a soft paper wash keeps it
+   legible), the rail beside the copy. The drawing's box covers the stage with story.ts FRAME (1800 × 1012.5 view
+   units, its centre at 384 / 509.65, mirrored for Arabic), so the photo of the real site lines up with it. */
 @media (min-width: 1024px) and (min-height: 520px) {
-  .story .sk { --sk-col: min(34rem, 38%); }
+  .story .sk { --sk-col: min(34rem, 38%); --sk-u: max(calc(100vw / 1800), calc(100svh / 1012.5)); }
   /* Centred by flex, not by a translate (GSAP owns the copy's transform). */
   .story .sk-scene .sk-copy { top: 4.5rem; bottom: 4rem; inset-inline-start: var(--sk-side); width: var(--sk-col); display: flex; flex-direction: column; justify-content: center; }
   .story .sk-rail { top: 8rem; bottom: 5.5rem; inset-inline-start: calc(var(--sk-side) + var(--sk-col) + 2rem); }
-  .story .sk-art { top: 4rem; bottom: 0.5rem; inset-inline-start: calc(var(--sk-side) + var(--sk-col) + 4.5rem); inset-inline-end: 0; }
-  /* The drawing stops at the rail, fading in from it, so it never runs under the copy. */
-  .story .sk-art { -webkit-mask-image: linear-gradient(90deg, transparent, #000 5rem); mask-image: linear-gradient(90deg, transparent, #000 5rem); }
-  .story[dir="rtl"] .sk-art { -webkit-mask-image: linear-gradient(270deg, transparent, #000 5rem); mask-image: linear-gradient(270deg, transparent, #000 5rem); }
-  .story .sk-model { bottom: 1.5rem; inset-inline-start: 2rem; }
+  .story .sk-art { top: calc(50% - var(--sk-u) * 509.65); left: calc(50% - var(--sk-u) * 384); width: calc(var(--sk-u) * 1200); height: calc(var(--sk-u) * 1000); }
+  .story[dir="rtl"] .sk-art { left: calc(50% - var(--sk-u) * 816); }
+  .story .sk-stage::before {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--sk-bg) 94%, transparent) calc(var(--sk-side) + var(--sk-col) * 0.7), color-mix(in srgb, var(--sk-bg) 0%, transparent) calc(var(--sk-side) + var(--sk-col) + 10rem));
+  }
+  .story[dir="rtl"] .sk-stage::before { background: linear-gradient(270deg, color-mix(in srgb, var(--sk-bg) 94%, transparent) calc(var(--sk-side) + var(--sk-col) * 0.7), color-mix(in srgb, var(--sk-bg) 0%, transparent) calc(var(--sk-side) + var(--sk-col) + 10rem)); }
+  /* Under the set, at the foot of the stage (in the drawing box's own coordinates). */
+  .story .sk-model { top: calc(50svh + var(--sk-u) * 509.65 - 3rem); bottom: auto; inset-inline-start: auto; left: calc(var(--sk-u) * 600); right: auto; translate: -50% 0; white-space: nowrap; }
   .story .sk-cue { bottom: 1.6rem; inset-inline-start: var(--sk-side); }
   .story .sk-note { bottom: 1.25rem; inset-inline-end: var(--sk-side); }
   .story .sk-head { font-size: clamp(2.8rem, min(4.4vw, 9svh), 5rem); }
@@ -920,7 +932,7 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
   .story .sk-node .sk-sym { width: 1.05rem; height: 1.05rem; }
   .story .sk-node-t, .story .sk-cue { display: none; }
   .story .sk-note { top: 4.5rem; inset-inline-start: var(--sk-edge-x); }
-  .story .sk-title { margin-top: 0.7rem; }
+  .story .sk-title { margin-top: 0.7rem; padding-inline-end: 2.75rem; } /* clear of the rail's last node */
   .story .sk-seo { margin-bottom: 0.5rem; font-size: 0.875rem; }
   .story .sk-head { font-size: clamp(2rem, min(9.2vw, 5.6svh), 3.3rem); }
   .story .sk-sub { margin-top: 0.6rem; font-size: 1.0625rem; }

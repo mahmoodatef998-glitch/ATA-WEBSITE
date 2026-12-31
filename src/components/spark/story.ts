@@ -13,6 +13,14 @@ import type { World } from "./world";
 /** The drawing's own units (the SVG viewBox). */
 export const VIEW = { w: 1200, h: 1000 } as const;
 
+/**
+ * The full-bleed window, in VIEW units: on wide screens the stage shows this 16:9 rect, scaled to cover it
+ * (motion.css, .sk-art), with the view's centre at 62 % of the width so the copy can sit at the inline start. The
+ * photo of the finished site (public/images/hero/site-real.webp) was made from a render of the last frame in exactly
+ * this rect, so the drawing and the photo line up. Right-to-left pages mirror it about the view's centre.
+ */
+export const FRAME = { x: -516, y: 3.4, w: 1800, h: 1012.5 } as const;
+
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 /** 0 before a, 1 after b, eased in between. */
 const ramp = (p: number, a: number, b: number) => {

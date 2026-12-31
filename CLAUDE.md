@@ -46,7 +46,12 @@
   included, via html.story; stacked only for reduced motion and very short windows). A spark runs down the rail (the
   story's single-line diagram, ↓ / ↑ step it) while a 3D blueprint drawing follows: src/components/spark/ is a small
   SVG projector (no WebGL, no model files) built from the ATA-C150's range-data canopy size; its first frame is in the
-  HTML so the copy stays the LCP element. Drawings carry the note "Illustrative drawings"; the logo on the canopy is
-  the official /brand/logo.svg. The 3D set is the "Generator solutions" section. Featured projects stay off the home
+  HTML so the copy stays the LCP element. Wide screens: one drawing across the whole stage (story.ts FRAME, covered
+  in CSS), the copy over its inline start on a paper wash. A last beat after scene 5 wipes in
+  public/images/hero/site-real.webp, an AI photo of the finished site made from a render of the last frame in FRAME
+  (no real project; loaded by the script only, never in first load; mirrored for Arabic), then a slow CSS push-in. The
+  note reads "Illustrative drawings and image"; the logo on the canopy is the official /brand/logo.svg. Regenerate the
+  photo if the drawing's framing changes. An AI video may replace the photo later (the photo becomes its poster).
+  The 3D set is the "Generator solutions" section. Featured projects stay off the home
   page until the owner sends real ones.
 - Never run Prettier over whole files (huge diffs). Format only what you touch.

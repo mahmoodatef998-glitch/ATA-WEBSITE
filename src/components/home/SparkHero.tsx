@@ -7,7 +7,7 @@ import { fmt, gensetBySlug } from "@/lib/gensets";
 import { splitWords } from "@/lib/words";
 import { storyScenes, storyText, type StoryKey } from "@/content/home-story";
 import { buildWorld } from "@/components/spark/world";
-import { frameAt, VIEW } from "@/components/spark/story";
+import { frameAt, FRAME, VIEW } from "@/components/spark/story";
 
 /*
  * Home hero: the power story in five scenes (power → engineering → assembly → switchgear → integration), told by a
@@ -24,6 +24,8 @@ import { frameAt, VIEW } from "@/components/spark/story";
  */
 const pad = (n: number) => String(n).padStart(2, "0");
 const MODEL = "ata-c150";
+/** Illustrative photo of the finished site (generated from the drawing's last frame; no real project). */
+const REAL = "/images/hero/site-real.webp";
 
 type Cta = { sendBoq: string; whatsapp: string };
 
@@ -125,6 +127,29 @@ export function SparkHero({ locale, h1, intro, cta }: { locale: Locale; h1: stri
                 <stop offset="0.55" stopColor="#82d2e9" stopOpacity="0.45" />
                 <stop offset="1" stopColor="#82d2e9" stopOpacity="0" />
               </radialGradient>
+              {/* The real site wipes in along the current (scenes.ts moves the gradient); its top and foot fade out. */}
+              <linearGradient id="sk-rv" gradientUnits="userSpaceOnUse" x1={FRAME.x - 160} x2={FRAME.x} y1="0" y2="0">
+                <stop offset="0" stopColor="#fff" />
+                <stop offset="1" stopColor="#000" />
+              </linearGradient>
+              <linearGradient id="sk-rf" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stopColor="#000" />
+                <stop offset="0.12" stopColor="#fff" />
+                <stop offset="0.9" stopColor="#fff" />
+                <stop offset="1" stopColor="#000" />
+              </linearGradient>
+              <linearGradient id="sk-sc" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stopColor="#82d2e9" stopOpacity="0" />
+                <stop offset="0.7" stopColor="#82d2e9" stopOpacity="0.85" />
+                <stop offset="0.92" stopColor="#f9ed1e" />
+                <stop offset="1" stopColor="#fffbe0" />
+              </linearGradient>
+              <mask id="sk-rm" maskUnits="userSpaceOnUse" x={FRAME.x} y={FRAME.y} width={FRAME.w} height={FRAME.h}>
+                <rect x={FRAME.x} y={FRAME.y} width={FRAME.w} height={FRAME.h} fill="url(#sk-rv)" />
+              </mask>
+              <mask id="sk-fm" maskUnits="userSpaceOnUse" x={FRAME.x} y={FRAME.y} width={FRAME.w} height={FRAME.h}>
+                <rect x={FRAME.x} y={FRAME.y} width={FRAME.w} height={FRAME.h} fill="url(#sk-rf)" />
+              </mask>
             </defs>
             <g className="sk-g">
               {first.items.map((it, i) => (
@@ -132,6 +157,16 @@ export function SparkHero({ locale, h1, intro, cta }: { locale: Locale; h1: stri
               ))}
             </g>
             <image className="sk-logo" href="/brand/logo.svg" width="1" height="1" preserveAspectRatio="xMidYMid meet" transform={first.logo ?? undefined} />
+            {/* The last beat: the drawing turns into the working site. The photo was made from the last frame in FRAME;
+                its address is set by the scene script (never in the first load), and it is mirrored with the drawing. */}
+            <g className="sk-real" transform={rtl ? `matrix(-1 0 0 1 ${VIEW.w} 0)` : undefined}>
+              <g mask="url(#sk-rm)">
+                <g mask="url(#sk-fm)">
+                  <image data-href={REAL} x={FRAME.x} y={FRAME.y} width={FRAME.w} height={FRAME.h} preserveAspectRatio="xMidYMid slice" />
+                </g>
+              </g>
+              <rect className="sk-scan" x={FRAME.x - 60} y={FRAME.y} width="60" height={FRAME.h} fill="url(#sk-sc)" />
+            </g>
             <g className="sk-dims">
               {labels.map((t, i) => {
                 const m = first.marks[i];

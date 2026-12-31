@@ -109,7 +109,7 @@ export const storyScenes: L<StoryScene[]> = {
 };
 
 export const storyText: L<{ scenes: string; scroll: string; discover: string; note: string; model: string }> = {
-  en: { scenes: "The story, scene by scene", scroll: "Scroll down", discover: "Discover our solutions", note: "Illustrative drawings", model: "silent canopy, to scale" },
-  ar: { scenes: "القصة، مشهداً مشهداً", scroll: "مرّر للأسفل", discover: "اكتشف حلولنا", note: "رسومات توضيحية", model: "كابينة عازلة للصوت، بالمقاس" },
+  en: { scenes: "The story, scene by scene", scroll: "Scroll down", discover: "Discover our solutions", note: "Illustrative drawings and image", model: "silent canopy, to scale" },
+  ar: { scenes: "القصة، مشهداً مشهداً", scroll: "مرّر للأسفل", discover: "اكتشف حلولنا", note: "رسومات وصورة توضيحية", model: "كابينة عازلة للصوت، بالمقاس" },
 };
 

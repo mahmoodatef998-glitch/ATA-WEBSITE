@@ -27,7 +27,7 @@
  */
 import { STAGES, webglAvailable } from "../three/stages";
 import { buildWorld } from "../spark/world";
-import { frameAt } from "../spark/story";
+import { frameAt, FRAME } from "../spark/story";
 
 type Cleanup = () => void;
 
@@ -146,6 +146,14 @@ export async function mountScenes(): Promise<Cleanup> {
     const head = root.querySelector<HTMLElement>(".sk-flare");
     const go = all<HTMLAnchorElement>("[data-sk-go]", root);
     const next = root.querySelector<HTMLAnchorElement>("[data-sk-next]");
+    // The last beat, after the last scene: the drawing turns into the working site (a photo made from that frame).
+    const real = svg.querySelector<SVGGElement>(".sk-real");
+    const photo = real?.querySelector<SVGImageElement>("image");
+    const wipe = svg.querySelector<SVGLinearGradientElement>("#sk-rv");
+    const scan = svg.querySelector<SVGRectElement>(".sk-scan");
+    let fetched = false; // the photo is fetched once the story nears its end, never for a visitor who leaves early
+    const segs = n; // scenes 1 … n at 0 … n − 1, the real site at n
+    const SOFT = 160;
     const state = { p: 0 };
     let railH = 0;
     let drawn = -1;
@@ -192,6 +200,20 @@ export async function mountScenes(): Promise<Cleanup> {
         if (fr.spark) spark.setAttribute("transform", `translate(${fr.spark[0]} ${fr.spark[1]})`);
       }
       if (model) model.style.opacity = String(1 - gsap.utils.clamp(0, 1, (p - 1.2) / 0.3));
+      // The real site wipes in from the set to the building, a bright edge running ahead of it.
+      if (!fetched && p > n - 2.5 && photo?.dataset.href) {
+        photo.setAttribute("href", photo.dataset.href);
+        fetched = true;
+      }
+      const r = gsap.utils.clamp(0, 1, (p - (n - 1)) / 0.75);
+      const edge = FRAME.x + r * (FRAME.w + SOFT);
+      wipe?.setAttribute("x1", (edge - SOFT).toFixed(1));
+      wipe?.setAttribute("x2", edge.toFixed(1));
+      if (scan) {
+        scan.setAttribute("x", (edge - 60).toFixed(1));
+        scan.style.opacity = r > 0 && r < 1 ? "1" : "0";
+      }
+      root.toggleAttribute("data-real", r >= 1);
       svg.removeAttribute("data-ssr");
     };
     const queue = () => {
@@ -201,7 +223,7 @@ export async function mountScenes(): Promise<Cleanup> {
     const render = () => {
       const p = state.p;
       queue();
-      const k01 = p / (n - 1);
+      const k01 = Math.min(1, p / (n - 1));
       if (fill) fill.style.transform = `scaleY(${k01.toFixed(4)})`;
       if (head) head.style.transform = `translate3d(0,${(k01 * railH).toFixed(1)}px,0)`;
       if (p > 0.02) root.setAttribute("data-moved", "");
@@ -223,12 +245,12 @@ export async function mountScenes(): Promise<Cleanup> {
     // Where the scroll settles: on a scene it stays; a little past one it returns; further on, the next scene in
     // the direction of travel. From the current position, not GSAP's projected end (that overshoots after a fling).
     const settle = (v: number, dir: number) => {
-      const f = v * (n - 1);
+      const f = v * segs;
       const base = Math.floor(f + 1e-6);
       const frac = f - base;
-      if (frac < 0.02 || frac > 0.98) return Math.round(f) / (n - 1);
+      if (frac < 0.02 || frac > 0.98) return Math.round(f) / segs;
       const k = dir > 0 ? (frac < 0.18 ? base : base + 1) : frac > 0.82 ? base + 1 : base;
-      return gsap.utils.clamp(0, n - 1, k) / (n - 1);
+      return gsap.utils.clamp(0, segs, k) / segs;
     };
 
     const measure = () => {
@@ -258,7 +280,8 @@ export async function mountScenes(): Promise<Cleanup> {
       },
     });
     for (let i = 0; i < n; i++) tl.addLabel(`scene-${i + 1}`, i);
-    tl.to(state, { p: n - 1, duration: n - 1, onUpdate: render }, 0);
+    tl.addLabel("real", segs);
+    tl.to(state, { p: segs, duration: segs, onUpdate: render }, 0);
     items.forEach((s, i) => {
       const copy = s.querySelector<HTMLElement>(".sk-copy");
       if (!copy) return;
@@ -275,7 +298,7 @@ export async function mountScenes(): Promise<Cleanup> {
     const st = tl.scrollTrigger;
     const toScene = (i: number) => {
       if (!st) return;
-      window.scrollTo({ top: Math.round(st.start + ((st.end - st.start) * i) / (n - 1)), behavior: "smooth" });
+      window.scrollTo({ top: Math.round(st.start + ((st.end - st.start) * i) / segs), behavior: "smooth" });
     };
     const onGo = (e: Event) => {
       e.preventDefault();
@@ -284,7 +307,7 @@ export async function mountScenes(): Promise<Cleanup> {
     const onNext = (e: Event) => {
       e.preventDefault();
       const k = Math.round(state.p);
-      if (k < n - 1) return toScene(k + 1);
+      if (k < segs) return toScene(k + 1);
       window.scrollTo({ top: Math.round(root.getBoundingClientRect().bottom + window.scrollY - 64), behavior: "smooth" });
     };
     const onFocus = (e: FocusEvent) => {
@@ -300,7 +323,7 @@ export async function mountScenes(): Promise<Cleanup> {
       const dir = e.key === "ArrowDown" || e.key === "PageDown" ? 1 : e.key === "ArrowUp" || e.key === "PageUp" ? -1 : 0;
       if (!dir) return;
       const k = Math.round(state.p) + dir;
-      if (k < 0 || k > n - 1) return;
+      if (k < 0 || k > segs) return;
       e.preventDefault();
       toScene(k);
     };
@@ -336,6 +359,8 @@ export async function mountScenes(): Promise<Cleanup> {
       head?.style.removeProperty("transform");
       head?.style.removeProperty("--tail");
       model?.style.removeProperty("opacity");
+      root.removeAttribute("data-real");
+      photo?.removeAttribute("href");
       // Back to the first frame, as the server drew it.
       state.p = 0;
       small = false;
