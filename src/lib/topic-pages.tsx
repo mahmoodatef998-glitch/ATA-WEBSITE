@@ -21,7 +21,7 @@ const hubArticles = (f: Family) =>
     .map((a) => articlePath(a.slug));
 
 /** Hub page: links to every child (internal linking rule). `slot` renders after the sections (e.g. a finder or form). */
-export async function renderHub(locale: Locale, f: Family, slot?: ReactNode) {
+export async function renderHub(locale: Locale, f: Family, slot?: ReactNode, visual?: ReactNode) {
   const tn = await getTranslations({ locale, namespace: "nav" });
   const page = f.hub.content[locale];
   const base = f.hub.path;
@@ -42,12 +42,13 @@ export async function renderHub(locale: Locale, f: Family, slot?: ReactNode) {
       related={[...f.hubRelated.map((h) => link(h, locale)), ...hubArticles(f).map((h) => link(h, locale, true))]}
       extraLd={[listLd]}
       slot={slot}
+      visual={visual}
     />
   );
 }
 
 /** Child page: links back to the hub, 3 siblings, 1 tool, plus any extra related pages. */
-export async function renderChild(locale: Locale, f: Family, slug: string, slot?: ReactNode) {
+export async function renderChild(locale: Locale, f: Family, slug: string, slot?: ReactNode, visual?: ReactNode) {
   const entry = f.entries.find((e) => e.slug === slug);
   if (!entry) notFound();
   const tn = await getTranslations({ locale, namespace: "nav" });
@@ -78,6 +79,7 @@ export async function renderChild(locale: Locale, f: Family, slug: string, slot?
       ]}
       extraLd={f.childLd?.(entry, locale)}
       slot={slot}
+      visual={visual}
     />
   );
 }

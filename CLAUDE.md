@@ -38,6 +38,9 @@
   re-render it when the scene's look changes. On mobile the hero text must stay the LCP element.
   Model pages: ModelVisual + ViewerBoot (src/components/gensets/) put the same set at the model's canopy size in a
   turnable viewer: auto-loads in view from 1024 px, a "View in 3D" button below; the photo poster stays the fallback.
+  Generator hub + engine-family heroes: RangeVisual (same viewer + ViewerBoot, a picker of the range or family and the
+  datasheet card; opens on the set nearest 150 kVA). Its posters are scene renders too (genset-3d.webp for ATA-C150,
+  genset-3d-{p150,l150,b150,k36}.webp): re-render them with the main poster.
 - Home: light identity (white and the logo's blues; sky #82D2E9 and yellow #F9ED1E only as light and current,
   never as text). Hero = SparkHero (five scenes, GSAP scene "spark": pinned on every screen ≥ 520 px tall, phones
   included, via html.story; stacked only for reduced motion and very short windows). A spark runs down the rail (the

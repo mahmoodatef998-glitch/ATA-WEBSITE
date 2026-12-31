@@ -552,6 +552,18 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 }
 .dark .g3v-note { color: #fff; background: rgb(8 26 52 / 0.6); }
 
+/* Range explorer (generator hub and engine-family heroes): src/components/gensets/RangeVisual.tsx. The 3D board, then
+   the card of the set on show. Phones cap the board so the intro stays the page's largest paint (LCP). */
+.g3x { width: 100%; }
+.g3x .g3v-board { width: min(100%, 16rem); margin-inline: auto; }
+@media (min-width: 640px) { .g3x .g3v-board { width: 100%; } }
+.g3x-card {
+  margin-top: 0.85rem; padding: 0.9rem 1rem 1rem; border: 1px solid var(--color-border); border-radius: 1rem;
+  background: var(--color-elevated); box-shadow: 0 24px 60px -44px rgb(11 37 69 / 0.5);
+}
+.g3x-specs { margin-top: 0.6rem; font-size: 0.8125rem; }
+.g3x-specs > div { padding-block: 0.32rem; }
+
 /* "Watch it assemble in 3D": small screens only, and only with motion allowed. */
 .g3d-play { display: none; }
 .motion .g3d-play {

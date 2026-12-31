@@ -37,6 +37,8 @@ export async function TopicView(props: {
   slot?: ReactNode;
   /** Shown under the H1 (e.g. an article's dates). */
   heroNote?: ReactNode;
+  /** Replaces the hero photo or drawing (generator hub and engine families: the range in 3D, RangeVisual). */
+  visual?: ReactNode;
   /** Renders section paragraphs and bullets (articles: inline and auto links). Called in document order. */
   text?: (s: string) => ReactNode;
 }) {
@@ -52,7 +54,9 @@ export async function TopicView(props: {
           the drawing pops in, wipes up and draws itself. GSAP "hero" scene adds scroll depth. */}
       <div data-scene="hero" className="relative -mt-16 overflow-hidden border-b border-border bg-surface pt-16">
         <div data-part="grid" className="hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-        <Container className="relative grid items-center gap-8 py-10 lg:grid-cols-[1.3fr_1fr] lg:py-14">
+        <Container
+          className={`relative grid items-center gap-8 py-10 lg:py-14 ${props.visual ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]" : "lg:grid-cols-[1.3fr_1fr]"}`}
+        >
           <div data-part="copy">
             <div className="hero-in">
               <Breadcrumbs locale={locale} items={props.crumbs} />
@@ -80,7 +84,9 @@ export async function TopicView(props: {
           </div>
           <div data-part="visual">
             {/* Phones: capped at 16rem so the intro, not the photo, is the page's largest paint (LCP budget). */}
-            {photo ? (
+            {props.visual ? (
+              props.visual
+            ) : photo ? (
               <figure className="hero-pop relative m-0 mx-auto w-full max-w-[16rem] overflow-hidden rounded-2xl border border-border bg-elevated shadow-[0_24px_60px_-36px_rgb(11_37_69/0.45)] sm:max-w-md lg:max-w-xl" style={vars({ "--d": "160ms" })}>
                 <Image src={photo.src} width={photo.w} height={photo.h} alt={photo.alt[locale]} priority fetchPriority="high" sizes="(min-width: 1024px) 36rem, (min-width: 640px) 28rem, 16rem" className="block h-auto w-full" />
                 <figcaption className="absolute bottom-2 end-2 rounded-md bg-brand-900/60 px-2 py-0.5 text-[0.6875rem] text-white">{photoNote[locale]}</figcaption>

@@ -5,6 +5,7 @@ import { familyByKey } from "@/content/families";
 import { assertLocale, metaFor } from "@/lib/meta";
 import { renderChild } from "@/lib/topic-pages";
 import { ModelTable } from "@/components/gensets/ModelTable";
+import { RangeVisual } from "@/components/gensets/RangeVisual";
 import { ENGINE_FAMILIES, GENERATORS_PATH, familyInfo, familyModels, isEngineFamily } from "@/lib/gensets";
 
 type P = { params: Promise<{ locale: string; slug: string }> };
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return metaFor(locale, `${GENERATORS_PATH}/${slug}`);
 }
 
-/** Engine-family page: the long-form page plus every model of the family. */
+/** Engine-family page: the family's sets in 3D in the hero, the long-form page, then every model of the family. */
 export default async function EngineFamilyPage({ params }: P) {
   const { locale: l, slug } = await params;
   const locale = assertLocale(l);
@@ -25,5 +26,11 @@ export default async function EngineFamilyPage({ params }: P) {
   setRequestLocale(locale);
   const { letter } = familyInfo(slug);
   const caption = locale === "en" ? `All ATA-${letter} models` : `جميع طرازات ATA-${letter}`;
-  return renderChild(locale, familyByKey("generators"), slug, <ModelTable locale={locale} models={familyModels(slug)} caption={caption} />);
+  return renderChild(
+    locale,
+    familyByKey("generators"),
+    slug,
+    <ModelTable locale={locale} models={familyModels(slug)} caption={caption} />,
+    <RangeVisual locale={locale} family={slug} />,
+  );
 }
