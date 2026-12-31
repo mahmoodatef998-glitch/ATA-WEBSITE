@@ -38,8 +38,9 @@
   Model pages: ModelVisual + ViewerBoot (src/components/gensets/) put the same set at the model's canopy size in a
   turnable viewer: auto-loads in view from 1024 px, a "View in 3D" button below; the photo poster stays the fallback.
 - Home: night identity (`[data-night]` swaps the colour tokens for the page; brand cyan #79D0DF and electric yellow
-  #F5E500 only on dark grounds). Hero = CineHero (five scenes, GSAP scene "cine": pinned drum ≥ 1024 × 640, stacked
-  elsewhere); scene photos in public/images/hero/scene-*.webp are generated illustrations (note "Illustrative images"),
+  #F5E500 only on dark grounds). Hero = CineHero (five scenes, GSAP scene "cine": a pinned storyline drum on every screen ≥ 520 px tall,
+  phones included, via html.story; stacked only for reduced motion and very short windows; on small screens scene 1
+  shows a < 1 kB preview until the first scroll or tap, so the copy stays the LCP element); scene photos in public/images/hero/scene-*.webp are generated illustrations (note "Illustrative images"),
   with the official ATA mark composited on the canopy, never an AI-drawn logo. The 3D set is the "Generator solutions"
   section. Featured projects stay off the home page until the owner sends real ones.
 - Never run Prettier over whole files (huge diffs). Format only what you touch.

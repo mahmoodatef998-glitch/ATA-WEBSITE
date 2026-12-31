@@ -10,17 +10,21 @@ import { cineScenes, cineText, powerBlur, type CineKey } from "@/content/home-ci
 /*
  * Home hero: five full-screen scenes (power → engineering → assembly → switchgear → integration).
  * Server-rendered and complete without script; the images are the faces of a drum that the scroll turns.
- * - Screens ≥ 1024 × 640 with motion: the CSS pins the stage (src/app/motion.css, .cine) and the GSAP scene "cine"
- *   (src/components/motion/scenes.ts) turns the drum one face per scene, reveals each headline word by word,
- *   runs the counter, the progress line and the scene index, and settles on each scene.
- * - Anywhere else (phones, tablets, reduced motion): the scenes stack as bands (desktop) or cards (small screens).
- * LCP: on small screens the scene-1 photo is a ~200-byte blurred preview (ignored for LCP), so the headline stays
- * the LCP element; the photo itself follows the copy. From 1024 px the <picture> loads the real frame, eagerly.
+ * - Every screen at least 520 px tall, with motion (html.story): the CSS pins the stage (src/app/motion.css, .cine) and
+ *   the GSAP scene "cine" (src/components/motion/scenes.ts) turns the drum one face per scene, reveals each headline
+ *   word by word, runs the counter and the progress line (and the scene index on wide screens), and settles on each
+ *   scene. Wide screens put the copy beside the subject; small screens put it at the foot of the photo.
+ * - Reduced motion and very short windows: the scenes stack as bands (wide) or cards (small screens).
+ * LCP: on small screens the scene-1 photo is a ~200-byte blurred preview (ignored for LCP), so the copy stays the LCP
+ * element; the sharp photo ([data-cine-hd]) fades in at the first scroll or tap. From 1024 px the <picture> loads the
+ * real frame, eagerly.
  * One H1 (scene 1: the page topic, then the headline); the other scenes are H2.
  */
 const W = 1536;
 const H = 864;
 const pad = (n: number) => String(n).padStart(2, "0");
+// The photos cover the stage: on a portrait screen a 16:9 frame is drawn 16/9 of the screen height wide.
+const COVER = "(min-width: 1024px) 100vw, (orientation: portrait) 178vh, 100vw";
 
 type Cta = { sendBoq: string; whatsapp: string };
 
@@ -69,6 +73,7 @@ export function CineHero({ locale, h1, intro, cta }: { locale: Locale; h1: strin
               <div className="cine-media">
                 <div className="cine-face">
                   {i === 0 ? (
+                    <>
                     <picture>
                       <source media="(min-width: 1024px)" srcSet={lead.srcSet} sizes="100vw" />
                       <img
@@ -82,13 +87,28 @@ export function CineHero({ locale, h1, intro, cta }: { locale: Locale; h1: strin
                         style={{ objectPosition: s.focus }}
                       />
                     </picture>
+                    {/* Small screens: the sharp frame, given its srcset at the first scroll or tap (scenes.ts). */}
+                    {/* eslint-disable-next-line @next/next/no-img-element -- optimised srcset from getImageProps, set late on purpose */}
+                    <img
+                      src={powerBlur[locale]}
+                      data-cine-hd
+                      data-srcset={lead.srcSet}
+                      data-sizes={COVER}
+                      alt=""
+                      width={W}
+                      height={H}
+                      decoding="async"
+                      className="cine-img cine-img-hd"
+                      style={{ objectPosition: s.focus }}
+                    />
+                    </>
                   ) : (
                     <Image
                       src={src(s.key)}
                       alt={s.alt}
                       width={W}
                       height={H}
-                      sizes="(min-width: 1024px) 100vw, 92vw"
+                      sizes={COVER}
                       fetchPriority="low"
                       className="cine-img"
                       style={{ objectPosition: s.focus }}

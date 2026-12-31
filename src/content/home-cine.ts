@@ -138,11 +138,12 @@ export const cineText: L<{ scenes: string; scroll: string; next: string; discove
 };
 
 /**
- * Tiny blurred previews of scene 1 (32 × 18 WebP, ~200 bytes): the photo's mood behind the copy on screens where
- * the full photo would push the headline out of the LCP slot. At this size the browser treats it as low-content
- * and leaves the text as the LCP element. Regenerate when scene-power*.webp changes.
+ * Tiny previews of scene 1 for small screens (48 × 64 WebP, under 520 bytes): a portrait crop of the frame around the
+ * canopy and its ATA mark (x 37–79 % of scene-power.webp, 21–63 % of the mirrored -rtl file), so it lines up with the
+ * sharp frame that fades in at the first scroll or tap. At well under 0.05 bits per displayed pixel the browser treats
+ * it as low-content and leaves the copy as the LCP element. Regenerate when scene-power*.webp changes.
  */
 export const powerBlur: L<string> = {
-  en: "data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAADwBACdASogABIAPu1orlCppaQiqAqpMB2JQBaexAAIEsOWCJPWhUu72kp1VIOhlzAA/vaHTLYsaSMUsTVKDORC2Io0ofy3MR3Il/65idoh82N/ujnOEBKbi4SZSQ7RjutlM4/qpr9L3QpbxNVc2N23jmykpExcoFvFYDnz5g7cdHKWCN/mVzG51OstYrz4BsoBh+HsUn/MNf05bn/g3Jsnp0uMVo/7j4lSCvUgAgAAAA==",
-  ar: "data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAABwBQCdASogABIAPu1qrFEppaQiqAqpMB2JQBajabLAAFQ/rdwjn4O7KPyWysyHrkoOGZGAAP7vLWiJXnlbp2ymluUd2noP0gJLlftdG1pq3SrwrBfaSXCPyh6RDZnw1fiwySwIsyfXpg4RtT8b3nzkgbKi45fQyrL416ox6xL8XANfrumEj7O+t3cjel1nPjIjppanZK1G507laIcItxT2EOryCRx0qAAAAA==",
+  en: "data:image/webp;base64,UklGRtoBAABXRUJQVlA4IM4BAADQCgCdASowAEAAPq1GnkmmI6MhMBVeqMAViWMAqo/bJ4ABe14cCAHG3rl0TGEWzc6vhVY6gAlKQc9J82BpUz35xpKLHO+44Y5/X2wG8mvCjr79LqyO2lMvRhqjdQVAAAD+/KYjHOts9LEfIO/t5jNOtyG63ipkqj2ZPADrSs92VCdv1Jwrfw71I4e2gZ+V/7+tWejeM6eQmJC+2G1fLdmHqLT1EKxz8hvkr4DzHiAfzu1gthgNxSQRk21BPJZ2z9+8qArPoSe3p5fhuckB1G27ImDCLdRo17RiuA6mzVWvrDEqbAwbDMeHLfeIOKH0M7hZNWq/qeIzkM0JlvTIJj9cJTGtkEAMWesgljaYIumI3NWOd77gDFmoBxTUa8+iW1UB5jtQV5Qv5FovnK7G+A3UpiIDMeDLU23/FeiTqv88NaYNqFFxoVQ+nSIYxqv3qJ+kt0FIPcfUykQcLiAnSRnpHo92O5wc6FWK+iF964onJiMghbxv7HHOgl+bXjMt3EHaoZTQk5g5kNb8qd9vWHeRX1BRlR5BVVQXBMDzxFW5oiVz0Oc3AZioYO7jSEa23uZBZNw5sHyjk5vRlZvMwBLWROVxbwYKwY8MRUP+AAA=",
+  ar: "data:image/webp;base64,UklGRvIBAABXRUJQVlA4IOYBAACwCgCdASowAEAAPrVGn0onI6KhsrJMyOAWiWMAtDIAdX+eL2NSStrWnVrwfjV85KP6LgtubelyrKiJZqWG+zKfmste1AW6p7c+rnycv2g8W6455K3T563nrbU1utAgAP772YRPEeCF5hfQJkmvE3dmmq+/5eDEGvi+a1yxe5Ygz72TOnEjNoooLiorSWuar3SLTb0swkH11+pmj7zVd1+Od7d3txJjnY1Yba0PRiPJR/GtgbWxus0MrKdS1sy/IZPjQYhG0HZtXkhqbnvtsHNSs0hg62Rj3oew+TGntZsvKdA+zlmTiIdFeyHf7UU4ArfLyB22mBuqU1ZektMD5r+nkcVMAy8lDaDBhQa3VLQhv6O8jR3B2pGGbZ1Ye1LodukR1CMNM0oHfCjSkwXTz8jb7zKsBeqJ1bv/E5tlwesOGZ55HLQBG4NblFaf16Fosn0hb+DWtt5v51Mavf0MdlNJFlaLL2K3j24vvQ8SWpbp7mOwk8GIHMFbPbT5Vk9LVXNATCm5LcYX/fgcIYe9jqsiOH06jRp4fpznmp5wc9dKX+WXMQA+vUzkIWnnCI01/Rs8vrgDCrqWQ42RynYsh8+9WKen405gf5SStvULNboqo6zUh3iUChCHkdou3SEky3dwMbI/AAA=",
 };
