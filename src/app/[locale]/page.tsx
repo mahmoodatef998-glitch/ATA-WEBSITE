@@ -14,7 +14,7 @@ import { FaqBlock } from "@/components/blocks/FaqBlock";
 import { CtaBand } from "@/components/blocks/CtaBand";
 import { JsonLd } from "@/components/blocks/JsonLd";
 import { Showcase, type Slide } from "@/components/home/Showcase";
-import { CineHero } from "@/components/home/CineHero";
+import { SparkHero } from "@/components/home/SparkHero";
 import { GensetHero } from "@/components/home/GensetHero";
 import { site } from "@/lib/site";
 import { urlFor, webPageLd } from "@/lib/seo";
@@ -31,11 +31,12 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 
 /*
  * Motion map (src/app/motion.css):
- * page        night identity ([data-night] on the hero: src/app/globals.css swaps the tokens for the whole page)
- * hero        five cinematic scenes (CineHero.tsx): on load the scene-1 headline rises word by word and its photo
- *             settles; on screens ≥ 1024 × 640 the stage stays pinned and the scroll turns a drum of photos, one
- *             face per scene, with headline reveals, a counter, a progress line and a scene index (scene "cine");
- *             elsewhere the scenes stack as bands or cards
+ * page        light identity: white and the logo's blues (the site's light tokens; dark mode follows the toggle)
+ * hero        the power story in five scenes (SparkHero.tsx): on load the scene-1 headline rises word by word; on
+ *             every screen at least 520 px tall the stage stays pinned and the scroll runs a spark down the rail
+ *             (the story's single-line diagram) while a 3D blueprint drawing follows the current: the set opens
+ *             out, the panel assembles, its door opens, the lever flips, the building lights up (scene "spark");
+ *             reduced motion and very short windows get the scenes stacked under the first drawing
  * generators  the 3D set (GensetHero.tsx, scene "genset"): pinned on large screens, the scroll builds the set part
  *             by part, then shows its real size and a model picker; elsewhere the parts as cards and a play button
  * counters    count up from zero as they enter (numbers come from the catalogue and site.ts)
@@ -91,8 +92,8 @@ export default async function Home({ params }: P) {
 
   return (
     <>
-      {/* Hero: five cinematic scenes; scene 1 carries the H1, the answer-first intro and the main calls to action. */}
-      <CineHero locale={locale} h1={c.h1} intro={c.intro} cta={{ sendBoq: t("sendBoq"), whatsapp: t("whatsapp") }} />
+      {/* Hero: the power story in five scenes; scene 1 carries the H1, the answer-first intro and the main calls to action. */}
+      <SparkHero locale={locale} h1={c.h1} intro={c.intro} cta={{ sendBoq: t("sendBoq"), whatsapp: t("whatsapp") }} />
 
       {/* About ATA: who we are, the counters (from the catalogue and site.ts) and the trust strip */}
       <Section id="about-ata" className="relative">
@@ -112,7 +113,7 @@ export default async function Home({ params }: P) {
                 {c.aboutLink} <ArrowIcon className="nudge h-4 w-4" />
               </Link>
             </div>
-            <dl data-stagger="rise" className="night-card grid grid-cols-2 gap-x-6 gap-y-7 rounded-2xl border border-border bg-elevated p-6 sm:p-8">
+            <dl data-stagger="rise" className="glow-card grid grid-cols-2 gap-x-6 gap-y-7 rounded-2xl border border-border bg-elevated p-6 sm:p-8">
               {stats.map((s) => (
                 <div key={s.label} className="flex flex-col-reverse">
                   <dt className="mt-1 text-sm leading-snug text-muted">{s.label}</dt>
@@ -144,7 +145,7 @@ export default async function Home({ params }: P) {
                 key={f.href}
                 href={f.href}
                 data-tilt
-                className="card-fx night-card group flex flex-col overflow-hidden rounded-card border border-border bg-elevated p-6 sm:p-8"
+                className="card-fx glow-card group flex flex-col overflow-hidden rounded-card border border-border bg-elevated p-6 sm:p-8"
               >
                 <div data-depth className="mb-5 flex h-32 items-end">
                   <Art kind={f.art} draw className="card-art h-32 w-auto" style={vars({ "--draw-delay": `${0.25 + i * 0.15}s` })} />
@@ -243,7 +244,7 @@ export default async function Home({ params }: P) {
           <ul data-stagger="scale" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {familyByKey("industries").entries.map((e) => (
               <li key={e.slug}>
-                <Link href={`/industries/${e.slug}`} className="card-fx night-card group flex h-full flex-col rounded-card border border-border bg-elevated p-5">
+                <Link href={`/industries/${e.slug}`} className="card-fx glow-card group flex h-full flex-col rounded-card border border-border bg-elevated p-5">
                   <h3 className="font-bold text-heading group-hover:text-primary">{e.content[locale].navLabel}</h3>
                   <p className="mt-1 flex-1 text-sm text-muted">{e.content[locale].summary}</p>
                   <ArrowIcon className="nudge mt-4 h-4 w-4 text-brand-500" />
@@ -265,7 +266,7 @@ export default async function Home({ params }: P) {
           </h2>
           <ul data-stagger className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {c.why.map((w, i) => (
-              <li key={w.title} className="night-card why-card relative overflow-hidden rounded-card border border-border bg-elevated p-6">
+              <li key={w.title} className="glow-card why-card relative overflow-hidden rounded-card border border-border bg-elevated p-6">
                 <span className="text-sm font-extrabold tabular-nums text-primary">{String(i + 1).padStart(2, "0")}</span>
                 <h3 className="mt-2 text-lg font-bold text-heading">{w.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{w.body}</p>

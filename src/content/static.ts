@@ -31,7 +31,7 @@ export const home = {
       { href: "/cables", art: "cable" as const, title: "Cables & wires", body: "LV power, armoured, flexible, control and fire-resistant cables to connect the set, the changeover panel and the MDB, sized to your schedule." },
     ],
     showcaseHeading: "Switchgear, control panels and cables",
-    // Home sections under the cinematic hero (owner's brief, 30 Dec 2026). Facts from site.ts and the range data.
+    // Home sections under the spark hero (owner's brief, 30 Dec 2026). Facts from site.ts and the range data.
     aboutEyebrow: "About ATA",
     aboutHeading: "Generating sets and switchgear from one UAE supplier",
     aboutBody: `ATA is a SAIF Zone, Sharjah company (licence ${site.licence.number}). We supply ${R.count} generator models under ATA model codes, assemble the ATS, AMF and distribution panels that go with them and source the cables, for projects in all seven emirates and for export to the Middle East and Asia.`,
