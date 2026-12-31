@@ -8,7 +8,7 @@ import { PART_KEYS, heroText, modelHref, optionLabel, sheetHref, specRows, stage
 import { GensetBoot } from "./GensetBoot";
 
 /*
- * Home "Generator solutions" (under the cinematic hero): an ATA set built in 3D as the visitor scrolls, then any
+ * Home "Generator solutions" (under the spark hero): an ATA set built in 3D as the visitor scrolls, then any
  * model of the range, from any engine brand, at its real size and weight.
  * Server-rendered and complete without script: copy, calls to action, a poster of the set (the fallback for small
  * screens, reduced motion and no WebGL), the part captions and the model card.

@@ -37,10 +37,12 @@
   re-render it when the scene's look changes. On mobile the hero text must stay the LCP element.
   Model pages: ModelVisual + ViewerBoot (src/components/gensets/) put the same set at the model's canopy size in a
   turnable viewer: auto-loads in view from 1024 px, a "View in 3D" button below; the photo poster stays the fallback.
-- Home: night identity (`[data-night]` swaps the colour tokens for the page; brand cyan #79D0DF and electric yellow
-  #F5E500 only on dark grounds). Hero = CineHero (five scenes, GSAP scene "cine": a pinned storyline drum on every screen ≥ 520 px tall,
-  phones included, via html.story; stacked only for reduced motion and very short windows; on small screens scene 1
-  shows a < 1 kB preview until the first scroll or tap, so the copy stays the LCP element); scene photos in public/images/hero/scene-*.webp are generated illustrations (note "Illustrative images"),
-  with the official ATA mark composited on the canopy, never an AI-drawn logo. The 3D set is the "Generator solutions"
-  section. Featured projects stay off the home page until the owner sends real ones.
+- Home: light identity (white and the logo's blues; sky #82D2E9 and yellow #F9ED1E only as light and current,
+  never as text). Hero = SparkHero (five scenes, GSAP scene "spark": pinned on every screen ≥ 520 px tall, phones
+  included, via html.story; stacked only for reduced motion and very short windows). A spark runs down the rail (the
+  story's single-line diagram, ↓ / ↑ step it) while a 3D blueprint drawing follows: src/components/spark/ is a small
+  SVG projector (no WebGL, no model files) built from the ATA-C150's range-data canopy size; its first frame is in the
+  HTML so the copy stays the LCP element. Drawings carry the note "Illustrative drawings"; the logo on the canopy is
+  the official /brand/logo.svg. The 3D set is the "Generator solutions" section. Featured projects stay off the home
+  page until the owner sends real ones.
 - Never run Prettier over whole files (huge diffs). Format only what you touch.

@@ -15,18 +15,19 @@
  *   read     long pages: the bar under the header (.read-progress > span) fills as [data-part="body"] is read,
  *            and the "On this page" list ([data-part="toc"]) follows the section in view
  *   cta      closing band: its circuit trace ([data-scrub-draw]) is drawn by the scroll, then current runs
- *   cine     (home hero, src/components/home/CineHero.tsx) on every screen at least 520 px tall, phones included
- *            (html.story, set before the first paint): the CSS pins the stage and this turns a drum of five photos,
- *            one face per scene, with word-by-word headlines, a counter, a progress line, a scene index (wide
- *            screens) and settling on each scene. On small screens it also loads the sharp scene-1 photo at the
- *            visitor's first scroll or tap (until then a blurred preview, so the copy stays the LCP element).
- *            Reduced motion and very short windows get stacked scenes (no script needed).
+ *   spark    (home hero, src/components/home/SparkHero.tsx) on every screen at least 520 px tall, phones included
+ *            (html.story, set before the first paint): the CSS pins the stage and this runs the power story: a 3D
+ *            blueprint drawing (src/components/spark/) re-projected every frame, a spark running down the rail with a
+ *            speed-stretched tail, the stations lighting up, word-by-word headlines, settling on each scene and ↓ / ↑
+ *            stepping. Reduced motion and very short windows get stacked scenes (no script needed).
  *   genset   (home "Generator solutions", src/components/home/GensetHero.tsx) on screens ≥ 1024 × 640: the CSS pins the stage
  *            (sticky) and this scrubs the part captions and the model card across the hero's scroll track, and
  *            loads the 3D set (src/components/three/genset-hero.ts, its own chunk) which it drives with the same
  *            scroll. Smaller screens get the plain hero drift (and a button that plays the 3D assembly).
  */
 import { STAGES, webglAvailable } from "../three/stages";
+import { buildWorld } from "../spark/world";
+import { frameAt } from "../spark/story";
 
 type Cleanup = () => void;
 
@@ -114,48 +115,104 @@ export async function mountScenes(): Promise<Cleanup> {
   };
 
   /**
-   * Home hero (CineHero.tsx), where the CSS pins it: one scrubbed timeline 0 → (scenes − 1) over the section's
-   * scroll track. The photos are the faces of a drum (five faces, 72° apart) that the scroll turns one face per
-   * scene: the face in front tips up and away while the next rolls up from below, darkening as they turn and
-   * drifting inside their frames. Each headline rises word by word as its face arrives; the counter, the progress
-   * line and the index follow; the scroll settles on each scene. A click in the index, the scroll cue or focus
-   * inside a scene's copy brings that scene to the front.
+   * Home hero (SparkHero.tsx), where the CSS pins it: one scrubbed timeline 0 → (scenes − 1) over the section's
+   * scroll track drives the power story (src/components/spark/story.ts): every frame re-projects the 3D blueprint
+   * drawing into the inline SVG (a pool of paths, reused), moves the spark down the rail with a tail that stretches
+   * with the scroll speed, lights the stations it has passed, and runs each scene's copy (headline word by word).
+   * The scroll settles on each scene; a station on the rail, the scroll cue, ↓ / ↑ (and Page Down / Up) or focus
+   * inside a scene's copy go to that scene.
    */
-  const cineScene = (root: HTMLElement): Cleanup => {
-    const stage = root.querySelector<HTMLElement>(".cine-stage");
-    const items = all(".cine-scene", root);
+  const sparkScene = (root: HTMLElement): Cleanup => {
+    const stage = root.querySelector<HTMLElement>(".sk-stage");
+    const svg = root.querySelector<SVGSVGElement>(".sk-art svg");
+    const layer = svg?.querySelector<SVGGElement>(".sk-g");
+    const items = all(".sk-scene", root);
     const n = items.length;
-    if (!stage || n < 2) return () => {};
-    const faces = items.map((s) => s.querySelector<HTMLElement>(".cine-face"));
-    const imgs = items.map((s) => all(".cine-img", s));
-    const cur = root.querySelector<HTMLElement>("[data-cine-cur]");
-    const bar = root.querySelector<HTMLElement>(".cine-progress > span");
-    const go = all<HTMLAnchorElement>("[data-cine-go]", root);
-    const next = root.querySelector<HTMLAnchorElement>("[data-cine-next]");
-    const STEP = 360 / n;
-    let r = 0; // the drum's apothem: each face sits r in front of the axis
-    const measure = () => void (r = stage.clientHeight / (2 * Math.tan(Math.PI / n)));
+    if (!stage || !svg || !layer || n < 2) return () => {};
+    const [l, w, h] = (root.dataset.dims ?? "3894 1355 2207").split(" ").map(Number);
+    const world = buildWorld({ l, w, h });
+    const rtl = document.documentElement.dir === "rtl";
+    const narrow = window.matchMedia("(max-width: 1023.98px)");
+    const NS = "http://www.w3.org/2000/svg";
+    const pool = [...layer.children] as SVGPathElement[];
+    const cls = pool.map((el) => el.getAttribute("class") ?? "");
+    const logo = svg.querySelector<SVGImageElement>(".sk-logo");
+    const dims = svg.querySelector<SVGGElement>(".sk-dims");
+    const labels = dims ? all<SVGTextElement>("text", dims) : [];
+    const spark = svg.querySelector<SVGGElement>(".sk-spark");
+    const model = root.querySelector<HTMLElement>(".sk-model");
+    const rail = root.querySelector<HTMLElement>(".sk-rail");
+    const fill = root.querySelector<HTMLElement>(".sk-wire > span");
+    const head = root.querySelector<HTMLElement>(".sk-flare");
+    const go = all<HTMLAnchorElement>("[data-sk-go]", root);
+    const next = root.querySelector<HTMLAnchorElement>("[data-sk-next]");
     const state = { p: 0 };
+    let railH = 0;
+    let drawn = -1;
+    let small = narrow.matches;
     let shown = -1;
+    let lit = -1;
+    let raf = 0;
+
+    const draw = () => {
+      raf = 0;
+      const p = state.p;
+      if (p === drawn) return;
+      drawn = p;
+      const fr = frameAt(world, p, small, rtl);
+      fr.items.forEach((it, i) => {
+        let el = pool[i];
+        if (!el) {
+          el = document.createElementNS(NS, "path") as SVGPathElement;
+          layer.appendChild(el);
+          pool.push(el);
+          cls.push("");
+        }
+        el.setAttribute("d", it.d);
+        if (cls[i] !== it.c) el.setAttribute("class", (cls[i] = it.c));
+      });
+      for (let i = fr.items.length; i < pool.length; i++) {
+        if (cls[i] === "") continue;
+        pool[i].setAttribute("d", "");
+        cls[i] = "";
+      }
+      if (logo) {
+        if (fr.logo) logo.setAttribute("transform", fr.logo);
+        logo.style.display = fr.logo ? "" : "none";
+      }
+      if (dims) dims.style.setProperty("--sk-dims", fr.st.dims.toFixed(3));
+      labels.forEach((t, i) => {
+        const m = fr.marks[i];
+        if (!m) return;
+        t.setAttribute("x", String(m[0]));
+        t.setAttribute("y", String(m[1]));
+      });
+      if (spark) {
+        spark.classList.toggle("on", !!fr.spark);
+        if (fr.spark) spark.setAttribute("transform", `translate(${fr.spark[0]} ${fr.spark[1]})`);
+      }
+      if (model) model.style.opacity = String(1 - gsap.utils.clamp(0, 1, (p - 1.2) / 0.3));
+      svg.removeAttribute("data-ssr");
+    };
+    const queue = () => {
+      if (!raf) raf = requestAnimationFrame(draw);
+    };
 
     const render = () => {
       const p = state.p;
-      faces.forEach((f, i) => {
-        if (!f) return;
-        const d = p - i; // 0 in front, +1 turned away above, −1 waiting below
-        const on = Math.abs(d) < 1;
-        f.style.visibility = on ? "visible" : "hidden";
-        if (!on) return;
-        f.style.transform = `translate3d(0,0,${-r}px) rotateX(${(d * STEP).toFixed(3)}deg) translate3d(0,0,${r}px)`;
-        f.style.setProperty("--tilt", Math.abs(d).toFixed(3));
-        const move = `translate3d(0,${(d * 7).toFixed(2)}%,0) scale(${(1.04 + Math.abs(d) * 0.1).toFixed(3)})`;
-        for (const img of imgs[i] ?? []) img.style.transform = move;
-      });
-      if (bar) bar.style.transform = `scaleX(${(p / (n - 1)).toFixed(4)})`;
+      queue();
+      const k01 = p / (n - 1);
+      if (fill) fill.style.transform = `scaleY(${k01.toFixed(4)})`;
+      if (head) head.style.transform = `translate3d(0,${(k01 * railH).toFixed(1)}px,0)`;
+      if (p > 0.02) root.setAttribute("data-moved", "");
+      const reach = Math.floor(p + 0.04);
+      if (reach !== lit) {
+        lit = reach;
+        go.forEach((a, i) => a.toggleAttribute("data-lit", i <= reach));
+      }
       const k = Math.round(gsap.utils.clamp(0, n - 1, p));
       if (k === shown) return;
       shown = k;
-      if (cur) cur.textContent = String(k + 1).padStart(2, "0");
       items.forEach((s, i) => {
         s.toggleAttribute("data-on", i === k);
         s.toggleAttribute("data-off", i !== k);
@@ -174,16 +231,28 @@ export async function mountScenes(): Promise<Cleanup> {
       return gsap.utils.clamp(0, n - 1, k) / (n - 1);
     };
 
+    const measure = () => {
+      railH = rail?.clientHeight ?? 0;
+      if (small !== narrow.matches) {
+        small = narrow.matches;
+        drawn = -1;
+      }
+    };
     const tl = gsap.timeline({
       defaults: { ease: "none" },
       scrollTrigger: {
         trigger: root,
         start: "top top",
         end: "bottom bottom",
-        scrub: 1,
+        scrub: 0.8,
         snap: { snapTo: (v, self) => settle(self ? self.progress : v, self?.direction ?? 1), duration: { min: 0.35, max: 0.9 }, delay: 0.12, ease: "power2.inOut" },
+        onUpdate: (self) => {
+          // The spark's tail stretches with the scroll speed.
+          if (head) head.style.setProperty("--tail", `${Math.round(gsap.utils.clamp(44, 200, 44 + Math.abs(self.getVelocity()) * 0.05))}px`);
+        },
         onRefresh: () => {
           measure();
+          drawn = -1;
           render();
         },
       },
@@ -191,14 +260,14 @@ export async function mountScenes(): Promise<Cleanup> {
     for (let i = 0; i < n; i++) tl.addLabel(`scene-${i + 1}`, i);
     tl.to(state, { p: n - 1, duration: n - 1, onUpdate: render }, 0);
     items.forEach((s, i) => {
-      const copy = s.querySelector<HTMLElement>(".cine-copy");
+      const copy = s.querySelector<HTMLElement>(".sk-copy");
       if (!copy) return;
       if (i > 0) {
         tl.fromTo(copy, { opacity: 0 }, { opacity: 1, duration: 0.1 }, i - 0.5);
-        tl.fromTo(all(".cine-w > span", copy), { yPercent: 112 }, { yPercent: 0, duration: 0.32, stagger: 0.04, ease: "power3.out" }, i - 0.5);
-        tl.fromTo(all(":scope > :not(.cine-title)", copy), { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26, stagger: 0.05, ease: "power2.out" }, i - 0.4);
+        tl.fromTo(all(".sk-w > span", copy), { yPercent: 112 }, { yPercent: 0, duration: 0.32, stagger: 0.04, ease: "power3.out" }, i - 0.5);
+        tl.fromTo(all(":scope > :not(.sk-title)", copy), { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26, stagger: 0.05, ease: "power2.out" }, i - 0.4);
       }
-      if (i < n - 1) tl.to(copy, { y: -48, opacity: 0, filter: "blur(6px)", duration: 0.3, ease: "power2.in" }, i + 0.08);
+      if (i < n - 1) tl.to(copy, { y: -40, opacity: 0, filter: "blur(6px)", duration: 0.3, ease: "power2.in" }, i + 0.08);
     });
     measure();
     render();
@@ -210,7 +279,7 @@ export async function mountScenes(): Promise<Cleanup> {
     };
     const onGo = (e: Event) => {
       e.preventDefault();
-      toScene(Number((e.currentTarget as HTMLElement).dataset.cineGo));
+      toScene(Number((e.currentTarget as HTMLElement).dataset.skGo));
     };
     const onNext = (e: Event) => {
       e.preventDefault();
@@ -219,53 +288,60 @@ export async function mountScenes(): Promise<Cleanup> {
       window.scrollTo({ top: Math.round(root.getBoundingClientRect().bottom + window.scrollY - 64), behavior: "smooth" });
     };
     const onFocus = (e: FocusEvent) => {
-      const scene = (e.target as Element | null)?.closest?.(".cine-scene");
+      const scene = (e.target as Element | null)?.closest?.(".sk-scene");
       const i = scene ? items.indexOf(scene as HTMLElement) : -1;
       if (i >= 0 && i !== Math.round(state.p)) toScene(i);
+    };
+    // ↓ / ↑ (Page Down / Up) step the story one scene while it is on screen; past either end the page scrolls on.
+    const onKey = (e: KeyboardEvent) => {
+      if (!st?.isActive || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      const dir = e.key === "ArrowDown" || e.key === "PageDown" ? 1 : e.key === "ArrowUp" || e.key === "PageUp" ? -1 : 0;
+      if (!dir) return;
+      const k = Math.round(state.p) + dir;
+      if (k < 0 || k > n - 1) return;
+      e.preventDefault();
+      toScene(k);
+    };
+    const onResize = () => {
+      measure();
+      drawn = -1;
+      queue();
     };
     go.forEach((a) => a.addEventListener("click", onGo));
     next?.addEventListener("click", onNext);
     root.addEventListener("focusin", onFocus);
-
-    // Small screens: the sharp scene-1 photo fades in over its blurred preview once the visitor scrolls or taps
-    // (LCP is settled by then); wide screens already load it through the <picture> source.
-    const hd = root.querySelector<HTMLImageElement>("img[data-cine-hd]");
-    const narrow = window.matchMedia("(max-width: 1023.98px)");
-    const wakeOn = ["scroll", "pointerdown", "keydown", "touchstart"] as const;
-    const quiet = () => wakeOn.forEach((t) => window.removeEventListener(t, wake));
-    function wake() {
-      if (!hd || !narrow.matches) return;
-      quiet();
-      if (hd.dataset.loaded) return;
-      hd.dataset.loaded = "";
-      hd.addEventListener("load", () => hd.classList.add("on"), { once: true });
-      hd.sizes = hd.dataset.sizes ?? "100vw";
-      hd.srcset = hd.dataset.srcset ?? "";
-    }
-    if (hd) {
-      if (window.scrollY > 8) wake();
-      else wakeOn.forEach((t) => window.addEventListener(t, wake, { passive: true }));
-    }
+    window.addEventListener("keydown", onKey);
+    narrow.addEventListener("change", onResize);
 
     return () => {
-      quiet();
+      if (raf) cancelAnimationFrame(raf);
       go.forEach((a) => a.removeEventListener("click", onGo));
       next?.removeEventListener("click", onNext);
       root.removeEventListener("focusin", onFocus);
-      faces.forEach((f) => {
-        if (!f) return;
-        f.style.removeProperty("visibility");
-        f.style.removeProperty("transform");
-        f.style.removeProperty("--tilt");
-      });
-      imgs.flat().forEach((img) => img.style.removeProperty("transform"));
+      window.removeEventListener("keydown", onKey);
+      narrow.removeEventListener("change", onResize);
       items.forEach((s) => {
         s.removeAttribute("data-on");
         s.removeAttribute("data-off");
       });
-      go.forEach((a, i) => (i === 0 ? a.setAttribute("aria-current", "step") : a.removeAttribute("aria-current")));
-      bar?.style.removeProperty("transform");
-      if (cur) cur.textContent = "01";
+      go.forEach((a, i) => {
+        a.removeAttribute("data-lit");
+        if (i === 0) a.setAttribute("aria-current", "step");
+        else a.removeAttribute("aria-current");
+      });
+      root.removeAttribute("data-moved");
+      fill?.style.removeProperty("transform");
+      head?.style.removeProperty("transform");
+      head?.style.removeProperty("--tail");
+      model?.style.removeProperty("opacity");
+      // Back to the first frame, as the server drew it.
+      state.p = 0;
+      small = false;
+      drawn = -1;
+      draw();
+      if (narrow.matches) svg.setAttribute("data-ssr", "");
     };
   };
 
@@ -284,7 +360,7 @@ export async function mountScenes(): Promise<Cleanup> {
     const undo: Cleanup[] = [() => html.classList.remove("gsap")];
 
     // The pinned home scenes run their own stories where the CSS pins them; the 3D set drifts elsewhere.
-    if (story && html.classList.contains("story")) for (const root of scenes("cine")) undo.push(cineScene(root));
+    if (story && html.classList.contains("story")) for (const root of scenes("spark")) undo.push(sparkScene(root));
     if (stage) for (const root of scenes("genset")) undo.push(gensetScene(root));
     for (const hero of [...scenes("hero"), ...(stage ? [] : scenes("genset"))]) {
       const part = (name: string) => hero.querySelector<HTMLElement>(`[data-part="${name}"]`);
