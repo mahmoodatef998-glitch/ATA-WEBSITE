@@ -15,9 +15,12 @@
  *   read     long pages: the bar under the header (.read-progress > span) fills as [data-part="body"] is read,
  *            and the "On this page" list ([data-part="toc"]) follows the section in view
  *   cta      closing band: its circuit trace ([data-scrub-draw]) is drawn by the scroll, then current runs
- *   cine     (home hero, src/components/home/CineHero.tsx) on screens ≥ 1024 × 640: the CSS pins the stage and this
- *            turns a drum of five photos, one face per scene, with word-by-word headlines, a counter, a progress
- *            line, a scene index and settling on each scene. Elsewhere the scenes stack (no script needed).
+ *   cine     (home hero, src/components/home/CineHero.tsx) on every screen at least 520 px tall, phones included
+ *            (html.story, set before the first paint): the CSS pins the stage and this turns a drum of five photos,
+ *            one face per scene, with word-by-word headlines, a counter, a progress line, a scene index (wide
+ *            screens) and settling on each scene. On small screens it also loads the sharp scene-1 photo at the
+ *            visitor's first scroll or tap (until then a blurred preview, so the copy stays the LCP element).
+ *            Reduced motion and very short windows get stacked scenes (no script needed).
  *   genset   (home "Generator solutions", src/components/home/GensetHero.tsx) on screens ≥ 1024 × 640: the CSS pins the stage
  *            (sticky) and this scrubs the part captions and the model card across the hero's scroll track, and
  *            loads the 3D set (src/components/three/genset-hero.ts, its own chunk) which it drives with the same
@@ -124,7 +127,7 @@ export async function mountScenes(): Promise<Cleanup> {
     const n = items.length;
     if (!stage || n < 2) return () => {};
     const faces = items.map((s) => s.querySelector<HTMLElement>(".cine-face"));
-    const imgs = items.map((s) => s.querySelector<HTMLElement>(".cine-img"));
+    const imgs = items.map((s) => all(".cine-img", s));
     const cur = root.querySelector<HTMLElement>("[data-cine-cur]");
     const bar = root.querySelector<HTMLElement>(".cine-progress > span");
     const go = all<HTMLAnchorElement>("[data-cine-go]", root);
@@ -145,8 +148,8 @@ export async function mountScenes(): Promise<Cleanup> {
         if (!on) return;
         f.style.transform = `translate3d(0,0,${-r}px) rotateX(${(d * STEP).toFixed(3)}deg) translate3d(0,0,${r}px)`;
         f.style.setProperty("--tilt", Math.abs(d).toFixed(3));
-        const img = imgs[i];
-        if (img) img.style.transform = `translate3d(0,${(d * 7).toFixed(2)}%,0) scale(${(1.04 + Math.abs(d) * 0.1).toFixed(3)})`;
+        const move = `translate3d(0,${(d * 7).toFixed(2)}%,0) scale(${(1.04 + Math.abs(d) * 0.1).toFixed(3)})`;
+        for (const img of imgs[i] ?? []) img.style.transform = move;
       });
       if (bar) bar.style.transform = `scaleX(${(p / (n - 1)).toFixed(4)})`;
       const k = Math.round(gsap.utils.clamp(0, n - 1, p));
@@ -224,7 +227,28 @@ export async function mountScenes(): Promise<Cleanup> {
     next?.addEventListener("click", onNext);
     root.addEventListener("focusin", onFocus);
 
+    // Small screens: the sharp scene-1 photo fades in over its blurred preview once the visitor scrolls or taps
+    // (LCP is settled by then); wide screens already load it through the <picture> source.
+    const hd = root.querySelector<HTMLImageElement>("img[data-cine-hd]");
+    const narrow = window.matchMedia("(max-width: 1023.98px)");
+    const wakeOn = ["scroll", "pointerdown", "keydown", "touchstart"] as const;
+    const quiet = () => wakeOn.forEach((t) => window.removeEventListener(t, wake));
+    function wake() {
+      if (!hd || !narrow.matches) return;
+      quiet();
+      if (hd.dataset.loaded) return;
+      hd.dataset.loaded = "";
+      hd.addEventListener("load", () => hd.classList.add("on"), { once: true });
+      hd.sizes = hd.dataset.sizes ?? "100vw";
+      hd.srcset = hd.dataset.srcset ?? "";
+    }
+    if (hd) {
+      if (window.scrollY > 8) wake();
+      else wakeOn.forEach((t) => window.addEventListener(t, wake, { passive: true }));
+    }
+
     return () => {
+      quiet();
       go.forEach((a) => a.removeEventListener("click", onGo));
       next?.removeEventListener("click", onNext);
       root.removeEventListener("focusin", onFocus);
@@ -234,7 +258,7 @@ export async function mountScenes(): Promise<Cleanup> {
         f.style.removeProperty("transform");
         f.style.removeProperty("--tilt");
       });
-      imgs.forEach((img) => img?.style.removeProperty("transform"));
+      imgs.flat().forEach((img) => img.style.removeProperty("transform"));
       items.forEach((s) => {
         s.removeAttribute("data-on");
         s.removeAttribute("data-off");
@@ -247,15 +271,20 @@ export async function mountScenes(): Promise<Cleanup> {
 
   const mm = gsap.matchMedia();
   mm.add(
-    { motion: "(prefers-reduced-motion: no-preference)", wide: "(min-width: 768px)", stage: "(min-width: 1024px) and (min-height: 640px)" },
+    {
+      motion: "(prefers-reduced-motion: no-preference)",
+      wide: "(min-width: 768px)",
+      stage: "(min-width: 1024px) and (min-height: 640px)",
+      story: "(min-height: 520px)",
+    },
     (ctx) => {
-    const { motion, wide, stage } = ctx.conditions as { motion: boolean; wide: boolean; stage: boolean };
+    const { motion, wide, stage, story } = ctx.conditions as { motion: boolean; wide: boolean; stage: boolean; story: boolean };
     if (!motion) return;
     html.classList.add("gsap");
     const undo: Cleanup[] = [() => html.classList.remove("gsap")];
 
     // The pinned home scenes run their own stories where the CSS pins them; the 3D set drifts elsewhere.
-    if (stage) for (const root of scenes("cine")) undo.push(cineScene(root));
+    if (story && html.classList.contains("story")) for (const root of scenes("cine")) undo.push(cineScene(root));
     if (stage) for (const root of scenes("genset")) undo.push(gensetScene(root));
     for (const hero of [...scenes("hero"), ...(stage ? [] : scenes("genset"))]) {
       const part = (name: string) => hero.querySelector<HTMLElement>(`[data-part="${name}"]`);
