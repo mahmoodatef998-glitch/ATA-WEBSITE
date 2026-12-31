@@ -474,12 +474,17 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 .toc a[aria-current] { color: var(--color-primary); }
 
 /* ----------------------------------------------------------- 3D hero (home) */
-/* src/components/home/GensetHero.tsx (home "Generator solutions"). Static by default: the poster on its navy board, the model card, and the
+/* src/components/home/GensetHero.tsx (home "Generator solutions"). Static by default: the poster on its light blueprint board (navy in dark mode), the model card, and the
    part captions as a row of cards; with html.motion a button can play the assembly in 3D. On screens at least
    1024 × 640 the CSS gives the hero its scroll track and pins the stage from the first paint, so the page never
    moves when GSAP and Three.js arrive (scene "genset"); the canvas then fades in over the poster (.g3d-live). */
 .g3d-board {
   position: relative; aspect-ratio: 5 / 4; overflow: hidden; border-radius: 1.75rem;
+  /* Light blueprint paper: white at the set, the logo's sky blue towards the edges. */
+  background: radial-gradient(120% 95% at 50% 36%, #ffffff 0%, #f2f8fd 48%, #dcecf8 100%);
+  box-shadow: 0 40px 80px -56px rgb(11 37 69 / 0.45), inset 0 0 0 1px rgb(20 86 168 / 0.12);
+}
+.dark .g3d-board {
   background: radial-gradient(120% 95% at 50% 36%, #17406f 0%, var(--color-brand-900) 52%, #061630 100%);
   box-shadow: 0 44px 90px -52px rgb(11 37 69 / 0.8), inset 0 0 0 1px rgb(255 255 255 / 0.07);
 }
@@ -493,15 +498,19 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 /* The part tag: its tip (::after) points at the part; --tip moves it when the tag is kept inside the board. */
 .g3d-tag {
   margin: -2.75rem 0 0 -1rem; padding: 0.3rem 0.75rem; border-radius: 9999px;
-  font-size: 0.8125rem; font-weight: 600; color: #fff;
-  background: rgb(8 26 52 / 0.78); border: 1px solid rgb(147 193 240 / 0.5); backdrop-filter: blur(6px);
+  font-size: 0.8125rem; font-weight: 600; color: var(--color-brand-900);
+  background: rgb(255 255 255 / 0.88); border: 1px solid rgb(20 86 168 / 0.28); backdrop-filter: blur(6px);
+  box-shadow: 0 8px 20px -12px rgb(11 37 69 / 0.4);
   transition: opacity 300ms var(--ease-out);
 }
-.g3d-tag::after { content: ""; position: absolute; left: calc(1rem + var(--tip, 0px)); top: 100%; width: 1px; height: 1.4rem; background: var(--color-brand-300); }
+.g3d-tag::after { content: ""; position: absolute; left: calc(1rem + var(--tip, 0px)); top: 100%; width: 1px; height: 1.4rem; background: var(--color-brand-500); }
 .g3d-dim {
   padding: 0.3rem 0.5rem; border-radius: 0.4rem; font: 600 0.8125rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  color: #dbe9fb; background: rgb(8 26 52 / 0.82); border: 1px solid rgb(147 193 240 / 0.4);
+  color: var(--color-brand-900); background: rgb(255 255 255 / 0.9); border: 1px solid rgb(59 143 224 / 0.45);
 }
+.dark .g3d-tag { color: #fff; background: rgb(8 26 52 / 0.78); border-color: rgb(147 193 240 / 0.5); box-shadow: none; }
+.dark .g3d-tag::after { background: var(--color-brand-300); }
+.dark .g3d-dim { color: #dbe9fb; background: rgb(8 26 52 / 0.82); border-color: rgb(147 193 240 / 0.4); }
 .g3d-note { margin-top: 0.6rem; text-align: end; font-size: 0.6875rem; letter-spacing: 0.02em; color: var(--color-muted); }
 
 /* 3D viewer (model pages): src/components/gensets/ModelVisual.tsx + three/genset-viewer.ts. The photo fills the
@@ -518,7 +527,7 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 .g3v-load {
   display: inline-flex; min-height: 2.5rem; align-items: center; gap: 0.45rem; padding: 0 0.95rem; border-radius: 9999px;
   font-size: 0.8125rem; font-weight: 700; color: #0b1a2c; background: var(--color-accent);
-  box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.6); transition: transform 200ms var(--ease-out);
+  box-shadow: 0 10px 24px -12px rgb(11 37 69 / 0.45); transition: transform 200ms var(--ease-out);
 }
 .g3v-load[hidden] { display: none; }
 .g3v-load:hover { transform: translateY(-1px); }
@@ -526,18 +535,22 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 .g3v-hint, .g3v-turns { display: none; }
 .g3d-live .g3v-hint {
   display: inline-block; padding: 0.3rem 0.6rem; border-radius: 9999px; font-size: 0.6875rem; font-weight: 600;
-  color: #dbe9fb; background: rgb(8 26 52 / 0.7); border: 1px solid rgb(147 193 240 / 0.35);
+  color: var(--color-brand-900); background: rgb(255 255 255 / 0.85); border: 1px solid rgb(20 86 168 / 0.25);
 }
+.dark .g3d-live .g3v-hint { color: #dbe9fb; background: rgb(8 26 52 / 0.7); border-color: rgb(147 193 240 / 0.35); }
 .g3d-live .g3v-turns { display: inline-flex; gap: 0.35rem; margin-inline-start: auto; }
 .g3v-turns button {
   display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 9999px; font-size: 1.25rem; line-height: 1;
-  color: #fff; background: rgb(8 26 52 / 0.72); border: 1px solid rgb(147 193 240 / 0.4);
+  color: var(--color-brand-900); background: rgb(255 255 255 / 0.88); border: 1px solid rgb(20 86 168 / 0.28);
 }
-.g3v-turns button:hover { background: rgb(8 26 52 / 0.92); }
+.g3v-turns button:hover { background: #fff; border-color: var(--color-primary); }
+.dark .g3v-turns button { color: #fff; background: rgb(8 26 52 / 0.72); border-color: rgb(147 193 240 / 0.4); }
+.dark .g3v-turns button:hover { background: rgb(8 26 52 / 0.92); }
 .g3v-note {
   position: absolute; top: 0.5rem; inset-inline-end: 0.5rem; padding: 0.15rem 0.4rem; border-radius: 0.25rem;
-  font-size: 0.625rem; color: #fff; background: rgb(8 26 52 / 0.6);
+  font-size: 0.625rem; color: var(--color-brand-900); background: rgb(255 255 255 / 0.78);
 }
+.dark .g3v-note { color: #fff; background: rgb(8 26 52 / 0.6); }
 
 /* "Watch it assemble in 3D": small screens only, and only with motion allowed. */
 .g3d-play { display: none; }
@@ -545,11 +558,12 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
   position: absolute; inset-inline-start: 0.9rem; bottom: 0.9rem; display: inline-flex; align-items: center; gap: 0.55rem;
   min-height: 2.75rem; padding: 0.4rem 1rem 0.4rem 0.45rem; border-radius: 9999px;
   font-size: 0.875rem; font-weight: 700; color: var(--color-brand-900); background: var(--color-volt-400);
-  box-shadow: 0 14px 30px -14px rgb(0 0 0 / 0.6); transition: opacity 300ms var(--ease-out), scale 200ms var(--ease-out);
+  box-shadow: 0 14px 30px -14px rgb(11 37 69 / 0.45); transition: opacity 300ms var(--ease-out), scale 200ms var(--ease-out);
 }
 [dir="rtl"] .motion .g3d-play { padding: 0.4rem 0.45rem 0.4rem 1rem; }
 .motion .g3d-play:active { scale: 0.97; }
-.motion .g3d-play:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.motion .g3d-play:focus-visible { outline: 3px solid var(--color-brand-900); outline-offset: 2px; }
+.dark .motion .g3d-play:focus-visible { outline-color: #fff; }
 .motion .g3d-play[data-playing] { opacity: 0; pointer-events: none; }
 .motion .g3d-play[data-busy] { opacity: 0.75; cursor: progress; }
 .g3d-play-icon { position: relative; width: 1.9rem; height: 1.9rem; flex: none; border-radius: 9999px; background: var(--color-brand-900); }

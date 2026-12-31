@@ -32,7 +32,8 @@
   for scroll scenes in src/components/motion/scenes.ts. No Motion/Framer, Lenis or other animation libraries.
 - 3D: Three.js (owner-approved) only for the parametric genset in src/components/three/ (built in code from
   range-data dimensions, no 3D model files). Same loading rule as GSAP: dynamic import after first paint, never
-  in first-load JS; a static poster stays the fallback for small screens, reduced motion and no WebGL. The poster
+  in first-load JS; a static poster stays the fallback for small screens, reduced motion and no WebGL. The board is
+  light blueprint paper (navy in dark mode); the scene's lines are brand blue #3B8FE0 so they read on both. The poster
   (public/images/hero/genset-3d.webp) is a transparent render of the scene itself (ATA-C150, progress 0.86, 5:4):
   re-render it when the scene's look changes. On mobile the hero text must stay the LCP element.
   Model pages: ModelVisual + ViewerBoot (src/components/gensets/) put the same set at the model's canopy size in a
