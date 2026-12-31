@@ -18,7 +18,7 @@ describe("spark hero drawing", () => {
           expect(it.d).not.toMatch(/NaN|Infinity/);
           expect(it.c.length).toBeGreaterThan(0);
         }
-        for (const m of fr.marks) expect(m.every(Number.isFinite)).toBe(true);
+        for (const m of fr.marks) if (m) expect(m.every(Number.isFinite)).toBe(true); // null: behind the camera
       }
   });
 
