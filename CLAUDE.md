@@ -47,11 +47,14 @@
   story's single-line diagram, ↓ / ↑ step it) while a 3D blueprint drawing follows: src/components/spark/ is a small
   SVG projector (no WebGL, no model files) built from the ATA-C150's range-data canopy size; its first frame is in the
   HTML so the copy stays the LCP element. Each scene change is a beam sweeping down the stage: the new scene drops in
-  above it, the old one sinks below (scenes.ts, a paced playhead, about 0.8 s a scene). Copy is short (a headline and
-  one line) and never sits on the drawing or the photo: wide screens put it in the stage's open top corner (one
-  drawing across the whole stage, story.ts FRAME, covered in CSS; the set steps out of scene 4's close view; scene 5's
-  links stack), small screens end the drawing above the tallest copy (--sk-art-h, set without layout shift). Check
-  both with a render at several sizes after any camera or copy change. The rail runs down the screen's inline edge.
+  above it, the old one sinks below (scenes.ts, a paced playhead, about 0.45 s a scene; past the settle point it heads
+  for the next scene at once). Most visitors are on phones: one short swipe = one scene (450svh story on small
+  screens, 70svh a step). Copy is short (a headline and one line) and never sits on the drawing or the photo: wide
+  screens put it in the stage's open top corner (one drawing across the whole stage, story.ts FRAME, covered in CSS;
+  the set steps out of scene 4's close view; scene 5's links stack); small screens fit each scene's drawing (and the
+  photo) to the room between the note and that scene's copy (scenes.ts measure/subject, eased in at takeover; the
+  .sk-fade moves by transform, --sk-art-h is the tallest copy's room), all without layout shift. Dimension labels are
+  LTR on both locales. Check both with a render at several phone sizes, EN and AR, after any camera or copy change. The rail runs down the screen's inline edge.
   A last beat after scene 5 wipes in (top to bottom, led by the beam)
   public/images/hero/site-real.webp, an AI photo of the finished site made from a render of the last frame in FRAME
   (no real project; loaded by the script only, never in first load; mirrored for Arabic), then a slow CSS push-in. The
