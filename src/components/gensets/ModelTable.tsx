@@ -12,7 +12,9 @@ export function ModelTable({ locale: l, models, caption, id = "models" }: { loca
       <p className="mt-2 text-sm text-muted">
         {t(l, "Ratings at 0.8 pf; 400/230 V, 50 Hz unless marked 60 Hz. Fuel at 100% of prime.", "القدرات عند معامل قدرة 0.8؛ 400/230 فولت و50 هرتز ما لم يُذكر 60 هرتز. الوقود عند 100% من القدرة الأساسية.")}
       </p>
-      <div tabIndex={0} role="region" aria-label={caption} className="mt-4 overflow-x-auto rounded-card border border-border focus-visible:outline-2 focus-visible:outline-brand-500">
+      {/* relative: the sr-only datasheet labels are absolutely positioned; without a positioned scroller they escape
+          it and widen the page on phones (the browser then zooms the whole page out). */}
+      <div tabIndex={0} role="region" aria-label={caption} className="relative mt-4 overflow-x-auto rounded-card border border-border focus-visible:outline-2 focus-visible:outline-brand-500">
         <table className="w-full min-w-[40rem] border-collapse text-start text-sm">
           <thead>
             <tr className="border-b border-border bg-surface">

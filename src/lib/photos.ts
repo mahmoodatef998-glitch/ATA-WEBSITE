@@ -1,6 +1,6 @@
 import type { Locale } from "@/i18n/routing";
 import type { EngineFamily, Genset } from "@/content/gensets/types";
-import { ENGINE_FAMILIES, GENERATORS_PATH } from "@/lib/gensets";
+import { ENGINE_FAMILIES } from "@/lib/gensets";
 
 /*
  * Product images (public/images/products/): the owner's own renders, re-branded ATA, approved for this site.
@@ -34,9 +34,8 @@ const PANELS: Record<string, Photo> = {
   "capacitor-banks-apfc": wide("panel-capacitor", "Automatic power factor correction (APFC) capacitor bank", "بنك مكثفات لتصحيح معامل القدرة تلقائياً (APFC)"),
 };
 
+// The generator hub and engine-family heroes show the range in 3D instead (RangeVisual, TopicView `visual`).
 const BY_PATH: Record<string, Photo> = {
-  [GENERATORS_PATH]: wide("genset-canopy", "ATA diesel generating set in a sound-attenuated canopy", "مجموعة توليد ديزل من ATA داخل كابينة عازلة للصوت"),
-  ...Object.fromEntries(ENGINE_FAMILIES.map((f) => [`${GENERATORS_PATH}/${f.key}`, canopy(f.key)])),
   "/switchgear": PANELS.mdb,
   ...Object.fromEntries(Object.entries(PANELS).map(([slug, p]) => [`/switchgear/${slug}`, p])),
 };

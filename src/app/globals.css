@@ -24,7 +24,7 @@
   --color-brand-300: #93c1f0;
   --color-brand-100: #e6f0fb;
   --color-volt-400: #f5c518;
-  --color-volt-600: #8a6a00; /* text on light backgrounds: 5:1 on white */
+  --color-volt-600: #7a5d00; /* text on light backgrounds: 6:1 on white, 5.4:1 on its own 20% tint */
   /* The logo's own colours (public/brand/logo.svg): light and current only (glows, lines, the hero's spark), never text. */
   --color-sky-300: #82d2e9;
   --color-spark-400: #f9ed1e;

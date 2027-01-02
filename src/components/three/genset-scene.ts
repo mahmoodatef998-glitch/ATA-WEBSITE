@@ -91,7 +91,9 @@ const C = {
   heat: 0x6e5a4d,
   rubber: 0x15181c,
   alt: 0x2d3746,
-  line: 0x93c1f0,
+  // Blueprint lines (dimensions, outline, scale figure, floor grid): the brand mid-blue reads on the light board and
+  // on the navy one (dark mode) alike.
+  line: 0x3b8fe0,
 };
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -642,7 +644,8 @@ export function createGensetScene(opts: SceneOptions) {
   pmrem.dispose();
 
   const camera = new PerspectiveCamera(30, 1, 0.05, 400);
-  scene.add(new HemisphereLight(0xdfe9f7, 0x0b1f3d, 0.7));
+  // The floor bounce is a pale steel blue: the board is light, so the set's underside should not go black.
+  scene.add(new HemisphereLight(0xdfe9f7, 0x7d93ae, 0.7));
   const key = new DirectionalLight(0xffffff, 2.4);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
@@ -668,9 +671,9 @@ export function createGensetScene(opts: SceneOptions) {
   ground.add(shadowPlane);
   const gridTex = canvasTexture(1024, 1024, (g) => {
     const grad = g.createRadialGradient(512, 512, 40, 512, 512, 512);
-    grad.addColorStop(0, "rgba(147,193,240,0.55)");
-    grad.addColorStop(0.7, "rgba(147,193,240,0.12)");
-    grad.addColorStop(1, "rgba(147,193,240,0)");
+    grad.addColorStop(0, "rgba(59,143,224,0.5)");
+    grad.addColorStop(0.7, "rgba(59,143,224,0.12)");
+    grad.addColorStop(1, "rgba(59,143,224,0)");
     g.strokeStyle = grad;
     g.lineWidth = 2;
     for (let i = 0; i <= 32; i++) {

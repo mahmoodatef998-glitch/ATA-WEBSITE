@@ -474,12 +474,17 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 .toc a[aria-current] { color: var(--color-primary); }
 
 /* ----------------------------------------------------------- 3D hero (home) */
-/* src/components/home/GensetHero.tsx (home "Generator solutions"). Static by default: the poster on its navy board, the model card, and the
+/* src/components/home/GensetHero.tsx (home "Generator solutions"). Static by default: the poster on its light blueprint board (navy in dark mode), the model card, and the
    part captions as a row of cards; with html.motion a button can play the assembly in 3D. On screens at least
    1024 × 640 the CSS gives the hero its scroll track and pins the stage from the first paint, so the page never
    moves when GSAP and Three.js arrive (scene "genset"); the canvas then fades in over the poster (.g3d-live). */
 .g3d-board {
   position: relative; aspect-ratio: 5 / 4; overflow: hidden; border-radius: 1.75rem;
+  /* Light blueprint paper: white at the set, the logo's sky blue towards the edges. */
+  background: radial-gradient(120% 95% at 50% 36%, #ffffff 0%, #f2f8fd 48%, #dcecf8 100%);
+  box-shadow: 0 40px 80px -56px rgb(11 37 69 / 0.45), inset 0 0 0 1px rgb(20 86 168 / 0.12);
+}
+.dark .g3d-board {
   background: radial-gradient(120% 95% at 50% 36%, #17406f 0%, var(--color-brand-900) 52%, #061630 100%);
   box-shadow: 0 44px 90px -52px rgb(11 37 69 / 0.8), inset 0 0 0 1px rgb(255 255 255 / 0.07);
 }
@@ -493,15 +498,19 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 /* The part tag: its tip (::after) points at the part; --tip moves it when the tag is kept inside the board. */
 .g3d-tag {
   margin: -2.75rem 0 0 -1rem; padding: 0.3rem 0.75rem; border-radius: 9999px;
-  font-size: 0.8125rem; font-weight: 600; color: #fff;
-  background: rgb(8 26 52 / 0.78); border: 1px solid rgb(147 193 240 / 0.5); backdrop-filter: blur(6px);
+  font-size: 0.8125rem; font-weight: 600; color: var(--color-brand-900);
+  background: rgb(255 255 255 / 0.88); border: 1px solid rgb(20 86 168 / 0.28); backdrop-filter: blur(6px);
+  box-shadow: 0 8px 20px -12px rgb(11 37 69 / 0.4);
   transition: opacity 300ms var(--ease-out);
 }
-.g3d-tag::after { content: ""; position: absolute; left: calc(1rem + var(--tip, 0px)); top: 100%; width: 1px; height: 1.4rem; background: var(--color-brand-300); }
+.g3d-tag::after { content: ""; position: absolute; left: calc(1rem + var(--tip, 0px)); top: 100%; width: 1px; height: 1.4rem; background: var(--color-brand-500); }
 .g3d-dim {
   padding: 0.3rem 0.5rem; border-radius: 0.4rem; font: 600 0.8125rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  color: #dbe9fb; background: rgb(8 26 52 / 0.82); border: 1px solid rgb(147 193 240 / 0.4);
+  color: var(--color-brand-900); background: rgb(255 255 255 / 0.9); border: 1px solid rgb(59 143 224 / 0.45);
 }
+.dark .g3d-tag { color: #fff; background: rgb(8 26 52 / 0.78); border-color: rgb(147 193 240 / 0.5); box-shadow: none; }
+.dark .g3d-tag::after { background: var(--color-brand-300); }
+.dark .g3d-dim { color: #dbe9fb; background: rgb(8 26 52 / 0.82); border-color: rgb(147 193 240 / 0.4); }
 .g3d-note { margin-top: 0.6rem; text-align: end; font-size: 0.6875rem; letter-spacing: 0.02em; color: var(--color-muted); }
 
 /* 3D viewer (model pages): src/components/gensets/ModelVisual.tsx + three/genset-viewer.ts. The photo fills the
@@ -518,7 +527,7 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 .g3v-load {
   display: inline-flex; min-height: 2.5rem; align-items: center; gap: 0.45rem; padding: 0 0.95rem; border-radius: 9999px;
   font-size: 0.8125rem; font-weight: 700; color: #0b1a2c; background: var(--color-accent);
-  box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.6); transition: transform 200ms var(--ease-out);
+  box-shadow: 0 10px 24px -12px rgb(11 37 69 / 0.45); transition: transform 200ms var(--ease-out);
 }
 .g3v-load[hidden] { display: none; }
 .g3v-load:hover { transform: translateY(-1px); }
@@ -526,18 +535,34 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 .g3v-hint, .g3v-turns { display: none; }
 .g3d-live .g3v-hint {
   display: inline-block; padding: 0.3rem 0.6rem; border-radius: 9999px; font-size: 0.6875rem; font-weight: 600;
-  color: #dbe9fb; background: rgb(8 26 52 / 0.7); border: 1px solid rgb(147 193 240 / 0.35);
+  color: var(--color-brand-900); background: rgb(255 255 255 / 0.85); border: 1px solid rgb(20 86 168 / 0.25);
 }
+.dark .g3d-live .g3v-hint { color: #dbe9fb; background: rgb(8 26 52 / 0.7); border-color: rgb(147 193 240 / 0.35); }
 .g3d-live .g3v-turns { display: inline-flex; gap: 0.35rem; margin-inline-start: auto; }
 .g3v-turns button {
   display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 9999px; font-size: 1.25rem; line-height: 1;
-  color: #fff; background: rgb(8 26 52 / 0.72); border: 1px solid rgb(147 193 240 / 0.4);
+  color: var(--color-brand-900); background: rgb(255 255 255 / 0.88); border: 1px solid rgb(20 86 168 / 0.28);
 }
-.g3v-turns button:hover { background: rgb(8 26 52 / 0.92); }
+.g3v-turns button:hover { background: #fff; border-color: var(--color-primary); }
+.dark .g3v-turns button { color: #fff; background: rgb(8 26 52 / 0.72); border-color: rgb(147 193 240 / 0.4); }
+.dark .g3v-turns button:hover { background: rgb(8 26 52 / 0.92); }
 .g3v-note {
   position: absolute; top: 0.5rem; inset-inline-end: 0.5rem; padding: 0.15rem 0.4rem; border-radius: 0.25rem;
-  font-size: 0.625rem; color: #fff; background: rgb(8 26 52 / 0.6);
+  font-size: 0.625rem; color: var(--color-brand-900); background: rgb(255 255 255 / 0.78);
 }
+.dark .g3v-note { color: #fff; background: rgb(8 26 52 / 0.6); }
+
+/* Range explorer (generator hub and engine-family heroes): src/components/gensets/RangeVisual.tsx. The 3D board, then
+   the card of the set on show. Phones cap the board so the intro stays the page's largest paint (LCP). */
+.g3x { width: 100%; }
+.g3x .g3v-board { width: min(100%, 16rem); margin-inline: auto; }
+@media (min-width: 640px) { .g3x .g3v-board { width: 100%; } }
+.g3x-card {
+  margin-top: 0.85rem; padding: 0.9rem 1rem 1rem; border: 1px solid var(--color-border); border-radius: 1rem;
+  background: var(--color-elevated); box-shadow: 0 24px 60px -44px rgb(11 37 69 / 0.5);
+}
+.g3x-specs { margin-top: 0.6rem; font-size: 0.8125rem; }
+.g3x-specs > div { padding-block: 0.32rem; }
 
 /* "Watch it assemble in 3D": small screens only, and only with motion allowed. */
 .g3d-play { display: none; }
@@ -545,11 +570,12 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
   position: absolute; inset-inline-start: 0.9rem; bottom: 0.9rem; display: inline-flex; align-items: center; gap: 0.55rem;
   min-height: 2.75rem; padding: 0.4rem 1rem 0.4rem 0.45rem; border-radius: 9999px;
   font-size: 0.875rem; font-weight: 700; color: var(--color-brand-900); background: var(--color-volt-400);
-  box-shadow: 0 14px 30px -14px rgb(0 0 0 / 0.6); transition: opacity 300ms var(--ease-out), scale 200ms var(--ease-out);
+  box-shadow: 0 14px 30px -14px rgb(11 37 69 / 0.45); transition: opacity 300ms var(--ease-out), scale 200ms var(--ease-out);
 }
 [dir="rtl"] .motion .g3d-play { padding: 0.4rem 0.45rem 0.4rem 1rem; }
 .motion .g3d-play:active { scale: 0.97; }
-.motion .g3d-play:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.motion .g3d-play:focus-visible { outline: 3px solid var(--color-brand-900); outline-offset: 2px; }
+.dark .motion .g3d-play:focus-visible { outline-color: #fff; }
 .motion .g3d-play[data-playing] { opacity: 0; pointer-events: none; }
 .motion .g3d-play[data-busy] { opacity: 0.75; cursor: progress; }
 .g3d-play-icon { position: relative; width: 1.9rem; height: 1.9rem; flex: none; border-radius: 9999px; background: var(--color-brand-900); }
@@ -744,6 +770,11 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 .sk-spark { display: none; }
 .sk-spark.on { display: inline; }
 .sk-core { fill: #fffbe0; stroke: var(--sk-volt); stroke-width: 2; }
+/* The real site (the last beat): wiped in by scenes.ts, then alive: a slow push-in while it stays on screen. */
+.sk-scan { opacity: 0; transition: opacity 250ms; }
+.sk-real image { transform-box: fill-box; transform-origin: 62% 56%; }
+.sk[data-real] .sk-real image { animation: sk-live 26s ease-in-out infinite alternate; }
+@keyframes sk-live { from { transform: scale(1); } to { transform: scale(1.05) translate(-0.5%, -0.4%); } }
 
 /* Copy. */
 .sk-kicker { display: flex; align-items: center; gap: 0.55rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: var(--sk-blue); }
@@ -787,7 +818,8 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
    The scroll (scene "spark", scenes.ts) runs the drawing, the rail and the copy; before it loads, scene 1 shows
    complete, so nothing jumps when it takes over. */
 @media (min-height: 520px) {
-  .story .sk { height: 520vh; height: 520svh; }
+  /* Five scenes and a last beat (the real site): six screens of scroll after the first. */
+  .story .sk { height: 620vh; height: 620svh; }
   /* clip, not hidden: no scroll area, so a station's flash at the screen edge never shifts the stage. */
   .story .sk-stage { position: sticky; top: 0; display: block; height: 100vh; height: 100svh; overflow: hidden; overflow: clip; padding: 0; }
   .story .sk-art { position: absolute; z-index: 1; width: auto; max-width: none; aspect-ratio: auto; margin: 0; }
@@ -832,7 +864,7 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
   .sk-node::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid var(--sk-volt); opacity: 0; pointer-events: none; }
   .sk-rail a[data-lit] .sk-node::after { animation: sk-zap 700ms var(--ease-out); }
   .sk-rail a:hover .sk-node { border-color: var(--sk-blue); }
-  .sk-node-t { text-shadow: 0 0 6px var(--sk-bg), 0 0 2px var(--sk-bg); position: absolute; top: 50%; inset-inline-start: calc(100% + 0.7rem); translate: 0 -50%; display: flex; gap: 0.45rem; white-space: nowrap; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-muted); }
+  .sk-node-t { text-shadow: 0 0 8px var(--sk-bg), 0 0 3px var(--sk-bg), 0 0 1px var(--sk-bg); position: absolute; top: 50%; inset-inline-start: calc(100% + 0.7rem); translate: 0 -50%; display: flex; gap: 0.45rem; white-space: nowrap; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-muted); }
   .sk-node-t:lang(ar) { font-size: 0.8125rem; letter-spacing: 0; }
   .sk-node-n { color: var(--sk-blue); font-variant-numeric: tabular-nums; }
   .sk-rail a[aria-current] .sk-node-t { color: var(--sk-ink); }
@@ -847,17 +879,23 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 @keyframes sk-cue { from { translate: 0 -100%; } to { translate: 0 100%; } }
 @keyframes sk-zap { 0% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.9; } }
 
-/* Wide screens: copy at the inline start, the rail beside it, the drawing filling the rest. */
+/* Wide screens: one drawing across the whole stage, the copy over its inline start (a soft paper wash keeps it
+   legible), the rail beside the copy. The drawing's box covers the stage with story.ts FRAME (1800 × 1012.5 view
+   units, its centre at 384 / 509.65, mirrored for Arabic), so the photo of the real site lines up with it. */
 @media (min-width: 1024px) and (min-height: 520px) {
-  .story .sk { --sk-col: min(34rem, 38%); }
+  .story .sk { --sk-col: min(34rem, 38%); --sk-u: max(calc(100vw / 1800), calc(100svh / 1012.5)); }
   /* Centred by flex, not by a translate (GSAP owns the copy's transform). */
   .story .sk-scene .sk-copy { top: 4.5rem; bottom: 4rem; inset-inline-start: var(--sk-side); width: var(--sk-col); display: flex; flex-direction: column; justify-content: center; }
   .story .sk-rail { top: 8rem; bottom: 5.5rem; inset-inline-start: calc(var(--sk-side) + var(--sk-col) + 2rem); }
-  .story .sk-art { top: 4rem; bottom: 0.5rem; inset-inline-start: calc(var(--sk-side) + var(--sk-col) + 4.5rem); inset-inline-end: 0; }
-  /* The drawing stops at the rail, fading in from it, so it never runs under the copy. */
-  .story .sk-art { -webkit-mask-image: linear-gradient(90deg, transparent, #000 5rem); mask-image: linear-gradient(90deg, transparent, #000 5rem); }
-  .story[dir="rtl"] .sk-art { -webkit-mask-image: linear-gradient(270deg, transparent, #000 5rem); mask-image: linear-gradient(270deg, transparent, #000 5rem); }
-  .story .sk-model { bottom: 1.5rem; inset-inline-start: 2rem; }
+  .story .sk-art { top: calc(50% - var(--sk-u) * 509.65); left: calc(50% - var(--sk-u) * 384); width: calc(var(--sk-u) * 1200); height: calc(var(--sk-u) * 1000); }
+  .story[dir="rtl"] .sk-art { left: calc(50% - var(--sk-u) * 816); }
+  .story .sk-stage::before {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--sk-bg) 94%, transparent) calc(var(--sk-side) + var(--sk-col) * 0.7), color-mix(in srgb, var(--sk-bg) 0%, transparent) calc(var(--sk-side) + var(--sk-col) + 10rem));
+  }
+  .story[dir="rtl"] .sk-stage::before { background: linear-gradient(270deg, color-mix(in srgb, var(--sk-bg) 94%, transparent) calc(var(--sk-side) + var(--sk-col) * 0.7), color-mix(in srgb, var(--sk-bg) 0%, transparent) calc(var(--sk-side) + var(--sk-col) + 10rem)); }
+  /* Under the set, at the foot of the stage (in the drawing box's own coordinates). */
+  .story .sk-model { top: calc(50svh + var(--sk-u) * 509.65 - 3rem); bottom: auto; inset-inline-start: auto; left: calc(var(--sk-u) * 600); right: auto; translate: -50% 0; white-space: nowrap; }
   .story .sk-cue { bottom: 1.6rem; inset-inline-start: var(--sk-side); }
   .story .sk-note { bottom: 1.25rem; inset-inline-end: var(--sk-side); }
   .story .sk-head { font-size: clamp(2.8rem, min(4.4vw, 9svh), 5rem); }
@@ -894,7 +932,7 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
   .story .sk-node .sk-sym { width: 1.05rem; height: 1.05rem; }
   .story .sk-node-t, .story .sk-cue { display: none; }
   .story .sk-note { top: 4.5rem; inset-inline-start: var(--sk-edge-x); }
-  .story .sk-title { margin-top: 0.7rem; }
+  .story .sk-title { margin-top: 0.7rem; padding-inline-end: 2.75rem; } /* clear of the rail's last node */
   .story .sk-seo { margin-bottom: 0.5rem; font-size: 0.875rem; }
   .story .sk-head { font-size: clamp(2rem, min(9.2vw, 5.6svh), 3.3rem); }
   .story .sk-sub { margin-top: 0.6rem; font-size: 1.0625rem; }

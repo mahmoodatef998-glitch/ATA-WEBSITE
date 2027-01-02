@@ -35,3 +35,8 @@ export function heroModels(): HeroModel[] {
       noise: g.noiseDb,
     }));
 }
+
+/** The set a range opens on (generator hub and engine-family heroes): the one nearest 150 kVA prime. */
+export function rangeDefault(models: HeroModel[]): HeroModel | undefined {
+  return models.reduce<HeroModel | undefined>((a, b) => (!a || Math.abs(b.prime - 150) < Math.abs(a.prime - 150) ? b : a), undefined);
+}

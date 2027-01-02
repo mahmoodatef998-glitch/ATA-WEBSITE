@@ -6,6 +6,7 @@ import { assertLocale, metaFor } from "@/lib/meta";
 import { renderHub } from "@/lib/topic-pages";
 import { GeneratorForm } from "@/components/tools/GeneratorForm";
 import { GensetFinder, type FinderRow, type FinderText } from "@/components/gensets/GensetFinder";
+import { RangeVisual } from "@/components/gensets/RangeVisual";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { ENGINE_FAMILIES, GENERATORS_PATH, finderRows } from "@/lib/gensets";
@@ -75,5 +76,5 @@ export default async function GeneratorsPage({ params }: P) {
       </section>
     </>
   );
-  return renderHub(locale, familyByKey("generators"), slot);
+  return renderHub(locale, familyByKey("generators"), slot, <RangeVisual locale={locale} />);
 }
