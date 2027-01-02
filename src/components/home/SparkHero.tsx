@@ -175,7 +175,7 @@ export function SparkHero({ locale, h1, intro, cta }: { locale: Locale; h1: stri
                   {labels.map((t, i) => {
                     const m = first.marks[i];
                     return (
-                      <text key={t + i} x={m?.[0] ?? 0} y={m?.[1] ?? 0} textAnchor={i === 0 ? "middle" : rtl ? "end" : "start"}>
+                      <text key={t + i} x={m?.[0] ?? 0} y={m?.[1] ?? 0} textAnchor={i === 0 ? "middle" : "start"} direction="ltr">
                         {t}
                       </text>
                     );
@@ -213,6 +213,8 @@ export function SparkHero({ locale, h1, intro, cta }: { locale: Locale; h1: stri
             <span dir="ltr">{g?.code ?? "ATA-C150"}</span> · {x.model}
           </p>
         </div>
+        {/* Small screens: the paper fades in under each scene's drawing, just above its copy (scenes.ts moves it). */}
+        <span className="sk-fade" aria-hidden="true" />
 
         {scenes.map((s, i) => {
           const n = i + 1;

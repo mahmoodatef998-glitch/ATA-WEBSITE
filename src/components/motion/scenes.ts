@@ -198,6 +198,9 @@ export async function mountScenes(): Promise<Cleanup> {
     const next = root.querySelector<HTMLAnchorElement>("[data-sk-next]");
     // The last beat, after the last scene: the drawing turns into the working site (a photo made from that frame).
     const photo = svg.querySelector<SVGImageElement>(".sk-real image");
+    const feather = svg.querySelector<SVGGElement>(".sk-feather");
+    const fade = root.querySelector<HTMLElement>(".sk-fade");
+    const note = root.querySelector<HTMLElement>(".sk-note");
     const wipe = svg.querySelector<SVGLinearGradientElement>("#sk-rv");
     let fetched = false; // the photo is fetched once the story nears its end, never for a visitor who leaves early
     const segs = n; // scenes 1 … n at 0 … n − 1, the real site at n
@@ -206,6 +209,17 @@ export async function mountScenes(): Promise<Cleanup> {
     /** The stage in the drawing's units (measure): its top and foot (small screens: the drawing's foot), its sides. */
     const geo: Record<"y0" | "y1" | "x0" | "x1" | "px", number> = { y0: 0, y1: VIEW.h, x0: 0, x1: VIEW.w, px: 1 };
     const state = { p: 0 };
+    // Small screens (phones first): each scene's drawing is scaled and moved, in its own units, so its subject fills
+    // the room between the header and that scene's copy; the fade under it starts at that copy. Wide screens: none.
+    type Fit = { f: number; x: number; y: number };
+    const ID: Fit = { f: 1, x: 0, y: 0 };
+    let fits: Fit[] = [];
+    let foots: number[] = [];
+    let fadeAt = 0; // where the fade turns solid before the script moves it (stage px)
+    // 0 → 1 as the script takes over the first frame: the framing eases in from where the first frame was drawn.
+    const intro = { k: 0 };
+    let start: Fit = ID;
+    let measured = false;
     let railH = 0;
     let drawn = -1;
     let leftAt = -1;
@@ -214,6 +228,44 @@ export async function mountScenes(): Promise<Cleanup> {
     let lit = -1;
     let raf = 0;
     const smooth = (v: number) => v * v * (3 - 2 * v);
+    const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+    const fitMix = (a: Fit, b: Fit, k: number): Fit => ({ f: lerp(a.f, b.f, k), x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) });
+    const fitOf = (i: number) => fitMix(start, fits[i] ?? ID, intro.k);
+    const tf = (t: Fit, dy = 0) => `translate(${t.x.toFixed(1)} ${(t.y + dy).toFixed(1)}) scale(${t.f.toFixed(4)})`;
+    /** The subject of a frame, in the drawing's units: its solids and dimensions in view (no grid, no cables). */
+    const SOLID = /^(?:[bckms]\d|dim\b)/;
+    const M = 120; // what may stand a little past the frame (an open door, a lifted roof)
+    const subject = (fr: Frame) => {
+      let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+      for (const it of fr.items) {
+        if (!SOLID.test(it.c)) continue;
+        const v = it.d.match(/-?\d+(?:\.\d+)?/g);
+        if (!v) continue;
+        let [a, b, c, d] = [Infinity, Infinity, -Infinity, -Infinity];
+        for (let j = 0; j + 1 < v.length; j += 2) {
+          const x = +v[j];
+          const y = +v[j + 1];
+          a = Math.min(a, x);
+          c = Math.max(c, x);
+          b = Math.min(b, y);
+          d = Math.max(d, y);
+        }
+        const cx = (a + c) / 2;
+        const cy = (b + d) / 2;
+        if (cx < -M || cx > VIEW.w + M || cy < -M || cy > VIEW.h + M) continue; // out of the picture
+        [x0, y0, x1, y1] = [Math.min(x0, a), Math.min(y0, b), Math.max(x1, c), Math.max(y1, d)];
+      }
+      // The dimension labels (30 units tall, about 150 wide on small screens): the first is centred on its mark, the
+      // others run right of theirs (left to right on both pages).
+      if (fr.st.dims > 0.5)
+        fr.marks.forEach((m, i) => {
+          if (!m) return;
+          const [a, c] = i === 0 ? [m[0] - 80, m[0] + 80] : [m[0], m[0] + 150];
+          [x0, y0, x1, y1] = [Math.min(x0, a), Math.min(y0, m[1] - 28), Math.max(x1, c), Math.max(y1, m[1] + 8)];
+        });
+      if (!Number.isFinite(x0)) return null;
+      return { x0: Math.max(-M, x0), y0: Math.max(-M, y0), x1: Math.min(VIEW.w + M, x1), y1: Math.min(VIEW.h + M, y1) };
+    };
 
     const draw = () => {
       raf = 0;
@@ -259,8 +311,22 @@ export async function mountScenes(): Promise<Cleanup> {
       cu?.setAttribute("height", (cut + 20000).toFixed(1));
       cd?.setAttribute("y", cut.toFixed(1));
       cd?.setAttribute("height", "40000");
-      now.setAttribute("transform", `translate(0 ${(-(1 - k) * DROP * px * (i < n - 1 ? 1 : 0)).toFixed(1)})`);
-      past.setAttribute("transform", `translate(0 ${(k * DROP * px).toFixed(1)})`);
+      // The fit follows the camera from one scene's to the next (the same ease as camAt).
+      const j = Math.min(n - 2, Math.max(0, Math.floor(p)));
+      const fit = p >= n - 1 ? fitOf(n - 1) : fitMix(fitOf(j), fitOf(j + 1), smooth(gsap.utils.clamp(0, 1, p - j)));
+      now.setAttribute("transform", tf(fit, -(1 - k) * DROP * px * (i < n - 1 ? 1 : 0)));
+      past.setAttribute("transform", tf(fitOf(i), k * DROP * px));
+      // The photo keeps to the last frame: the same fit (in the mirrored space on right-to-left pages).
+      if (feather) {
+        const last = fitOf(n - 1);
+        feather.setAttribute("transform", tf(rtl ? { ...last, x: VIEW.w * (1 - last.f) - last.x } : last));
+      }
+      if (fade && foots.length) {
+        const a = foots[j] ?? 0;
+        const b = foots[Math.min(n - 1, j + 1)] ?? a;
+        const y = p >= n - 1 ? (foots[n - 1] ?? a) : lerp(a, b, smooth(gsap.utils.clamp(0, 1, p - j)));
+        fade.style.transform = `translate3d(0,${(intro.k * (y - fadeAt)).toFixed(1)}px,0)`;
+      }
       if (beam) {
         const a = t > 0 && t < 1 ? Math.min(1, t * 9, (1 - t) * 9) : 0;
         beam.style.opacity = a.toFixed(3);
@@ -315,15 +381,15 @@ export async function mountScenes(): Promise<Cleanup> {
         drawn = -1;
         leftAt = -1;
       }
-      // Small screens: the drawing ends above the tallest scene's copy, so no copy ever sits on it.
-      if (small) {
-        let top = Infinity;
-        for (const s of items) {
-          const c = s.querySelector<HTMLElement>(".sk-copy");
-          if (c) top = Math.min(top, c.offsetTop);
-        }
-        if (Number.isFinite(top)) root.style.setProperty("--sk-art-h", `${Math.max(150, Math.round(top - art.offsetTop - 14))}px`);
-      } else root.style.removeProperty("--sk-art-h");
+      // Small screens: the drawing's box ends above the tallest scene's copy (the rail runs beside it), so no copy ever
+      // sits on it; each scene's own fit (below) may use the room down to its own copy.
+      const tops = items.map((s) => s.querySelector<HTMLElement>(".sk-copy")?.offsetTop ?? 0);
+      // The box the first frame was drawn in, before the first measure: its scale and offsets (the drawing sits centred
+      // in it, at the size that fits).
+      const [aw0, ah0] = [art.offsetWidth, art.offsetHeight];
+      const s0 = Math.min(aw0 / VIEW.w, ah0 / VIEW.h);
+      if (small) root.style.setProperty("--sk-art-h", `${Math.max(150, Math.round(Math.min(...tops) - art.offsetTop - 14))}px`);
+      else root.style.removeProperty("--sk-art-h");
       // Layout boxes only (offsets, not rects): the first frame's scale on small screens is not the drawing's.
       const aw = art.offsetWidth;
       const ah = art.offsetHeight;
@@ -335,7 +401,31 @@ export async function mountScenes(): Promise<Cleanup> {
       geo.x0 = -ox / s;
       geo.x1 = (stage.clientWidth - ox) / s;
       geo.y0 = -oy / s;
-      geo.y1 = ((small ? art.offsetTop + ah : stage.clientHeight) - oy) / s;
+      geo.y1 = ((small ? Math.max(...tops) : stage.clientHeight) - oy) / s;
+      fits = [];
+      foots = [];
+      if (small) {
+        fadeAt = fade ? fade.offsetTop + 32 : 0;
+        // The first frame sat centred in the default box, at its scale: start from there so the switch does not jump.
+        if (!measured && s0 > 0)
+          start = { f: s0 / s, x: (aw0 - VIEW.w * s0 - (aw - VIEW.w * s)) / 2 / s, y: (ah0 - VIEW.h * s0 - (ah - VIEW.h * s)) / 2 / s };
+        // The room for each scene, in the drawing's units: under the note, beside the rail, above that scene's copy.
+        const rx0 = (art.offsetLeft + 12 - ox) / s;
+        const rx1 = (art.offsetLeft + aw - 8 - ox) / s;
+        const ry0 = ((note ? note.offsetTop + note.offsetHeight + 10 : art.offsetTop + 24) - oy) / s;
+        for (let i = 0; i < n; i++) {
+          const foot = tops[i] - 16;
+          foots.push(foot);
+          const b = subject(frameAt(world, i, true, rtl));
+          const ry1 = (foot - 10 - oy) / s;
+          if (!b || ry1 - ry0 < 40) {
+            fits.push(ID);
+            continue;
+          }
+          const f = gsap.utils.clamp(0.8, 1.75, Math.min((rx1 - rx0) / (b.x1 - b.x0), (ry1 - ry0) / (b.y1 - b.y0)));
+          fits.push({ f, x: (rx0 + rx1) / 2 - (f * (b.x0 + b.x1)) / 2, y: (ry0 + ry1) / 2 - (f * (b.y0 + b.y1)) / 2 });
+        }
+      }
       const x = geo.x0.toFixed(1);
       const wd = (geo.x1 - geo.x0).toFixed(1);
       for (const [el, hpx, top] of [
@@ -352,8 +442,9 @@ export async function mountScenes(): Promise<Cleanup> {
         ln.setAttribute("x1", x);
         ln.setAttribute("x2", geo.x1.toFixed(1));
       });
+      measured = true;
     };
-    // The playhead follows the scroll at a pace a step can be seen at: one scene takes about 0.8 s however fast the
+    // The playhead follows the scroll at a pace a step can be seen at: one scene takes about 0.45 s however fast the
     // scroll got there (a fling across several runs faster), and it eases out as it arrives.
     const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
     let target = 0;
@@ -365,7 +456,7 @@ export async function mountScenes(): Promise<Cleanup> {
       then = t;
       const d = (target - cur) * segs; // scenes still to go
       const a = Math.abs(d);
-      const step = Math.min(a * 7, Math.max(1.4, a * 1.8)) * dt;
+      const step = Math.min(a * 11, Math.max(2.6, a * 3)) * dt;
       cur = a < 1e-4 || a <= step ? target : cur + (Math.sign(d) * step) / segs;
       tl.progress(cur);
       chase = cur === target ? 0 : requestAnimationFrame(follow);
@@ -379,9 +470,13 @@ export async function mountScenes(): Promise<Cleanup> {
       trigger: root,
       start: "top top",
       end: "bottom bottom",
-      snap: { snapTo: (v, self) => settle(self ? self.progress : v, self?.direction ?? 1), duration: { min: 0.5, max: 1 }, delay: 0.12, ease: "power2.inOut" },
+      snap: { snapTo: (v, self) => settle(self ? self.progress : v, self?.direction ?? 1), duration: { min: 0.25, max: 0.6 }, delay: 0.06, ease: "power2.inOut" },
       onUpdate: (self) => {
-        target = self.progress;
+        // Past the point where the scroll would settle on the next scene (settle), the playhead heads there at
+        // once instead of trailing the fling; short of it, it follows the finger or the wheel.
+        const f = self.progress;
+        const to = settle(f, self.direction);
+        target = self.direction > 0 ? Math.max(f, to) : Math.min(f, to);
         kick();
         // The spark's tail stretches with the scroll speed.
         if (flare) flare.style.setProperty("--tail", `${Math.round(gsap.utils.clamp(44, 200, 44 + Math.abs(self.getVelocity()) * 0.05))}px`);
@@ -410,10 +505,16 @@ export async function mountScenes(): Promise<Cleanup> {
       if (i < n - 1) tl.to(copy, { y: 44, opacity: 0, filter: "blur(5px)", duration: 0.3, ease: "power2.in" }, i + 0.1);
     });
     measure();
+    if (small) gsap.to(intro, { k: 1, duration: 0.9, delay: 0.15, ease: "power2.inOut", onUpdate: () => ((drawn = -1), (leftAt = -1), queue()) });
+    else intro.k = 1;
     // A page opened part-way down the story starts where it is.
     cur = target = st.progress;
     tl.progress(cur);
     render();
+    if (raf) {
+      cancelAnimationFrame(raf);
+      draw(); // the new box and the framing that matches it land in the same frame
+    }
 
     const toScene = (i: number) => {
       window.scrollTo({ top: Math.round(st.start + ((st.end - st.start) * i) / segs), behavior: "smooth" });
