@@ -16,6 +16,7 @@
     "check:a11y": "tsx scripts/a11y-check.ts",
     "check:lighthouse": "lhci autorun",
     "datasheets": "tsx scripts/build-datasheets.ts",
+    "hero:film": "tsx scripts/hero-film.ts",
     "admin:hash": "tsx scripts/admin-hash.ts",
     "indexnow": "tsx scripts/indexnow.ts"
   },

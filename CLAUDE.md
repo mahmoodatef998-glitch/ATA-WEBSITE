@@ -43,23 +43,28 @@
   genset-3d-{p150,l150,b150,k36}.webp): re-render them with the main poster.
 - Home: light identity (white and the logo's blues; sky #82D2E9 and yellow #F9ED1E only as light and current,
   never as text). Hero = SparkHero (five scenes, GSAP scene "spark": pinned on every screen ≥ 520 px tall, phones
-  included, via html.story; stacked only for reduced motion and very short windows). A spark runs down the rail (the
-  story's single-line diagram, ↓ / ↑ step it) while a 3D blueprint drawing follows: src/components/spark/ is a small
-  SVG projector (no WebGL, no model files) built from the ATA-C150's range-data canopy size; its first frame is in the
-  HTML so the copy stays the LCP element. Each scene change is a beam sweeping down the stage: the new scene drops in
-  above it, the old one sinks below (scenes.ts, a paced playhead, about 0.45 s a scene; past the settle point it heads
-  for the next scene at once). Most visitors are on phones: one short swipe = one scene (450svh story on small
-  screens, 70svh a step). Copy is short (a headline and one line) and never sits on the drawing or the photo: wide
-  screens put it in the stage's open top corner (one drawing across the whole stage, story.ts FRAME, covered in CSS;
-  the set steps out of scene 4's close view; scene 5's links stack); small screens fit each scene's drawing (and the
-  photo) to the room between the note and that scene's copy (scenes.ts measure/subject, eased in at takeover; the
-  .sk-fade moves by transform, --sk-art-h is the tallest copy's room), all without layout shift. Dimension labels are
-  LTR on both locales. Check both with a render at several phone sizes, EN and AR, after any camera or copy change. The rail runs down the screen's inline edge.
-  A last beat after scene 5 wipes in (top to bottom, led by the beam)
-  public/images/hero/site-real.webp, an AI photo of the finished site made from a render of the last frame in FRAME
-  (no real project; loaded by the script only, never in first load; mirrored for Arabic), then a slow CSS push-in. The
-  note reads "Illustrative drawings and image"; the logo on the canopy is the official /brand/logo.svg. Regenerate the
-  photo if the drawing's framing changes. An AI video may replace the photo later (the photo becomes its poster).
+  included, via html.story; stacked only for reduced motion and very short windows). The scroll plays a film of the
+  3D blueprint story forward and back: native scroll, no snap, no per-frame drawing on the page. A spark runs down the
+  rail (the story's single-line diagram, ↓ / ↑ step it). src/components/spark/ is a small SVG projector (no WebGL, no
+  model files) built from the ATA-C150's range-data canopy size. `npm run hero:film` (scripts/hero-film.ts, against a
+  running build) draws it frame by frame with the site's CSS into public/images/hero/film-{phone,wide}-{en,ar}[-dark].mp4
+  (H.264, keyframe every 12 frames) and real-phone-{en,ar}.webp; film.ts is the shared timeline (hold, move, wipe,
+  push). Re-render after any change to the drawing, its CSS or the timeline. Phones: the drawing's own 6:5 box, each
+  scene's subject fitted (fit.ts), at the top of a box that ends above the tallest copy (--sk-art-h); wide screens:
+  story.ts FRAME 16:9, covering the stage. The film leaves out the paper grid: the page blends it (darken / lighten).
+  The first frame is an inline SVG in the HTML (on phones moved by --sk-first to match the phone film's first frame);
+  the film is fetched whole at idle (blob:, CSP media-src) but goes into the video only at the first scroll or touch
+  (a hidden video still counts as LCP), so the copy stays the LCP element. Save-data and 2G keep the still drawing.
+  Copy is short (a headline and one line), fades in per scene in CSS (up going down, down going up), and never sits on
+  the drawing or the photo: wide screens put it in the stage's open top corner (the set steps out of scene 4's close
+  view; scene 5's links stack). Dimension labels are LTR on both locales. Nothing moves layout (the fade by translate,
+  CLS 0). Check renders at several phone sizes, EN and AR, light and dark, after any camera or copy change. The rail
+  runs down the screen's inline edge. A last beat after scene 5 wipes in (top to bottom, soft edge)
+  public/images/hero/site-real.webp (phones: real-phone-*.webp, framed as the last frame), an AI photo of the finished
+  site made from a render of the last frame in FRAME (no real project; loaded by the script only, never in first load;
+  mirrored for Arabic), then a slow push-in. The note reads "Illustrative drawings and image"; the logo on the canopy
+  is the official /brand/logo.svg. Regenerate the photo if the drawing's framing changes. An AI clip may replace the
+  photo later (the photo becomes its poster).
   The 3D set is the "Generator solutions" section. Featured projects stay off the home
   page until the owner sends real ones.
 - Never run Prettier over whole files (huge diffs). Format only what you touch.

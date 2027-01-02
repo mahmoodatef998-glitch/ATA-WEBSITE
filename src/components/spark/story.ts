@@ -87,7 +87,7 @@ function poses(w: World, st: State): Record<string, Pose> {
   const out = 0.9 * c;
   const inside = c < 0.04; // the set's insides show only once the canopy opens
   // Scene 4 frames the panel close up: the set, at the edge of the view, would sit under the copy, so it steps out
-  // (behind the beam, scenes.ts) and back in on the way to scene 5; its cable still brings the current in.
+  // and back in on the way to scene 5; its cable still brings the current in.
   const aside = st.p > 2.5 && st.p < 3.5;
   const pp = st.panel; // 1 = in parts, 0 = assembled
   const early = pp > 0.98; // before the panel's scene it waits as a blueprint
