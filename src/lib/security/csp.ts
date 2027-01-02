@@ -12,6 +12,8 @@ export function buildCsp(nonce: string, opts: { admin?: boolean } = {}): string 
     // Admin shows project images from the public Supabase bucket.
     "img-src": ["'self'", "data:", "blob:", ...GA_CSP.img, ...(opts.admin && supabase ? [supabase] : [])],
     "font-src": ["'self'"],
+    // The home hero's film is fetched whole and played from memory, so a seek never waits on the network (scenes.ts).
+    "media-src": ["'self'", "blob:"],
     "connect-src": ["'self'", supabase, turnstile, ...GA_CSP.connect, ...(dev ? ["ws:"] : [])].filter(Boolean),
     "frame-src": [turnstile, "https://www.google.com"],
     "worker-src": ["'self'", "blob:"],

@@ -767,17 +767,10 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 .sk-art .dim { fill: none; stroke: var(--sk-blue); stroke-opacity: 0.75; }
 .sk-dims { opacity: var(--sk-dims, 1); }
 .sk-dims text { font: 700 15px/1 var(--font-sans); fill: var(--sk-ink); stroke: var(--sk-bg); stroke-width: 4px; paint-order: stroke; letter-spacing: 0.02em; }
+/* The spark on the cable (drawn into the film by scripts/hero-film.ts with these styles). */
 .sk-spark { display: none; }
 .sk-spark.on { display: inline; }
 .sk-core { fill: #fffbe0; stroke: var(--sk-volt); stroke-width: 2; }
-/* The beam (scenes.ts): each scene arrives from above behind it, and so does the real site in the last beat. */
-.sk-beam { opacity: 0; pointer-events: none; }
-.sk-beam-core { stroke: var(--sk-hot); stroke-width: 3.5px; stroke-opacity: 0.85; vector-effect: non-scaling-stroke; }
-.sk-beam-hot { stroke: #ffffff; stroke-width: 1.4px; vector-effect: non-scaling-stroke; }
-/* The real site (the last beat), then alive: a slow push-in while it stays on screen. */
-.sk-real image { transform-box: fill-box; transform-origin: 62% 56%; }
-.sk[data-real] .sk-real image { animation: sk-live 26s ease-in-out infinite alternate; }
-@keyframes sk-live { from { transform: scale(1); } to { transform: scale(1.05) translate(-0.5%, -0.4%); } }
 
 /* Copy. */
 .sk-kicker { display: flex; align-items: center; gap: 0.55rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: var(--sk-blue); }
@@ -877,7 +870,40 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
   .sk-cue-line::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent, var(--sk-sky) 60%, var(--sk-volt)); animation: sk-cue 1.9s cubic-bezier(0.5, 0, 0.75, 0) infinite; }
   .sk[data-moved] .sk-cue { opacity: 0; pointer-events: none; }
   .story .sk-model { transition: opacity 400ms; }
+
+  /* The film (scenes.ts, scene "spark"): over the first frame from the first scroll, blended into the paper so its
+     grid shows through (the film leaves it out): darker wins on light paper, lighter on dark. No z-index, no
+     transform: the reel must not become its own layer, or the blend would lose the paper. */
+  .story .sk-reel { position: absolute; inset: 0; pointer-events: none; }
+  /* Hidden, not transparent, until it takes over: a transparent video still counts as the page's largest paint. */
+  .sk-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; mix-blend-mode: darken; }
+  .dark .sk-film { mix-blend-mode: lighten; }
+  .sk[data-film] .sk-film { visibility: visible; }
+  .sk[data-film] .sk-art svg { visibility: hidden; }
+  /* The last beat: the photo of the finished site wipes in from the top (--sk-wipe), pushes in a little (--sk-push),
+     then stays alive with a slow drift. Wide screens mirror it for Arabic (phones get their own, framed and mirrored). */
+  .sk-real { position: absolute; inset: 0; overflow: hidden; }
+  .sk-photo {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 62% 56%;
+    scale: calc(1 + var(--sk-push, 0) * 0.035);
+    mask-image: linear-gradient(180deg, #000 0 40%, transparent 60%); mask-size: 100% 250%; mask-repeat: no-repeat;
+    mask-position: 0 calc((1 - var(--sk-wipe, 0)) * 100%);
+  }
+  .sk-photo:not([src]) { display: none; }
+  .story[dir="rtl"] .sk-real { scale: -1 1; }
+  .sk[data-real] .sk-photo { animation: sk-live 26s ease-in-out 0.4s infinite alternate; }
+
+  /* The copy of the scene in view: it leaves upwards and the next rises into place (the other way when scrolling
+     back); its headline rises word by word. */
+  .story .sk-scene .sk-copy { transition: opacity 380ms var(--ease-out), translate 520ms var(--ease-out); }
+  .story .sk-scene:not(:first-of-type) .sk-copy, .story .sk-scene[data-off="down"] .sk-copy { translate: 0 1.25rem; }
+  .story .sk-scene[data-off] .sk-copy { opacity: 0; transition-duration: 240ms, 360ms; }
+  .story .sk-scene[data-off="up"] .sk-copy { translate: 0 -1.25rem; }
+  .story .sk-scene[data-on] .sk-copy { opacity: 1; translate: none; }
+  .story .sk-scene:not(:first-of-type) .sk-w > span { transition: translate 620ms var(--ease-out) calc(80ms + var(--i, 0) * 40ms); }
+  .story .sk-scene:not(:first-of-type):not([data-on]) .sk-w > span { translate: 0 108%; transition-delay: 0ms; }
 }
+@keyframes sk-live { from { transform: scale(1); } to { transform: scale(1.04) translate(-0.5%, -0.4%); } }
 @keyframes sk-drip { 0% { translate: -50% -40%; opacity: 0; } 15% { opacity: 1; } 100% { translate: -50% 160%; opacity: 0; } }
 @keyframes sk-cue { from { translate: 0 -100%; } to { translate: 0 100%; } }
 @keyframes sk-zap { 0% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.9; } }
@@ -888,7 +914,7 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
    its centre at 384 / 509.65, mirrored for Arabic), so the photo of the real site lines up with it. */
 @media (min-width: 1024px) and (min-height: 520px) {
   .story .sk { --sk-col: min(29rem, 36%); --sk-u: max(calc(100vw / 1800), calc(100svh / 1012.5)); }
-  /* Centred by flex, not by a translate (GSAP owns the copy's transform). */
+  /* Placed by inset, not by a translate (the copy's transition moves it). */
   .story .sk-scene .sk-copy { top: calc(4rem + clamp(0.75rem, 4.5svh, 3rem)); inset-inline-start: var(--sk-side); width: var(--sk-col); isolation: isolate; }
   .story .sk-scene .sk-copy::before { content: ""; position: absolute; inset: -2.5rem -3.5rem; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--sk-bg) 86%, transparent) 55%, color-mix(in srgb, var(--sk-bg) 0%, transparent)); }
   /* Scene 5: its links stacked, so the row ends short of the set in the drawing and in the photo. */
@@ -902,8 +928,6 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
   .story .sk-rail a[aria-current] .sk-node-t, .story .sk-rail a:hover .sk-node-t, .story .sk-rail a:focus-visible .sk-node-t { opacity: 1; }
   .story .sk-art { top: calc(50% - var(--sk-u) * 509.65); left: calc(50% - var(--sk-u) * 384); width: calc(var(--sk-u) * 1200); height: calc(var(--sk-u) * 1000); }
   .story[dir="rtl"] .sk-art { left: calc(50% - var(--sk-u) * 816); }
-  /* The photo runs edge to edge. */
-  .story .sk-feather { mask: none; }
   /* Under the set, at the foot of the stage (in the drawing box's own coordinates). */
   .story .sk-model { top: calc(50svh + var(--sk-u) * 509.65 - 3rem); bottom: auto; inset-inline-start: auto; left: calc(var(--sk-u) * 600); right: auto; translate: -50% 0; white-space: nowrap; }
   .story .sk-cue { bottom: 1.6rem; inset-inline-start: var(--sk-side); }
@@ -937,18 +961,24 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 @media (max-width: 1023.98px) and (min-height: 520px) {
   /* A scene per short swipe: 70svh of scroll a step (wide screens: about a screen). */
   .story .sk { height: 450vh; height: 450svh; }
-  /* The drawing's box ends above the tallest scene's copy (scenes.ts sets --sk-art-h) and short of the rail; each
-     scene's drawing is then fitted to the room above its own copy (scenes.ts). */
-  .story .sk-art { top: 3.75rem; inset-inline: 0 3rem; height: var(--sk-art-h, 52svh); }
-  /* The first frame is drawn for wide screens; small screens see it closer (story.ts, `small`) until the script
-     takes over with the same framing. */
-  /* (Scaled about the projection centre, story.ts cx/cy, in the drawing's units.) */
-  .story .sk-art svg[data-ssr] .sk-shift { transform-box: view-box; transform-origin: 600px 540px; scale: 1.3; }
+  /* The drawing's box, and the film's, ends above the tallest scene's copy (scenes.ts sets --sk-art-h) and short of
+     the rail; the drawing sits at its top (each scene's subject is fitted to it in the phone film, fit.ts). */
+  .story .sk-art, .story .sk-reel { top: 3.75rem; inset-inline: 0 3rem; height: var(--sk-art-h, 52svh); transition: height 500ms var(--ease-out); }
+  .story .sk-film, .story .sk-photo { object-fit: contain; object-position: 50% 0; }
+  /* The photo's box is the film's frame (6:5, at the top): its top and foot fade into the paper. */
+  .story .sk-real { bottom: auto; aspect-ratio: 6 / 5; max-height: 100%; margin-inline: auto; mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); }
+  .story[dir="rtl"] .sk-real { scale: none; }
+  /* The first frame is drawn for wide screens; small screens see it as the phone film starts (SparkHero sets
+     --sk-first: closer, about story.ts's projection centre, then fitted; in the drawing's units). Its labels keep the
+     film's size. */
+  .story .sk-art svg[data-ssr] .sk-shift { transform-box: view-box; transform-origin: 0 0; transform: var(--sk-first, none); }
+  .story .sk-art svg[data-ssr] .sk-dims text { font-size: calc(30px / 1.3); stroke-width: calc(7px / 1.3); }
   .story .sk-model { display: none; }
-  /* The fade (moved per scene by transform) and the stations (translate) shift no layout when the script measures. */
-  .story .sk-fade { display: block; position: absolute; inset-inline: 0; top: calc(1.75rem + 52svh); height: 100svh; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgb(255 255 255 / 0), var(--sk-bg) 2rem); will-change: transform; }
+  /* Moved by translate when scenes.ts sets --sk-art-h, so it shifts no layout. */
+  .story .sk-fade { display: block; position: absolute; inset-inline: 0; top: calc(1.75rem + 52svh); translate: 0 calc(var(--sk-art-h, 52svh) - 52svh); height: 100svh; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgb(255 255 255 / 0), var(--sk-bg) 2rem); transition: translate 500ms var(--ease-out); }
   .dark .story .sk-fade { background: linear-gradient(180deg, transparent, var(--sk-bg) 2rem); }
-  /* Dimensions readable at phone size (in the drawing's units: it is drawn about a quarter size on a phone). */
+  /* Dimensions readable at phone size (in the drawing's units: it is drawn about a quarter size on a phone; the
+     phone film is drawn with this size). */
   .story .sk-dims text { font-size: 30px; stroke-width: 7px; }
   .story .sk-note { padding: 0.1rem 0.35rem; margin-inline-start: -0.35rem; border-radius: 0.25rem; background: color-mix(in srgb, var(--sk-bg) 88%, transparent); }
   .story .sk-scene .sk-copy { inset-inline: var(--sk-edge-x); bottom: calc(var(--sk-bar, 0px) + 1.25rem); }
@@ -961,9 +991,6 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
   .story .sk-title { margin-top: 0.7rem; padding-inline-end: 2.75rem; } /* clear of the rail's last node */
   .story .sk-seo { margin-bottom: 0.5rem; font-size: 0.875rem; }
   .story .sk-head { font-size: clamp(1.65rem, min(7.6vw, 4.6svh), 2.5rem); }
-  @media (min-width: 640px) {
-    .story .sk-dims text { font-size: 20px; stroke-width: 5px; }
-  }
   .story .sk-sub { margin-top: 0.55rem; font-size: 1rem; }
   .story .sk-intro { margin-top: 0.5rem; font-size: 0.875rem; line-height: 1.6; }
   .story .sk-ctas { margin-top: 1rem; gap: 0.6rem 0.9rem; }

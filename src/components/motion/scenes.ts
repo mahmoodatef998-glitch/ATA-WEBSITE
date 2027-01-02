@@ -16,18 +16,20 @@
  *            and the "On this page" list ([data-part="toc"]) follows the section in view
  *   cta      closing band: its circuit trace ([data-scrub-draw]) is drawn by the scroll, then current runs
  *   spark    (home hero, src/components/home/SparkHero.tsx) on every screen at least 520 px tall, phones included
- *            (html.story, set before the first paint): the CSS pins the stage and this runs the power story: a 3D
- *            blueprint drawing (src/components/spark/) re-projected every frame, a spark running down the rail with a
- *            speed-stretched tail, the stations lighting up, word-by-word headlines, settling on each scene and ↓ / ↑
- *            stepping. Reduced motion and very short windows get stacked scenes (no script needed).
+ *            (html.story, set before the first paint): the CSS pins the stage and the scroll plays the power story,
+ *            a film of the 3D blueprint drawing (src/components/spark/film.ts), forward and back: native scroll, no
+ *            snap; the copy of the scene in view, a spark running down the rail with a speed-stretched tail, the
+ *            stations lighting up, ↓ / ↑ stepping. Reduced motion and very short windows get stacked scenes.
  *   genset   (home "Generator solutions", src/components/home/GensetHero.tsx) on screens ≥ 1024 × 640: the CSS pins the stage
  *            (sticky) and this scrubs the part captions and the model card across the hero's scroll track, and
  *            loads the 3D set (src/components/three/genset-hero.ts, its own chunk) which it drives with the same
  *            scroll. Smaller screens get the plain hero drift (and a button that plays the 3D assembly).
  */
 import { STAGES, webglAvailable } from "../three/stages";
-import { buildWorld } from "../spark/world";
-import { frameAt, FRAME, VIEW } from "../spark/story";
+import { filmAt, filmSrc, FILM, realSrc, sceneAt } from "../spark/film";
+
+/** Wide screens: the photo of the finished site, made from the film's last frame (phones: film.ts realSrc). */
+const REAL = "/images/hero/site-real.webp";
 
 type Cleanup = () => void;
 
@@ -115,444 +117,244 @@ export async function mountScenes(): Promise<Cleanup> {
   };
 
   /**
-   * Home hero (SparkHero.tsx), where the CSS pins it: one scrubbed timeline 0 → scenes over the section's scroll
-   * track drives the power story (src/components/spark/story.ts) and, after the last scene, the real site. Each step
-   * arrives from above: a beam of current runs down the stage; above it the drawing is re-projected every frame (a
-   * pool of paths, reused), below it the scene it leaves stays as it was (a second pool, drawn once per step), and the
-   * copy drops out and in behind it. The spark runs down the rail with a tail that stretches with the scroll speed and
-   * lights the stations it has passed. The scroll settles on each scene; a station on the rail, the scroll cue, ↓ / ↑
-   * (and Page Down / Up) or focus inside a scene's copy go to that scene.
+   * Home hero (SparkHero.tsx), where the CSS pins it: the power story as a film (src/components/spark/film.ts, drawn
+   * from the blueprint story by scripts/hero-film.ts) that the scroll plays forward and back. Native scroll, no snap:
+   * the film follows the scroll (lightly smoothed), the copy of the scene in view fades in (CSS), the spark runs down
+   * the rail with a tail that stretches with the scroll speed, and after the last scene the photo of the finished site
+   * wipes in from the top. The film is fetched whole once the page is idle (never in the first load) and takes over
+   * from the server-drawn first frame at the visitor's first scroll or touch, so the copy stays the LCP element. A
+   * station on the rail, the scroll cue, ↓ / ↑ (Page Down / Up) or focus inside a scene's copy go to that scene.
    */
   const sparkScene = (root: HTMLElement): Cleanup => {
-    const stage = root.querySelector<HTMLElement>(".sk-stage");
     const art = root.querySelector<HTMLElement>(".sk-art");
-    const svg = art?.querySelector<SVGSVGElement>("svg");
-    const now = svg?.querySelector<SVGGElement>(".sk-now .sk-shift");
-    const was = svg?.querySelector<SVGGElement>(".sk-was");
+    const reel = root.querySelector<HTMLElement>(".sk-reel");
     const items = all(".sk-scene", root);
     const n = items.length;
-    if (!stage || !art || !svg || !now || !was || !now.querySelector(".sk-g") || n < 2) return () => {};
-    const [l, w, h] = (root.dataset.dims ?? "3894 1355 2207").split(" ").map(Number);
-    const world = buildWorld({ l, w, h });
-    const rtl = document.documentElement.dir === "rtl";
+    if (!art || !reel || n < 2) return () => {};
+    const ar = html.dir === "rtl";
     const narrow = window.matchMedia("(max-width: 1023.98px)");
-    const NS = "http://www.w3.org/2000/svg";
-
-    type Frame = ReturnType<typeof frameAt>;
-    type Layer = { g: SVGGElement; pool: SVGPathElement[]; cls: string[]; logo: SVGImageElement | null; dims: SVGGElement | null; labels: SVGTextElement[] };
-    const layerOf = (el: SVGGElement): Layer => {
-      const g = el.querySelector<SVGGElement>(".sk-g") as SVGGElement;
-      const pool = [...g.children] as SVGPathElement[];
-      const dims = el.querySelector<SVGGElement>(".sk-dims");
-      return { g, pool, cls: pool.map((x) => x.getAttribute("class") ?? ""), logo: el.querySelector(".sk-logo"), dims, labels: dims ? all<SVGTextElement>("text", dims) : [] };
-    };
-    const live = layerOf(now);
-    // The scene the beam leaves: a copy of the drawing's layer (ids stay out of it), without the cable spark.
-    const past = now.cloneNode(true) as SVGGElement;
-    past.querySelector(".sk-spark")?.remove();
-    was.replaceChildren(past);
-    const left = layerOf(past);
-    const paint = (L: Layer, fr: Frame) => {
-      fr.items.forEach((it, i) => {
-        let el = L.pool[i];
-        if (!el) {
-          el = document.createElementNS(NS, "path") as SVGPathElement;
-          L.g.appendChild(el);
-          L.pool.push(el);
-          L.cls.push("");
-        }
-        el.setAttribute("d", it.d);
-        if (L.cls[i] !== it.c) el.setAttribute("class", (L.cls[i] = it.c));
-      });
-      for (let i = fr.items.length; i < L.pool.length; i++) {
-        if (L.cls[i] === "") continue;
-        L.pool[i].setAttribute("d", "");
-        L.cls[i] = "";
-      }
-      if (L.logo) {
-        if (fr.logo) L.logo.setAttribute("transform", fr.logo);
-        L.logo.style.display = fr.logo ? "" : "none";
-      }
-      L.dims?.style.setProperty("--sk-dims", fr.st.dims.toFixed(3));
-      L.labels.forEach((t, i) => {
-        const m = fr.marks[i];
-        if (!m) return;
-        t.setAttribute("x", String(m[0]));
-        t.setAttribute("y", String(m[1]));
-      });
-    };
-
-    const spark = now.querySelector<SVGGElement>(".sk-spark");
-    const cu = svg.querySelector<SVGRectElement>("#sk-cu rect");
-    const cd = svg.querySelector<SVGRectElement>("#sk-cd rect");
-    const beam = svg.querySelector<SVGGElement>(".sk-beam");
-    const head = beam?.querySelector<SVGGElement>(".sk-beam-head");
-    const haze = beam?.querySelector<SVGRectElement>(".sk-beam-haze");
-    const glow = beam?.querySelector<SVGRectElement>(".sk-beam-glow");
-    const lines = beam ? all<SVGLineElement>("line", beam) : [];
     const model = root.querySelector<HTMLElement>(".sk-model");
     const rail = root.querySelector<HTMLElement>(".sk-rail");
     const fill = root.querySelector<HTMLElement>(".sk-wire > span");
     const flare = root.querySelector<HTMLElement>(".sk-flare");
     const go = all<HTMLAnchorElement>("[data-sk-go]", root);
     const next = root.querySelector<HTMLAnchorElement>("[data-sk-next]");
-    // The last beat, after the last scene: the drawing turns into the working site (a photo made from that frame).
-    const photo = svg.querySelector<SVGImageElement>(".sk-real image");
-    const feather = svg.querySelector<SVGGElement>(".sk-feather");
-    const fade = root.querySelector<HTMLElement>(".sk-fade");
-    const note = root.querySelector<HTMLElement>(".sk-note");
-    const wipe = svg.querySelector<SVGLinearGradientElement>("#sk-rv");
-    let fetched = false; // the photo is fetched once the story nears its end, never for a visitor who leaves early
-    const segs = n; // scenes 1 … n at 0 … n − 1, the real site at n
-    const SOFT = 140; // the real site's soft edge, in the drawing's units
-    const DROP = 34; // px: the scene the beam brings drops into place, the one it leaves sinks
-    /** The stage in the drawing's units (measure): its top and foot (small screens: the drawing's foot), its sides. */
-    const geo: Record<"y0" | "y1" | "x0" | "x1" | "px", number> = { y0: 0, y1: VIEW.h, x0: 0, x1: VIEW.w, px: 1 };
-    const state = { p: 0 };
-    // Small screens (phones first): each scene's drawing is scaled and moved, in its own units, so its subject fills
-    // the room between the header and that scene's copy; the fade under it starts at that copy. Wide screens: none.
-    type Fit = { f: number; x: number; y: number };
-    const ID: Fit = { f: 1, x: 0, y: 0 };
-    let fits: Fit[] = [];
-    let foots: number[] = [];
-    let fadeAt = 0; // where the fade turns solid before the script moves it (stage px)
-    // 0 → 1 as the script takes over the first frame: the framing eases in from where the first frame was drawn.
-    const intro = { k: 0 };
-    let start: Fit = ID;
-    let measured = false;
+
+    // The film and the photo: made here, so neither is in the first load.
+    const video = document.createElement("video");
+    video.className = "sk-film";
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "auto";
+    video.disablePictureInPicture = true;
+    for (const a of ["muted", "playsinline", "disableremoteplayback"]) video.setAttribute(a, "");
+    video.setAttribute("aria-hidden", "true");
+    video.tabIndex = -1;
+    const real = document.createElement("div");
+    real.className = "sk-real";
+    const photo = document.createElement("img");
+    photo.className = "sk-photo";
+    photo.alt = "";
+    photo.decoding = "async";
+    real.append(photo);
+    reel.append(video, real);
+
+    let dead = false;
+    let want = ""; // the film asked for
+    let blob = ""; // its object URL
+    let ready = false; // a frame of it is decoded
+    let seeking = false;
+    let at = 0; // the film time the scroll asks for (s)
+    let started = false; // the visitor has scrolled, touched or pressed a key: the film may show
+    let photoAt = ""; // the photo asked for
     let railH = 0;
-    let drawn = -1;
-    let leftAt = -1;
-    let small = narrow.matches;
     let shown = -1;
     let lit = -1;
-    let raf = 0;
-    const smooth = (v: number) => v * v * (3 - 2 * v);
-    const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
-    const fitMix = (a: Fit, b: Fit, k: number): Fit => ({ f: lerp(a.f, b.f, k), x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) });
-    const fitOf = (i: number) => fitMix(start, fits[i] ?? ID, intro.k);
-    const tf = (t: Fit, dy = 0) => `translate(${t.x.toFixed(1)} ${(t.y + dy).toFixed(1)}) scale(${t.f.toFixed(4)})`;
-    /** The subject of a frame, in the drawing's units: its solids and dimensions in view (no grid, no cables). */
-    const SOLID = /^(?:[bckms]\d|dim\b)/;
-    const M = 120; // what may stand a little past the frame (an open door, a lifted roof)
-    const subject = (fr: Frame) => {
-      let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
-      for (const it of fr.items) {
-        if (!SOLID.test(it.c)) continue;
-        const v = it.d.match(/-?\d+(?:\.\d+)?/g);
-        if (!v) continue;
-        let [a, b, c, d] = [Infinity, Infinity, -Infinity, -Infinity];
-        for (let j = 0; j + 1 < v.length; j += 2) {
-          const x = +v[j];
-          const y = +v[j + 1];
-          a = Math.min(a, x);
-          c = Math.max(c, x);
-          b = Math.min(b, y);
-          d = Math.max(d, y);
-        }
-        const cx = (a + c) / 2;
-        const cy = (b + d) / 2;
-        if (cx < -M || cx > VIEW.w + M || cy < -M || cy > VIEW.h + M) continue; // out of the picture
-        [x0, y0, x1, y1] = [Math.min(x0, a), Math.min(y0, b), Math.max(x1, c), Math.max(y1, d)];
-      }
-      // The dimension labels (30 units tall, about 150 wide on small screens): the first is centred on its mark, the
-      // others run right of theirs (left to right on both pages).
-      if (fr.st.dims > 0.5)
-        fr.marks.forEach((m, i) => {
-          if (!m) return;
-          const [a, c] = i === 0 ? [m[0] - 80, m[0] + 80] : [m[0], m[0] + 150];
-          [x0, y0, x1, y1] = [Math.min(x0, a), Math.min(y0, m[1] - 28), Math.max(x1, c), Math.max(y1, m[1] + 8)];
-        });
-      if (!Number.isFinite(x0)) return null;
-      return { x0: Math.max(-M, x0), y0: Math.max(-M, y0), x1: Math.min(VIEW.w + M, x1), y1: Math.min(VIEW.h + M, y1) };
-    };
+    let f = 0;
 
-    const draw = () => {
-      raf = 0;
-      const p = state.p;
-      if (p === drawn) return;
-      drawn = p;
-      const i = Math.min(n - 1, Math.floor(p + 1e-6));
-      const fr = frameAt(world, p, small, rtl);
-      paint(live, fr);
-      if (i !== leftAt) {
-        paint(left, frameAt(world, i, small, rtl));
-        leftAt = i;
-      }
-      if (spark) {
-        spark.classList.toggle("on", !!fr.spark);
-        if (fr.spark) spark.setAttribute("transform", `translate(${fr.spark[0]} ${fr.spark[1]})`);
-      }
-      if (model) model.style.opacity = String(1 - gsap.utils.clamp(0, 1, (p - 1.2) / 0.3));
-
-      // The beam runs down the stage: the next scene above it, the last one below. In the last beat it leads the real
-      // site in, a soft edge behind it.
-      const { y0, y1, x0, x1, px } = geo;
-      const r = gsap.utils.clamp(0, 1, (p - (n - 1)) / 0.75);
-      let k = 0;
-      let by = y0;
-      let t = 0;
-      if (i < n - 1) {
-        k = smooth(gsap.utils.clamp(0, 1, (p - i - 0.04) / 0.88));
-        by = y0 + k * (y1 - y0);
-        t = k;
-      } else {
-        const front = y0 - SOFT + r * (y1 - y0 + 2 * SOFT);
-        wipe?.setAttribute("y1", (front - SOFT).toFixed(1));
-        wipe?.setAttribute("y2", front.toFixed(1));
-        by = front - SOFT / 2;
-        t = r;
-      }
-      if (!fetched && p > n - 2.5 && photo?.dataset.href) {
-        photo.setAttribute("href", photo.dataset.href);
-        fetched = true;
-      }
-      const cut = i < n - 1 ? by : y0;
-      cu?.setAttribute("height", (cut + 20000).toFixed(1));
-      cd?.setAttribute("y", cut.toFixed(1));
-      cd?.setAttribute("height", "40000");
-      // The fit follows the camera from one scene's to the next (the same ease as camAt).
-      const j = Math.min(n - 2, Math.max(0, Math.floor(p)));
-      const fit = p >= n - 1 ? fitOf(n - 1) : fitMix(fitOf(j), fitOf(j + 1), smooth(gsap.utils.clamp(0, 1, p - j)));
-      now.setAttribute("transform", tf(fit, -(1 - k) * DROP * px * (i < n - 1 ? 1 : 0)));
-      past.setAttribute("transform", tf(fitOf(i), k * DROP * px));
-      // The photo keeps to the last frame: the same fit (in the mirrored space on right-to-left pages).
-      if (feather) {
-        const last = fitOf(n - 1);
-        feather.setAttribute("transform", tf(rtl ? { ...last, x: VIEW.w * (1 - last.f) - last.x } : last));
-      }
-      if (fade && foots.length) {
-        const a = foots[j] ?? 0;
-        const b = foots[Math.min(n - 1, j + 1)] ?? a;
-        const y = p >= n - 1 ? (foots[n - 1] ?? a) : lerp(a, b, smooth(gsap.utils.clamp(0, 1, p - j)));
-        fade.style.transform = `translate3d(0,${(intro.k * (y - fadeAt)).toFixed(1)}px,0)`;
-      }
-      if (beam) {
-        const a = t > 0 && t < 1 ? Math.min(1, t * 9, (1 - t) * 9) : 0;
-        beam.style.opacity = a.toFixed(3);
-        beam.setAttribute("transform", `translate(0 ${by.toFixed(1)})`);
-        const e = 0.12 + 0.76 * t;
-        head?.setAttribute("transform", `translate(${(x0 + (x1 - x0) * (rtl ? 1 - e : e)).toFixed(1)} 0) scale(${(px * 0.8).toFixed(3)})`);
-      }
-      root.toggleAttribute("data-real", r >= 1);
-      svg.removeAttribute("data-ssr");
+    /** The visitor has moved (or the page opened part-way down): the film may take the stage. */
+    const live = () => started || f > 0.001;
+    const reveal = () => {
+      if (ready && !seeking && live() && Math.abs(video.currentTime - at) < 1 / FILM.fps) root.setAttribute("data-film", "");
     };
-    const queue = () => {
-      if (!raf) raf = requestAnimationFrame(draw);
+    // The film goes into the video only once the visitor moves: a video with a frame counts as the page's largest
+    // paint even while hidden, and the copy must stay that.
+    const attach = () => {
+      if (blob && live() && video.getAttribute("src") !== blob) video.src = blob;
     };
+    const seek = () => {
+      if (!ready || seeking || Math.abs(video.currentTime - at) < 0.5 / FILM.fps) return reveal();
+      seeking = true;
+      video.currentTime = at;
+    };
+    const onSeeked = () => {
+      seeking = false;
+      seek();
+    };
+    const onLoaded = () => {
+      ready = true;
+      // Some phones paint no frame of a video until it has played once.
+      const p = video.play();
+      if (p) p.then(() => video.pause()).catch(() => {}).finally(seek);
+      else seek();
+    };
+    video.addEventListener("loadeddata", onLoaded);
+    video.addEventListener("seeked", onSeeked);
+    // Visitors saving data (or on 2G) keep the drawing's first frame: the copy, the rail and the photo still follow.
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const lean = !!conn && (conn.saveData === true || /(^|-)2g$/.test(conn.effectiveType ?? ""));
+    /** The film for this screen, language and paper, fetched whole (once the page is idle) so no seek ever waits on the network. */
+    const load = () => {
+      if (lean) return;
+      const src = filmSrc(!narrow.matches, ar, html.classList.contains("dark"));
+      if (src === want) return;
+      want = src;
+      ready = false;
+      seeking = false;
+      root.removeAttribute("data-film"); // the drawing holds the stage until the new film has a frame
+      fetch(src)
+        .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
+        .then((b) => {
+          if (dead || want !== src) return;
+          if (blob) URL.revokeObjectURL(blob);
+          blob = URL.createObjectURL(b);
+          attach();
+        })
+        .catch(() => {}); // no film: the first frame stays, the copy and the rail still follow the scroll
+    };
+    const start = () => {
+      if (started) return;
+      started = true;
+      for (const t of STARTS) window.removeEventListener(t, start);
+      attach();
+      reveal();
+    };
+    const STARTS = ["scroll", "wheel", "touchstart", "pointerdown", "keydown"] as const;
+    for (const t of STARTS) window.addEventListener(t, start, { passive: true });
 
-    const render = () => {
-      const p = state.p;
-      queue();
-      const k01 = Math.min(1, p / (n - 1));
+    const apply = () => {
+      const s = filmAt(f);
+      at = s.t;
+      attach();
+      seek();
+      const k01 = Math.min(1, s.p / (n - 1));
       if (fill) fill.style.transform = `scaleY(${k01.toFixed(4)})`;
       if (flare) flare.style.transform = `translate3d(0,${(k01 * railH).toFixed(1)}px,0)`;
-      if (p > 0.02) root.setAttribute("data-moved", "");
-      const reach = Math.floor(p + 0.04);
+      if (f > 0.002) root.setAttribute("data-moved", "");
+      if (model) model.style.opacity = String(1 - gsap.utils.clamp(0, 1, (s.p - 1.2) / 0.3));
+      const reach = Math.floor(s.p + 0.04);
       if (reach !== lit) {
         lit = reach;
         go.forEach((a, i) => a.toggleAttribute("data-lit", i <= reach));
       }
-      const k = Math.round(gsap.utils.clamp(0, n - 1, p));
-      if (k === shown) return;
-      shown = k;
-      items.forEach((s, i) => {
-        s.toggleAttribute("data-on", i === k);
-        s.toggleAttribute("data-off", i !== k);
-      });
-      go.forEach((a, i) => (i === k ? a.setAttribute("aria-current", "step") : a.removeAttribute("aria-current")));
+      const k = Math.round(s.p);
+      if (k !== shown) {
+        shown = k;
+        // The copy leaves upwards and the next arrives from below (the other way when scrolling back).
+        items.forEach((el, i) => {
+          el.toggleAttribute("data-on", i === k);
+          if (i === k) el.removeAttribute("data-off");
+          else el.setAttribute("data-off", i < k ? "up" : "down");
+        });
+        go.forEach((a, i) => (i === k ? a.setAttribute("aria-current", "step") : a.removeAttribute("aria-current")));
+      }
+      // The last beat: the photo, asked for once the story nears its end (never for a visitor who leaves early).
+      if (s.p > n - 2.5) {
+        const src = narrow.matches ? realSrc(ar) : REAL;
+        if (src !== photoAt) photo.src = photoAt = src;
+      }
+      reel.style.setProperty("--sk-wipe", s.wipe.toFixed(4));
+      reel.style.setProperty("--sk-push", s.push.toFixed(4));
+      root.toggleAttribute("data-real", s.wipe >= 1);
     };
 
-    // Where the scroll settles: on a scene it stays; a little past one it returns; further on, the next scene in
-    // the direction of travel. From the current position, not GSAP's projected end (that overshoots after a fling).
-    const settle = (v: number, dir: number) => {
-      const f = v * segs;
-      const base = Math.floor(f + 1e-6);
-      const frac = f - base;
-      if (frac < 0.02 || frac > 0.98) return Math.round(f) / segs;
-      const k = dir > 0 ? (frac < 0.18 ? base : base + 1) : frac > 0.82 ? base + 1 : base;
-      return gsap.utils.clamp(0, segs, k) / segs;
-    };
-
+    // Small screens: the drawing's box (and the film's) ends above the tallest scene's copy, so no copy ever sits on it.
     const measure = () => {
       railH = rail?.clientHeight ?? 0;
-      if (small !== narrow.matches) {
-        small = narrow.matches;
-        drawn = -1;
-        leftAt = -1;
-      }
-      // Small screens: the drawing's box ends above the tallest scene's copy (the rail runs beside it), so no copy ever
-      // sits on it; each scene's own fit (below) may use the room down to its own copy.
+      if (!narrow.matches) return root.style.removeProperty("--sk-art-h");
       const tops = items.map((s) => s.querySelector<HTMLElement>(".sk-copy")?.offsetTop ?? 0);
-      // The box the first frame was drawn in, before the first measure: its scale and offsets (the drawing sits centred
-      // in it, at the size that fits).
-      const [aw0, ah0] = [art.offsetWidth, art.offsetHeight];
-      const s0 = Math.min(aw0 / VIEW.w, ah0 / VIEW.h);
-      if (small) root.style.setProperty("--sk-art-h", `${Math.max(150, Math.round(Math.min(...tops) - art.offsetTop - 14))}px`);
-      else root.style.removeProperty("--sk-art-h");
-      // Layout boxes only (offsets, not rects): the first frame's scale on small screens is not the drawing's.
-      const aw = art.offsetWidth;
-      const ah = art.offsetHeight;
-      if (!aw || !ah) return;
-      const s = Math.min(aw / VIEW.w, ah / VIEW.h);
-      const ox = art.offsetLeft + (aw - VIEW.w * s) / 2;
-      const oy = art.offsetTop + (ah - VIEW.h * s) / 2;
-      geo.px = 1 / s;
-      geo.x0 = -ox / s;
-      geo.x1 = (stage.clientWidth - ox) / s;
-      geo.y0 = -oy / s;
-      geo.y1 = ((small ? Math.max(...tops) : stage.clientHeight) - oy) / s;
-      fits = [];
-      foots = [];
-      if (small) {
-        fadeAt = fade ? fade.offsetTop + 32 : 0;
-        // The first frame sat centred in the default box, at its scale: start from there so the switch does not jump.
-        if (!measured && s0 > 0)
-          start = { f: s0 / s, x: (aw0 - VIEW.w * s0 - (aw - VIEW.w * s)) / 2 / s, y: (ah0 - VIEW.h * s0 - (ah - VIEW.h * s)) / 2 / s };
-        // The room for each scene, in the drawing's units: under the note, beside the rail, above that scene's copy.
-        const rx0 = (art.offsetLeft + 12 - ox) / s;
-        const rx1 = (art.offsetLeft + aw - 8 - ox) / s;
-        const ry0 = ((note ? note.offsetTop + note.offsetHeight + 10 : art.offsetTop + 24) - oy) / s;
-        for (let i = 0; i < n; i++) {
-          const foot = tops[i] - 16;
-          foots.push(foot);
-          const b = subject(frameAt(world, i, true, rtl));
-          const ry1 = (foot - 10 - oy) / s;
-          if (!b || ry1 - ry0 < 40) {
-            fits.push(ID);
-            continue;
-          }
-          const f = gsap.utils.clamp(0.8, 1.75, Math.min((rx1 - rx0) / (b.x1 - b.x0), (ry1 - ry0) / (b.y1 - b.y0)));
-          fits.push({ f, x: (rx0 + rx1) / 2 - (f * (b.x0 + b.x1)) / 2, y: (ry0 + ry1) / 2 - (f * (b.y0 + b.y1)) / 2 });
-        }
-      }
-      const x = geo.x0.toFixed(1);
-      const wd = (geo.x1 - geo.x0).toFixed(1);
-      for (const [el, hpx, top] of [
-        [haze, 120, 1],
-        [glow, 22, 0.5],
-      ] as const) {
-        if (!el) continue;
-        el.setAttribute("x", x);
-        el.setAttribute("width", wd);
-        el.setAttribute("y", (-hpx * top * geo.px).toFixed(1));
-        el.setAttribute("height", (hpx * geo.px).toFixed(1));
-      }
-      lines.forEach((ln) => {
-        ln.setAttribute("x1", x);
-        ln.setAttribute("x2", geo.x1.toFixed(1));
-      });
-      measured = true;
+      root.style.setProperty("--sk-art-h", `${Math.max(150, Math.round(Math.min(...tops) - art.offsetTop - 14))}px`);
+      railH = rail?.clientHeight ?? 0;
     };
-    // The playhead follows the scroll at a pace a step can be seen at: one scene takes about 0.45 s however fast the
-    // scroll got there (a fling across several runs faster), and it eases out as it arrives.
-    const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
-    let target = 0;
-    let cur = 0;
-    let chase = 0;
-    let then = 0;
-    const follow = (t: number) => {
-      const dt = Math.min(0.05, Math.max(0.001, (t - then) / 1000));
-      then = t;
-      const d = (target - cur) * segs; // scenes still to go
-      const a = Math.abs(d);
-      const step = Math.min(a * 11, Math.max(2.6, a * 3)) * dt;
-      cur = a < 1e-4 || a <= step ? target : cur + (Math.sign(d) * step) / segs;
-      tl.progress(cur);
-      chase = cur === target ? 0 : requestAnimationFrame(follow);
-    };
-    const kick = () => {
-      if (chase) return;
-      then = performance.now();
-      chase = requestAnimationFrame(follow);
-    };
-    const st = ScrollTrigger.create({
-      trigger: root,
-      start: "top top",
-      end: "bottom bottom",
-      snap: { snapTo: (v, self) => settle(self ? self.progress : v, self?.direction ?? 1), duration: { min: 0.25, max: 0.6 }, delay: 0.06, ease: "power2.inOut" },
-      onUpdate: (self) => {
-        // Past the point where the scroll would settle on the next scene (settle), the playhead heads there at
-        // once instead of trailing the fling; short of it, it follows the finger or the wheel.
-        const f = self.progress;
-        const to = settle(f, self.direction);
-        target = self.direction > 0 ? Math.max(f, to) : Math.min(f, to);
-        kick();
-        // The spark's tail stretches with the scroll speed.
-        if (flare) flare.style.setProperty("--tail", `${Math.round(gsap.utils.clamp(44, 200, 44 + Math.abs(self.getVelocity()) * 0.05))}px`);
-      },
-      onRefresh: (self) => {
-        measure();
-        drawn = -1;
-        target = self.progress;
-        kick();
-        render();
-      },
-    });
-    for (let i = 0; i < n; i++) tl.addLabel(`scene-${i + 1}`, i);
-    tl.addLabel("real", segs);
-    tl.to(state, { p: segs, duration: segs, onUpdate: render }, 0);
-    items.forEach((s, i) => {
-      const copy = s.querySelector<HTMLElement>(".sk-copy");
-      if (!copy) return;
-      // Down with the beam: the copy sinks away as it arrives and the next drops into place once it has passed.
-      if (i > 0) {
-        tl.fromTo(copy, { opacity: 0 }, { opacity: 1, duration: 0.12 }, i - 0.5);
-        tl.fromTo(copy, { y: -32 }, { y: 0, duration: 0.36, ease: "power3.out" }, i - 0.5);
-        tl.fromTo(all(".sk-w > span", copy), { yPercent: -112 }, { yPercent: 0, duration: 0.34, stagger: 0.035, ease: "power3.out" }, i - 0.5);
-        tl.fromTo(all(":scope > :not(.sk-title)", copy), { opacity: 0 }, { opacity: 1, duration: 0.24, stagger: 0.05, ease: "power1.out" }, i - 0.42);
-      }
-      if (i < n - 1) tl.to(copy, { y: 44, opacity: 0, filter: "blur(5px)", duration: 0.3, ease: "power2.in" }, i + 0.1);
-    });
-    measure();
-    if (small) gsap.to(intro, { k: 1, duration: 0.9, delay: 0.15, ease: "power2.inOut", onUpdate: () => ((drawn = -1), (leftAt = -1), queue()) });
-    else intro.k = 1;
-    // A page opened part-way down the story starts where it is.
-    cur = target = st.progress;
-    tl.progress(cur);
-    render();
-    if (raf) {
-      cancelAnimationFrame(raf);
-      draw(); // the new box and the framing that matches it land in the same frame
-    }
 
-    const toScene = (i: number) => {
-      window.scrollTo({ top: Math.round(st.start + ((st.end - st.start) * i) / segs), behavior: "smooth" });
+    const state = { f: 0 };
+    const tween = gsap.to(state, {
+      f: 1,
+      ease: "none",
+      onUpdate: () => {
+        f = state.f;
+        apply();
+      },
+      scrollTrigger: {
+        trigger: root,
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 0.3,
+        onUpdate: (self) => {
+          // The spark's tail stretches with the scroll speed.
+          if (flare) flare.style.setProperty("--tail", `${Math.round(gsap.utils.clamp(44, 200, 44 + Math.abs(self.getVelocity()) * 0.05))}px`);
+        },
+        onRefresh: () => {
+          measure();
+          apply();
+        },
+      },
+    });
+    const st = tween.scrollTrigger as ScrollTrigger;
+    measure();
+    // A page opened part-way down the story starts where it is.
+    state.f = f = st.progress;
+    apply();
+    load();
+
+    /** The rail's steps: the story's top, the scenes, then the real site (the end of the story). */
+    const stepAt = (i: number) => (i <= 0 ? 0 : i >= n ? 1 : sceneAt(i));
+    const toStep = (i: number) => window.scrollTo({ top: Math.round(st.start + (st.end - st.start) * stepAt(i)), behavior: "smooth" });
+    /** The next step down (dir 1) or up (−1) from where the scroll is, or −1 past either end. */
+    const stepFrom = (dir: number) => {
+      const p = st.progress;
+      if (dir > 0) {
+        for (let i = 0; i <= n; i++) if (stepAt(i) > p + 0.004) return i;
+      } else {
+        for (let i = n; i >= 0; i--) if (stepAt(i) < p - 0.004) return i;
+      }
+      return -1;
     };
     const onGo = (e: Event) => {
       e.preventDefault();
-      toScene(Number((e.currentTarget as HTMLElement).dataset.skGo));
+      toStep(Number((e.currentTarget as HTMLElement).dataset.skGo));
     };
     const onNext = (e: Event) => {
       e.preventDefault();
-      const k = Math.round(state.p);
-      if (k < segs) return toScene(k + 1);
+      const i = stepFrom(1);
+      if (i >= 0) return toStep(i);
       window.scrollTo({ top: Math.round(root.getBoundingClientRect().bottom + window.scrollY - 64), behavior: "smooth" });
     };
     const onFocus = (e: FocusEvent) => {
       const scene = (e.target as Element | null)?.closest?.(".sk-scene");
       const i = scene ? items.indexOf(scene as HTMLElement) : -1;
-      if (i >= 0 && i !== Math.round(state.p)) toScene(i);
+      if (i >= 0 && i !== shown) toStep(i);
     };
-    // ↓ / ↑ (Page Down / Up) step the story one scene while it is on screen; past either end the page scrolls on.
+    // ↓ / ↑ (Page Down / Up) step the story while it is on screen; past either end the page scrolls on.
     const onKey = (e: KeyboardEvent) => {
-      // On screen from its very top (isActive is false at progress 0, the page's first screen).
       const y = window.scrollY;
       if (y < st.start - 2 || y > st.end + 2 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       const dir = e.key === "ArrowDown" || e.key === "PageDown" ? 1 : e.key === "ArrowUp" || e.key === "PageUp" ? -1 : 0;
-      if (!dir) return;
-      const k = Math.round(state.p) + dir;
-      if (k < 0 || k > segs) return;
+      const i = dir ? stepFrom(dir) : -1;
+      if (i < 0) return;
       e.preventDefault();
-      toScene(k);
+      toStep(i);
     };
+    // Another screen size or paper: that film (the drawing holds the stage meanwhile).
     const onResize = () => {
       measure();
-      drawn = -1;
-      queue();
+      load();
+      apply();
     };
+    const theme = new MutationObserver(() => load());
+    theme.observe(html, { attributes: true, attributeFilter: ["class"] });
     go.forEach((a) => a.addEventListener("click", onGo));
     next?.addEventListener("click", onNext);
     root.addEventListener("focusin", onFocus);
@@ -560,13 +362,23 @@ export async function mountScenes(): Promise<Cleanup> {
     narrow.addEventListener("change", onResize);
 
     return () => {
-      if (raf) cancelAnimationFrame(raf);
-      if (chase) cancelAnimationFrame(chase);
+      dead = true;
+      theme.disconnect();
+      tween.scrollTrigger?.kill();
+      tween.kill();
+      for (const t of STARTS) window.removeEventListener(t, start);
       go.forEach((a) => a.removeEventListener("click", onGo));
       next?.removeEventListener("click", onNext);
       root.removeEventListener("focusin", onFocus);
       window.removeEventListener("keydown", onKey);
       narrow.removeEventListener("change", onResize);
+      video.removeEventListener("loadeddata", onLoaded);
+      video.removeEventListener("seeked", onSeeked);
+      video.removeAttribute("src");
+      video.load();
+      if (blob) URL.revokeObjectURL(blob);
+      video.remove();
+      real.remove();
       items.forEach((s) => {
         s.removeAttribute("data-on");
         s.removeAttribute("data-off");
@@ -576,29 +388,14 @@ export async function mountScenes(): Promise<Cleanup> {
         if (i === 0) a.setAttribute("aria-current", "step");
         else a.removeAttribute("aria-current");
       });
-      root.removeAttribute("data-moved");
+      for (const a of ["data-moved", "data-film", "data-real"]) root.removeAttribute(a);
       fill?.style.removeProperty("transform");
       flare?.style.removeProperty("transform");
       flare?.style.removeProperty("--tail");
       model?.style.removeProperty("opacity");
       root.style.removeProperty("--sk-art-h");
-      root.removeAttribute("data-real");
-      photo?.removeAttribute("href");
-      // Back to the first frame, as the server drew it: one layer, no beam.
-      state.p = 0;
-      small = false;
-      drawn = -1;
-      draw();
-      was.replaceChildren();
-      now.removeAttribute("transform");
-      cu?.setAttribute("height", "40000");
-      cd?.setAttribute("y", "20000");
-      cd?.setAttribute("height", "0");
-      wipe?.setAttribute("y1", String(FRAME.y - 200));
-      wipe?.setAttribute("y2", String(FRAME.y - 100));
-      beam?.style.removeProperty("opacity");
-      beam?.removeAttribute("transform");
-      if (narrow.matches) svg.setAttribute("data-ssr", "");
+      reel.style.removeProperty("--sk-wipe");
+      reel.style.removeProperty("--sk-push");
     };
   };
 

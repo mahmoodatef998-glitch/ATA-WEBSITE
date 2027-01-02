@@ -7,25 +7,25 @@ import { fmt, gensetBySlug } from "@/lib/gensets";
 import { splitWords } from "@/lib/words";
 import { storyScenes, storyText, type StoryKey } from "@/content/home-story";
 import { buildWorld } from "@/components/spark/world";
-import { frameAt, FRAME, VIEW } from "@/components/spark/story";
+import { frameAt, VIEW } from "@/components/spark/story";
+import { phoneFirstFrame, phoneFit } from "@/components/spark/fit";
 
 /*
  * Home hero: the power story in five scenes (power → engineering → assembly → switchgear → integration), told by a
  * spark. A blueprint drawing in 3D (src/components/spark/, built in code: no model files, no WebGL) fills the screen,
  * the copy over it: the ATA-C150 at its canopy size, the canopy opening out, an ATS panel assembling itself, its door
- * opening and the changeover lever flipping, the MDBs and a building lighting up. Each scene arrives from above: a
- * beam of current runs down the screen and the next scene follows it. A rail at the screen's edge is the story's
- * single-line diagram: a spark runs down it as the visitor scrolls (or presses ↓), lighting each station.
+ * opening and the changeover lever flipping, the MDBs and a building lighting up, then the photo of the finished
+ * site. A rail at the screen's edge is the story's single-line diagram: a spark runs down it as the visitor scrolls
+ * (or presses ↓), lighting each station.
  * - Every screen at least 520 px tall, with motion (html.story): the CSS pins the stage (motion.css, .sk) and the
- *   GSAP scene "spark" (src/components/motion/scenes.ts) scrubs the story, the drawing, the rail and the copy.
+ *   GSAP scene "spark" (src/components/motion/scenes.ts) plays the story as a film (src/components/spark/film.ts,
+ *   rendered from this drawing by scripts/hero-film.ts) with the scroll, and runs the rail and the copy.
  * - Reduced motion and very short windows: the scenes stack under the first drawing (no script needed).
  * Server-rendered complete: the first frame of the drawing is in the HTML (an inline SVG, never the LCP element), so
  * the copy is the LCP element on every screen. One H1 (scene 1: the page topic, then the headline); the rest are H2.
  */
 const pad = (n: number) => String(n).padStart(2, "0");
 const MODEL = "ata-c150";
-/** Illustrative photo of the finished site (generated from the drawing's last frame; no real project). */
-const REAL = "/images/hero/site-real.webp";
 
 type Cta = { sendBoq: string; whatsapp: string };
 
@@ -106,106 +106,40 @@ export function SparkHero({ locale, h1, intro, cta }: { locale: Locale; h1: stri
   const dims = e?.l && e.w && e.h ? { l: e.l, w: e.w, h: e.h } : { l: 3894, w: 1355, h: 2207 };
   const world = buildWorld(dims);
   const first = frameAt(world, 0, false, rtl);
+  // Small screens see the first frame as the phone film starts: closer (story.ts, `small`) and fitted (fit.ts).
+  const firstSmall = phoneFirstFrame(phoneFit(world, 0, rtl));
   const labels = [dims.l, dims.w, dims.h].map((v) => `${fmt(v)} mm`);
 
   return (
     <section
       id="story"
       data-scene="spark"
-      data-dims={`${dims.l} ${dims.w} ${dims.h}`}
       className="sk relative -mt-16"
+      style={vars({ "--sk-first": firstSmall })}
       aria-labelledby="scene-1-h"
     >
       <div className="sk-stage">
         <span className="sk-grid" aria-hidden="true" />
         <div className="sk-art" aria-hidden="true">
-          <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} preserveAspectRatio="xMidYMid meet" data-ssr="">
-            <defs>
-              <radialGradient id="sk-glow">
-                <stop offset="0" stopColor="#fffbe0" />
-                <stop offset="0.25" stopColor="#f9ed1e" stopOpacity="0.95" />
-                <stop offset="0.55" stopColor="#82d2e9" stopOpacity="0.45" />
-                <stop offset="1" stopColor="#82d2e9" stopOpacity="0" />
-              </radialGradient>
-              {/* The real site follows the beam down the screen (scenes.ts moves the gradient). */}
-              <linearGradient id="sk-rv" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={FRAME.y - 200} y2={FRAME.y - 100}>
-                <stop offset="0" stopColor="#fff" />
-                <stop offset="1" stopColor="#000" />
-              </linearGradient>
-              <linearGradient id="sk-rf" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stopColor="#000" />
-                <stop offset="0.12" stopColor="#fff" />
-                <stop offset="0.9" stopColor="#fff" />
-                <stop offset="1" stopColor="#000" />
-              </linearGradient>
-              {/* The beam: a haze over what it has passed, a glow, a bright core. */}
-              <linearGradient id="sk-bh" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stopColor="#82d2e9" stopOpacity="0" />
-                <stop offset="1" stopColor="#82d2e9" stopOpacity="0.32" />
-              </linearGradient>
-              <linearGradient id="sk-bg" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stopColor="#82d2e9" stopOpacity="0" />
-                <stop offset="0.5" stopColor="#82d2e9" stopOpacity="0.9" />
-                <stop offset="1" stopColor="#82d2e9" stopOpacity="0" />
-              </linearGradient>
-              {/* Above the beam the scene it brings, below it the scene it leaves (scenes.ts moves both edges). */}
-              <clipPath id="sk-cu" clipPathUnits="userSpaceOnUse">
-                <rect x="-20000" y="-20000" width="40000" height="40000" />
-              </clipPath>
-              <clipPath id="sk-cd" clipPathUnits="userSpaceOnUse">
-                <rect x="-20000" y="20000" width="40000" height="0" />
-              </clipPath>
-              <mask id="sk-rm" maskUnits="userSpaceOnUse" x={FRAME.x} y={FRAME.y} width={FRAME.w} height={FRAME.h}>
-                <rect x={FRAME.x} y={FRAME.y} width={FRAME.w} height={FRAME.h} fill="url(#sk-rv)" />
-              </mask>
-              <mask id="sk-fm" maskUnits="userSpaceOnUse" x={FRAME.x} y={FRAME.y} width={FRAME.w} height={FRAME.h}>
-                <rect x={FRAME.x} y={FRAME.y} width={FRAME.w} height={FRAME.h} fill="url(#sk-rf)" />
-              </mask>
-            </defs>
-            <g className="sk-was" clipPath="url(#sk-cd)" />
-            <g className="sk-now" clipPath="url(#sk-cu)">
-              <g className="sk-shift">
-                <g className="sk-g">
-                  {first.items.map((it, i) => (
-                    <path key={i} className={it.c} d={it.d} />
-                  ))}
-                </g>
-                <image className="sk-logo" href="/brand/logo.svg" width="1" height="1" preserveAspectRatio="xMidYMid meet" transform={first.logo ?? undefined} />
-                <g className="sk-dims">
-                  {labels.map((t, i) => {
-                    const m = first.marks[i];
-                    return (
-                      <text key={t + i} x={m?.[0] ?? 0} y={m?.[1] ?? 0} textAnchor={i === 0 ? "middle" : "start"} direction="ltr">
-                        {t}
-                      </text>
-                    );
-                  })}
-                </g>
-                <g className="sk-spark">
-                  <circle r="30" fill="url(#sk-glow)" />
-                  <circle r="4.5" className="sk-core" />
-                </g>
+          {/* The first frame (the film takes over at the first scroll); on small screens it sits at the top of its box,
+              as the film does. */}
+          <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} preserveAspectRatio="xMidYMin meet" data-ssr="">
+            <g className="sk-shift">
+              <g className="sk-g">
+                {first.items.map((it, i) => (
+                  <path key={i} className={it.c} d={it.d} />
+                ))}
               </g>
-            </g>
-            {/* The last beat: the drawing turns into the working site. The photo was made from the last frame in FRAME;
-                its address is set by the scene script (never in the first load), and it is mirrored with the drawing. */}
-            <g className="sk-real" transform={rtl ? `matrix(-1 0 0 1 ${VIEW.w} 0)` : undefined}>
-              <g mask="url(#sk-rm)">
-                {/* Small screens feather its top and foot into the paper; wide screens show it edge to edge. */}
-                <g className="sk-feather" mask="url(#sk-fm)">
-                  <image data-href={REAL} x={FRAME.x} y={FRAME.y} width={FRAME.w} height={FRAME.h} preserveAspectRatio="xMidYMid slice" />
-                </g>
-              </g>
-            </g>
-            {/* The beam (scenes.ts sets its reach across the stage and moves it down). */}
-            <g className="sk-beam">
-              <rect className="sk-beam-haze" x="-2000" y="-120" width="5200" height="120" fill="url(#sk-bh)" />
-              <rect className="sk-beam-glow" x="-2000" y="-12" width="5200" height="24" fill="url(#sk-bg)" />
-              <line className="sk-beam-core" x1="-2000" x2="3200" y1="0" y2="0" />
-              <line className="sk-beam-hot" x1="-2000" x2="3200" y1="0" y2="0" />
-              <g className="sk-beam-head">
-                <circle r="34" fill="url(#sk-glow)" />
-                <circle r="5" className="sk-core" />
+              <image className="sk-logo" href="/brand/logo.svg" width="1" height="1" preserveAspectRatio="xMidYMid meet" transform={first.logo ?? undefined} />
+              <g className="sk-dims">
+                {labels.map((t, i) => {
+                  const m = first.marks[i];
+                  return (
+                    <text key={t + i} x={m?.[0] ?? 0} y={m?.[1] ?? 0} textAnchor={i === 0 ? "middle" : "start"} direction="ltr">
+                      {t}
+                    </text>
+                  );
+                })}
               </g>
             </g>
           </svg>
@@ -213,7 +147,9 @@ export function SparkHero({ locale, h1, intro, cta }: { locale: Locale; h1: stri
             <span dir="ltr">{g?.code ?? "ATA-C150"}</span> · {x.model}
           </p>
         </div>
-        {/* Small screens: the paper fades in under each scene's drawing, just above its copy (scenes.ts moves it). */}
+        {/* The film and, after it, the photo of the finished site (scenes.ts puts both in: neither is in the first load). */}
+        <div className="sk-reel" aria-hidden="true" />
+        {/* Small screens: the paper fades in under the drawing, above the copy. */}
         <span className="sk-fade" aria-hidden="true" />
 
         {scenes.map((s, i) => {
