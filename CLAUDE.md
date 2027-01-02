@@ -46,8 +46,13 @@
   included, via html.story; stacked only for reduced motion and very short windows). A spark runs down the rail (the
   story's single-line diagram, ↓ / ↑ step it) while a 3D blueprint drawing follows: src/components/spark/ is a small
   SVG projector (no WebGL, no model files) built from the ATA-C150's range-data canopy size; its first frame is in the
-  HTML so the copy stays the LCP element. Wide screens: one drawing across the whole stage (story.ts FRAME, covered
-  in CSS), the copy over its inline start on a paper wash. A last beat after scene 5 wipes in
+  HTML so the copy stays the LCP element. Each scene change is a beam sweeping down the stage: the new scene drops in
+  above it, the old one sinks below (scenes.ts, a paced playhead, about 0.8 s a scene). Copy is short (a headline and
+  one line) and never sits on the drawing or the photo: wide screens put it in the stage's open top corner (one
+  drawing across the whole stage, story.ts FRAME, covered in CSS; the set steps out of scene 4's close view; scene 5's
+  links stack), small screens end the drawing above the tallest copy (--sk-art-h, set without layout shift). Check
+  both with a render at several sizes after any camera or copy change. The rail runs down the screen's inline edge.
+  A last beat after scene 5 wipes in (top to bottom, led by the beam)
   public/images/hero/site-real.webp, an AI photo of the finished site made from a render of the last frame in FRAME
   (no real project; loaded by the script only, never in first load; mirrored for Arabic), then a slow CSS push-in. The
   note reads "Illustrative drawings and image"; the logo on the canopy is the official /brand/logo.svg. Regenerate the

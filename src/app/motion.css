@@ -730,7 +730,7 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
   position: absolute; inset: 0; pointer-events: none;
   background-image: linear-gradient(var(--sk-faint) 1px, transparent 1px), linear-gradient(90deg, var(--sk-faint) 1px, transparent 1px);
   background-size: 32px 32px;
-  mask-image: radial-gradient(80% 75% at 62% 45%, #000 30%, transparent 85%);
+  mask-image: radial-gradient(95% 90% at 55% 50%, #000 40%, transparent 95%);
 }
 .sk-art { position: relative; order: 2; width: 100%; max-width: 44rem; aspect-ratio: 6 / 5; margin: 1.5rem auto 0; }
 .sk-art svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -770,8 +770,11 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 .sk-spark { display: none; }
 .sk-spark.on { display: inline; }
 .sk-core { fill: #fffbe0; stroke: var(--sk-volt); stroke-width: 2; }
-/* The real site (the last beat): wiped in by scenes.ts, then alive: a slow push-in while it stays on screen. */
-.sk-scan { opacity: 0; transition: opacity 250ms; }
+/* The beam (scenes.ts): each scene arrives from above behind it, and so does the real site in the last beat. */
+.sk-beam { opacity: 0; pointer-events: none; }
+.sk-beam-core { stroke: var(--sk-hot); stroke-width: 3.5px; stroke-opacity: 0.85; vector-effect: non-scaling-stroke; }
+.sk-beam-hot { stroke: #ffffff; stroke-width: 1.4px; vector-effect: non-scaling-stroke; }
+/* The real site (the last beat), then alive: a slow push-in while it stays on screen. */
 .sk-real image { transform-box: fill-box; transform-origin: 62% 56%; }
 .sk[data-real] .sk-real image { animation: sk-live 26s ease-in-out infinite alternate; }
 @keyframes sk-live { from { transform: scale(1); } to { transform: scale(1.05) translate(-0.5%, -0.4%); } }
@@ -783,7 +786,7 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 .sk-bolt { width: 0.6rem; height: 0.9rem; flex: none; color: #f2d600; filter: drop-shadow(0 0 1px #b89a00) drop-shadow(0 0 6px rgb(249 237 30 / 0.6)); }
 .sk-title { margin-top: 1rem; }
 .sk-seo { display: block; max-width: 34rem; margin-bottom: 0.75rem; font-size: 0.9375rem; font-weight: 600; line-height: 1.45; color: var(--color-muted); }
-.sk-head { display: block; font-size: clamp(2.3rem, 9.6vw, 3.3rem); font-weight: 800; line-height: 1.03; letter-spacing: -0.025em; color: var(--sk-ink); text-wrap: balance; }
+.sk-head { display: block; font-size: clamp(2rem, 8.4vw, 2.9rem); font-weight: 800; line-height: 1.03; letter-spacing: -0.025em; color: var(--sk-ink); text-wrap: balance; }
 .sk-head:lang(en) { text-transform: uppercase; }
 .sk-head:lang(ar) { line-height: 1.32; letter-spacing: 0; }
 /* The last word in the brand blue over a sky-blue highlighter stroke. */
@@ -793,8 +796,8 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 }
 .sk-w { display: inline-block; overflow: hidden; vertical-align: top; padding-block: 0.06em 0.14em; margin-block: -0.06em -0.14em; }
 .sk-w > span { display: inline-block; }
-.sk-sub { max-width: 34rem; margin-top: 1rem; font-size: 1.125rem; font-weight: 600; line-height: 1.5; color: var(--sk-ink); }
-.sk-intro, .sk-detail { max-width: 36rem; margin-top: 0.85rem; font-size: 1rem; line-height: 1.7; color: var(--color-muted); }
+.sk-sub { max-width: 30rem; margin-top: 0.9rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.5; color: var(--sk-ink); }
+.sk-intro { max-width: 32rem; margin-top: 0.9rem; font-size: 0.9375rem; line-height: 1.65; color: var(--color-muted); }
 .sk-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 1.5rem; }
 .sk-ctas:empty { display: none; }
 .sk-link { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.4rem; font-weight: 700; color: var(--color-primary); text-underline-offset: 5px; }
@@ -811,7 +814,7 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
   .sk-art { grid-column: 2; grid-row: 1; margin: 0; }
   .sk-scene + .sk-scene { align-self: start; padding-top: 0; }
   .sk-note { grid-column: 1 / -1; }
-  .sk-head { font-size: clamp(2.8rem, 4.6vw, 4.6rem); }
+  .sk-head { font-size: clamp(2.4rem, 3.8vw, 3.8rem); }
 }
 
 /* Pinned story: every screen at least 520 px tall while html.story is set (init.ts: JS on, no reduced motion).
@@ -879,35 +882,48 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 @keyframes sk-cue { from { translate: 0 -100%; } to { translate: 0 100%; } }
 @keyframes sk-zap { 0% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.9; } }
 
-/* Wide screens: one drawing across the whole stage, the copy over its inline start (a soft paper wash keeps it
-   legible), the rail beside the copy. The drawing's box covers the stage with story.ts FRAME (1800 × 1012.5 view
-   units, its centre at 384 / 509.65, mirrored for Arabic), so the photo of the real site lines up with it. */
+/* Wide screens: the drawing fills the stage; the copy sits in its open top corner (every scene and the photo keep
+   it clear: the set lies low, the building at the inline end), a soft glow of paper behind it; the rail runs down
+   the screen's inline edge, naming the current station only. The drawing's box covers the stage with story.ts FRAME (1800 × 1012.5 view units,
+   its centre at 384 / 509.65, mirrored for Arabic), so the photo of the real site lines up with it. */
 @media (min-width: 1024px) and (min-height: 520px) {
-  .story .sk { --sk-col: min(34rem, 38%); --sk-u: max(calc(100vw / 1800), calc(100svh / 1012.5)); }
+  .story .sk { --sk-col: min(29rem, 36%); --sk-u: max(calc(100vw / 1800), calc(100svh / 1012.5)); }
   /* Centred by flex, not by a translate (GSAP owns the copy's transform). */
-  .story .sk-scene .sk-copy { top: 4.5rem; bottom: 4rem; inset-inline-start: var(--sk-side); width: var(--sk-col); display: flex; flex-direction: column; justify-content: center; }
-  .story .sk-rail { top: 8rem; bottom: 5.5rem; inset-inline-start: calc(var(--sk-side) + var(--sk-col) + 2rem); }
+  .story .sk-scene .sk-copy { top: calc(4rem + clamp(0.75rem, 4.5svh, 3rem)); inset-inline-start: var(--sk-side); width: var(--sk-col); isolation: isolate; }
+  .story .sk-scene .sk-copy::before { content: ""; position: absolute; inset: -2.5rem -3.5rem; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--sk-bg) 86%, transparent) 55%, color-mix(in srgb, var(--sk-bg) 0%, transparent)); }
+  /* Scene 5: its links stacked, so the row ends short of the set in the drawing and in the photo. */
+  .story .sk-scene:last-of-type .sk-ctas { flex-direction: column; align-items: flex-start; gap: 0.85rem; }
+  /* Over the photo's horizon: the text link on a paper pill. */
+  .story .sk .sk-scene:last-of-type .sk-link { margin-inline-start: -0.7rem; padding: 0.3rem 0.7rem; border-radius: 999px; background: color-mix(in srgb, var(--sk-bg) 0%, transparent); transition: background-color 600ms ease; }
+  .story .sk[data-real] .sk-scene:last-of-type .sk-link { background: color-mix(in srgb, var(--sk-bg) 88%, transparent); }
+  .story .sk-rail { top: 8rem; bottom: 5.5rem; inset-inline-end: clamp(1rem, 2vw, 2rem); }
+  /* The current station's name, on a paper pill (others on hover or focus). */
+  .story .sk-node-t { inset-inline-start: auto; inset-inline-end: calc(100% + 0.55rem); padding: 0.3rem 0.6rem; border-radius: 999px; background: color-mix(in srgb, var(--sk-bg) 88%, transparent); text-shadow: none; opacity: 0; transition: opacity 300ms; }
+  .story .sk-rail a[aria-current] .sk-node-t, .story .sk-rail a:hover .sk-node-t, .story .sk-rail a:focus-visible .sk-node-t { opacity: 1; }
   .story .sk-art { top: calc(50% - var(--sk-u) * 509.65); left: calc(50% - var(--sk-u) * 384); width: calc(var(--sk-u) * 1200); height: calc(var(--sk-u) * 1000); }
   .story[dir="rtl"] .sk-art { left: calc(50% - var(--sk-u) * 816); }
-  .story .sk-stage::before {
-    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-    background: linear-gradient(90deg, color-mix(in srgb, var(--sk-bg) 94%, transparent) calc(var(--sk-side) + var(--sk-col) * 0.7), color-mix(in srgb, var(--sk-bg) 0%, transparent) calc(var(--sk-side) + var(--sk-col) + 10rem));
-  }
-  .story[dir="rtl"] .sk-stage::before { background: linear-gradient(270deg, color-mix(in srgb, var(--sk-bg) 94%, transparent) calc(var(--sk-side) + var(--sk-col) * 0.7), color-mix(in srgb, var(--sk-bg) 0%, transparent) calc(var(--sk-side) + var(--sk-col) + 10rem)); }
+  /* The photo runs edge to edge. */
+  .story .sk-feather { mask: none; }
   /* Under the set, at the foot of the stage (in the drawing box's own coordinates). */
   .story .sk-model { top: calc(50svh + var(--sk-u) * 509.65 - 3rem); bottom: auto; inset-inline-start: auto; left: calc(var(--sk-u) * 600); right: auto; translate: -50% 0; white-space: nowrap; }
   .story .sk-cue { bottom: 1.6rem; inset-inline-start: var(--sk-side); }
   .story .sk-note { bottom: 1.25rem; inset-inline-end: var(--sk-side); }
-  .story .sk-head { font-size: clamp(2.8rem, min(4.4vw, 9svh), 5rem); }
-  .story .sk-sub { font-size: clamp(1.125rem, 1.4vw, 1.3rem); }
+  .story .sk-title { margin-top: 0.85rem; }
+  .story .sk-seo { font-size: 0.875rem; }
+  .story .sk-head { font-size: clamp(2.1rem, min(3.2vw, 6.6svh), 3.6rem); }
+  .story .sk-sub { font-size: clamp(1rem, 1.1vw, 1.125rem); }
+}
+/* Large screens: a wider column keeps every headline to three lines. */
+@media (min-width: 1600px) and (min-height: 520px) {
+  .story .sk { --sk-col: min(34rem, 32%); }
 }
 @media (min-width: 1024px) and (min-height: 520px) and (max-height: 780px) {
-  .story .sk { --sk-col: min(38rem, 42%); }
+  .story .sk { --sk-col: min(31rem, 40%); }
   .story .sk-title { margin-top: 0.6rem; }
-  .story .sk-seo { margin-bottom: 0.45rem; font-size: 0.875rem; }
-  .story .sk-head { font-size: clamp(2.3rem, min(4.2vw, 8.2svh), 4rem); }
-  .story .sk-sub { margin-top: 0.6rem; font-size: 1.0625rem; }
-  .story .sk-intro, .story .sk-detail { margin-top: 0.5rem; font-size: 0.9375rem; line-height: 1.6; }
+  .story .sk-seo { margin-bottom: 0.45rem; font-size: 0.8125rem; }
+  .story .sk-head { font-size: clamp(1.9rem, min(3vw, 6.2svh), 3rem); }
+  .story .sk-sub { margin-top: 0.6rem; font-size: 1rem; }
+  .story .sk-intro { margin-top: 0.5rem; font-size: 0.875rem; line-height: 1.6; }
   .story .sk-ctas { margin-top: 1rem; }
   .story .sk-rail { top: 6rem; bottom: 4.5rem; }
   .sk-node { width: 2.2rem; height: 2.2rem; }
@@ -919,26 +935,36 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 /* Small screens (phones, tablets): the drawing under the header, the rail along its inline end, the copy at the
    foot over a white fade, above the phone action bar. */
 @media (max-width: 1023.98px) and (min-height: 520px) {
-  .story .sk-art { top: 3.75rem; inset-inline: 0; height: 52svh; }
+  /* The drawing ends above the copy (scenes.ts sets --sk-art-h from the tallest scene's copy) and short of the rail. */
+  .story .sk-art { top: 3.75rem; inset-inline: 0 3rem; height: var(--sk-art-h, 52svh); }
   /* The first frame is drawn for wide screens; small screens see it closer (story.ts, `small`) until the script
      takes over with the same framing. */
   .story .sk-art svg[data-ssr] { scale: 1.3; transform-origin: 50% 54%; }
   .story .sk-model { display: none; }
-  .story .sk-stage::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; z-index: 2; height: 60%; pointer-events: none; background: linear-gradient(180deg, rgb(255 255 255 / 0), var(--sk-bg) 30%); }
-  .dark .story .sk-stage::after { background: linear-gradient(180deg, transparent, var(--sk-bg) 30%); }
+  /* The fade and the stations follow --sk-art-h through paint and translate only, so setting it shifts no layout. */
+  .story .sk-stage::after { content: ""; position: absolute; inset-inline: 0; top: 3.75rem; bottom: 0; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgb(255 255 255 / 0) calc(var(--sk-art-h, 52svh) - 2rem), var(--sk-bg) var(--sk-art-h, 52svh)); }
+  .dark .story .sk-stage::after { background: linear-gradient(180deg, transparent calc(var(--sk-art-h, 52svh) - 2rem), var(--sk-bg) var(--sk-art-h, 52svh)); }
   .story .sk-scene .sk-copy { inset-inline: var(--sk-edge-x); bottom: calc(var(--sk-bar, 0px) + 1.25rem); }
-  .story .sk-rail { top: 5.5rem; height: calc(52svh - 4rem); inset-inline-end: 0.5rem; width: 2.5rem; }
+  .story .sk-rail { --sk-rail-h: calc(var(--sk-art-h, 52svh) - 2.5rem); top: 5.5rem; height: var(--sk-rail-h); inset-inline-end: 0.5rem; width: 2.5rem; }
+  .story .sk-rail li { top: 0; translate: -50% calc(var(--k) * var(--sk-rail-h) - 50%); }
   .story .sk-node { width: 2rem; height: 2rem; }
   .story .sk-node .sk-sym { width: 1.05rem; height: 1.05rem; }
   .story .sk-node-t, .story .sk-cue { display: none; }
   .story .sk-note { top: 4.5rem; inset-inline-start: var(--sk-edge-x); }
   .story .sk-title { margin-top: 0.7rem; padding-inline-end: 2.75rem; } /* clear of the rail's last node */
   .story .sk-seo { margin-bottom: 0.5rem; font-size: 0.875rem; }
-  .story .sk-head { font-size: clamp(2rem, min(9.2vw, 5.6svh), 3.3rem); }
-  .story .sk-sub { margin-top: 0.6rem; font-size: 1.0625rem; }
-  .story .sk-intro, .story .sk-detail { margin-top: 0.5rem; font-size: 0.9375rem; line-height: 1.6; }
+  .story .sk-head { font-size: clamp(1.65rem, min(7.6vw, 4.6svh), 2.5rem); }
+  .story .sk-sub { margin-top: 0.55rem; font-size: 1rem; }
+  .story .sk-intro { margin-top: 0.5rem; font-size: 0.875rem; line-height: 1.6; }
   .story .sk-ctas { margin-top: 1rem; gap: 0.6rem 0.9rem; }
   .story .sk-ctas .btn { padding-inline: 1.1rem; font-size: 0.9375rem; }
+}
+/* Small phones: both calls to action on one line. */
+@media (max-width: 419.98px) and (min-height: 520px) {
+  .story .sk-ctas { gap: 0.5rem 0.75rem; }
+  .story .sk-ctas > * { flex: none; white-space: nowrap; }
+  .story .sk-ctas .btn { padding-inline: 0.8rem; font-size: 0.875rem; }
+  .story .sk-ctas .btn .nudge { display: none; }
 }
 /* The phone action bar (MobileActionBar, below 768 px) covers the foot of the stage. */
 @media (max-width: 767.98px) and (min-height: 520px) {
@@ -946,11 +972,10 @@ html:not([data-at-top]) .hdr-logo { transform: scale(0.92); }
 }
 @media (max-width: 1023.98px) and (min-height: 520px) and (max-height: 820px) {
   .story .sk-intro { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-  .story .sk-detail { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 }
-@media (max-width: 1023.98px) and (min-height: 520px) and (max-height: 660px) {
+@media (max-width: 1023.98px) and (min-height: 520px) and (max-height: 700px) {
   .story .sk-intro { -webkit-line-clamp: 2; }
-  .story .sk-detail { display: none; }
+  .story .sk-seo { font-size: 0.8125rem; }
 }
 
 /* ----------------------------------------------------------------- Safety */
