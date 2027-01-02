@@ -24,7 +24,7 @@ export const home = {
   en: {
     eyebrow: "Diesel generators · ATS & AMF · Switchgear",
     h1: "Diesel generators and switchgear for UAE projects",
-    intro: `ATA supplies ${R.count} diesel generator models from ${fmt(R.min)} to ${fmt(R.max)} kVA on ${list(ENGINES, "and")} engines, and handles the design, supply and integration of the ATS, AMF and synchronizing panels and MDBs that go with them. Send a load list, BOQ or SLD and get a clear, itemised quotation.`,
+    intro: `ATA supplies ${R.count} diesel generator models from ${fmt(R.min)} to ${fmt(R.max)} kVA, with the ATS, AMF and synchronizing panels and MDBs they need. Send your BOQ or SLD for an itemised quotation.`,
     families: [
       { href: "/generators", art: "genset" as const, title: "Diesel generators", body: `${R.count} ATA models from ${fmt(R.min)} to ${fmt(R.max)} kVA, open or in a silent canopy, each with a full specification and a downloadable datasheet.` },
       { href: "/switchgear", art: "panel" as const, title: "Switchgear & control panels", body: "ATS, AMF and synchronizing panels for the generator side, then MDB, SMDB, MCC, distribution boards, capacitor banks and control panels." },
@@ -87,7 +87,7 @@ export const home = {
   ar: {
     eyebrow: "مولدات ديزل · لوحات ATS وAMF · لوحات كهربائية",
     h1: "مولدات ديزل ولوحات كهربائية لمشاريع الإمارات",
-    intro: `تورّد ATA ‏${R.count} طرازاً من مجموعات توليد الديزل من ${fmt(R.min)} إلى ${fmt(R.max)} ك.ف.أ بمحركات ${listAr(ENGINES)}، وتتولى تصميم وتوريد وتجميع لوحات ATS وAMF والتزامن ولوحات التوزيع الرئيسية المرافقة لها. أرسل قائمة الأحمال أو جدول الكميات أو المخطط أحادي الخط واحصل على عرض سعر واضح ومفصّل.`,
+    intro: `تورّد ATA ‏${R.count} طرازاً من مولدات الديزل من ${fmt(R.min)} إلى ${fmt(R.max)} ك.ف.أ، مع لوحات ATS وAMF والتزامن ولوحات التوزيع التي تحتاجها. أرسل جدول الكميات أو المخطط أحادي الخط واحصل على عرض سعر مفصّل.`,
     families: [
       { href: "/generators", art: "genset" as const, title: "مولدات الديزل", body: `${R.count} طرازاً من ATA من ${fmt(R.min)} إلى ${fmt(R.max)} ك.ف.أ، مفتوحة أو داخل كابينة عازلة للصوت، لكل منها مواصفات كاملة ونشرة بيانات قابلة للتنزيل.` },
       { href: "/switchgear", art: "panel" as const, title: "اللوحات الكهربائية ولوحات التحكم", body: "لوحات ATS وAMF والتزامن لجهة المولد، ثم لوحات MDB وSMDB وMCC ولوحات التوزيع ومكثفات تحسين معامل القدرة ولوحات التحكم." },

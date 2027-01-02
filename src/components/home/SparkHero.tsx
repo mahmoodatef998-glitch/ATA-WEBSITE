@@ -11,11 +11,11 @@ import { frameAt, FRAME, VIEW } from "@/components/spark/story";
 
 /*
  * Home hero: the power story in five scenes (power → engineering → assembly → switchgear → integration), told by a
- * spark. A rail beside the copy is the single-line diagram of the story: the spark runs down it as the visitor
- * scrolls (or presses ↓), lighting each station; next to it a blueprint drawing in 3D (src/components/spark/, built
- * in code: no model files, no WebGL) follows the same current: the ATA-C150 at its canopy size, the canopy opening
- * out, an ATS panel assembling itself, its door opening and the changeover lever flipping, the MDBs and a building
- * lighting up.
+ * spark. A blueprint drawing in 3D (src/components/spark/, built in code: no model files, no WebGL) fills the screen,
+ * the copy over it: the ATA-C150 at its canopy size, the canopy opening out, an ATS panel assembling itself, its door
+ * opening and the changeover lever flipping, the MDBs and a building lighting up. Each scene arrives from above: a
+ * beam of current runs down the screen and the next scene follows it. A rail at the screen's edge is the story's
+ * single-line diagram: a spark runs down it as the visitor scrolls (or presses ↓), lighting each station.
  * - Every screen at least 520 px tall, with motion (html.story): the CSS pins the stage (motion.css, .sk) and the
  *   GSAP scene "spark" (src/components/motion/scenes.ts) scrubs the story, the drawing, the rail and the copy.
  * - Reduced motion and very short windows: the scenes stack under the first drawing (no script needed).
@@ -127,8 +127,8 @@ export function SparkHero({ locale, h1, intro, cta }: { locale: Locale; h1: stri
                 <stop offset="0.55" stopColor="#82d2e9" stopOpacity="0.45" />
                 <stop offset="1" stopColor="#82d2e9" stopOpacity="0" />
               </radialGradient>
-              {/* The real site wipes in along the current (scenes.ts moves the gradient); its top and foot fade out. */}
-              <linearGradient id="sk-rv" gradientUnits="userSpaceOnUse" x1={FRAME.x - 160} x2={FRAME.x} y1="0" y2="0">
+              {/* The real site follows the beam down the screen (scenes.ts moves the gradient). */}
+              <linearGradient id="sk-rv" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={FRAME.y - 200} y2={FRAME.y - 100}>
                 <stop offset="0" stopColor="#fff" />
                 <stop offset="1" stopColor="#000" />
               </linearGradient>
@@ -138,12 +138,23 @@ export function SparkHero({ locale, h1, intro, cta }: { locale: Locale; h1: stri
                 <stop offset="0.9" stopColor="#fff" />
                 <stop offset="1" stopColor="#000" />
               </linearGradient>
-              <linearGradient id="sk-sc" x1="0" x2="1" y1="0" y2="0">
+              {/* The beam: a haze over what it has passed, a glow, a bright core. */}
+              <linearGradient id="sk-bh" x1="0" x2="0" y1="0" y2="1">
                 <stop offset="0" stopColor="#82d2e9" stopOpacity="0" />
-                <stop offset="0.7" stopColor="#82d2e9" stopOpacity="0.85" />
-                <stop offset="0.92" stopColor="#f9ed1e" />
-                <stop offset="1" stopColor="#fffbe0" />
+                <stop offset="1" stopColor="#82d2e9" stopOpacity="0.32" />
               </linearGradient>
+              <linearGradient id="sk-bg" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stopColor="#82d2e9" stopOpacity="0" />
+                <stop offset="0.5" stopColor="#82d2e9" stopOpacity="0.9" />
+                <stop offset="1" stopColor="#82d2e9" stopOpacity="0" />
+              </linearGradient>
+              {/* Above the beam the scene it brings, below it the scene it leaves (scenes.ts moves both edges). */}
+              <clipPath id="sk-cu" clipPathUnits="userSpaceOnUse">
+                <rect x="-20000" y="-20000" width="40000" height="40000" />
+              </clipPath>
+              <clipPath id="sk-cd" clipPathUnits="userSpaceOnUse">
+                <rect x="-20000" y="20000" width="40000" height="0" />
+              </clipPath>
               <mask id="sk-rm" maskUnits="userSpaceOnUse" x={FRAME.x} y={FRAME.y} width={FRAME.w} height={FRAME.h}>
                 <rect x={FRAME.x} y={FRAME.y} width={FRAME.w} height={FRAME.h} fill="url(#sk-rv)" />
               </mask>
@@ -151,35 +162,51 @@ export function SparkHero({ locale, h1, intro, cta }: { locale: Locale; h1: stri
                 <rect x={FRAME.x} y={FRAME.y} width={FRAME.w} height={FRAME.h} fill="url(#sk-rf)" />
               </mask>
             </defs>
-            <g className="sk-g">
-              {first.items.map((it, i) => (
-                <path key={i} className={it.c} d={it.d} />
-              ))}
+            <g className="sk-was" clipPath="url(#sk-cd)" />
+            <g className="sk-now" clipPath="url(#sk-cu)">
+              <g className="sk-shift">
+                <g className="sk-g">
+                  {first.items.map((it, i) => (
+                    <path key={i} className={it.c} d={it.d} />
+                  ))}
+                </g>
+                <image className="sk-logo" href="/brand/logo.svg" width="1" height="1" preserveAspectRatio="xMidYMid meet" transform={first.logo ?? undefined} />
+                <g className="sk-dims">
+                  {labels.map((t, i) => {
+                    const m = first.marks[i];
+                    return (
+                      <text key={t + i} x={m?.[0] ?? 0} y={m?.[1] ?? 0} textAnchor={i === 0 ? "middle" : rtl ? "end" : "start"}>
+                        {t}
+                      </text>
+                    );
+                  })}
+                </g>
+                <g className="sk-spark">
+                  <circle r="30" fill="url(#sk-glow)" />
+                  <circle r="4.5" className="sk-core" />
+                </g>
+              </g>
             </g>
-            <image className="sk-logo" href="/brand/logo.svg" width="1" height="1" preserveAspectRatio="xMidYMid meet" transform={first.logo ?? undefined} />
             {/* The last beat: the drawing turns into the working site. The photo was made from the last frame in FRAME;
                 its address is set by the scene script (never in the first load), and it is mirrored with the drawing. */}
             <g className="sk-real" transform={rtl ? `matrix(-1 0 0 1 ${VIEW.w} 0)` : undefined}>
               <g mask="url(#sk-rm)">
-                <g mask="url(#sk-fm)">
+                {/* Small screens feather its top and foot into the paper; wide screens show it edge to edge. */}
+                <g className="sk-feather" mask="url(#sk-fm)">
                   <image data-href={REAL} x={FRAME.x} y={FRAME.y} width={FRAME.w} height={FRAME.h} preserveAspectRatio="xMidYMid slice" />
                 </g>
               </g>
-              <rect className="sk-scan" x={FRAME.x - 60} y={FRAME.y} width="60" height={FRAME.h} fill="url(#sk-sc)" />
             </g>
-            <g className="sk-dims">
-              {labels.map((t, i) => {
-                const m = first.marks[i];
-                return (
-                  <text key={t + i} x={m?.[0] ?? 0} y={m?.[1] ?? 0} textAnchor={i === 0 ? "middle" : rtl ? "end" : "start"}>
-                    {t}
-                  </text>
-                );
-              })}
-            </g>
-            <g className="sk-spark">
-              <circle r="30" fill="url(#sk-glow)" />
-              <circle r="4.5" className="sk-core" />
+            {/* The beam (scenes.ts sets its reach across the stage and moves it down). */}
+            <g className="sk-beam">
+              <rect className="sk-beam-haze" x="-2000" y="-120" width="5200" height="120" fill="url(#sk-bh)" />
+              <rect className="sk-beam-glow" x="-2000" y="-12" width="5200" height="24" fill="url(#sk-bg)" />
+              <line className="sk-beam-core" x1="-2000" x2="3200" y1="0" y2="0" />
+              <line className="sk-beam-hot" x1="-2000" x2="3200" y1="0" y2="0" />
+              <g className="sk-beam-head">
+                <circle r="34" fill="url(#sk-glow)" />
+                <circle r="5" className="sk-core" />
+              </g>
             </g>
           </svg>
           <p className="sk-model">
@@ -209,15 +236,13 @@ export function SparkHero({ locale, h1, intro, cta }: { locale: Locale; h1: stri
                   ) : null}
                   <Headline text={s.headline} />
                 </Heading>
-                <p className={`sk-sub${i === 0 ? " hero-in" : ""}`} style={i === 0 ? vars({ "--d": "560ms" }) : undefined}>
-                  {s.sub}
-                </p>
+                {s.sub ? <p className="sk-sub">{s.sub}</p> : null}
                 {i === 0 ? (
                   <>
-                    <p className="sk-intro hero-in" style={vars({ "--d": "680ms" })}>
+                    <p className="sk-intro hero-in" style={vars({ "--d": "560ms" })}>
                       {intro}
                     </p>
-                    <div className="sk-ctas hero-in" style={vars({ "--d": "800ms" })}>
+                    <div className="sk-ctas hero-in" style={vars({ "--d": "680ms" })}>
                       <Link href="/request-quote" data-magnetic className={buttonClass("primary", "px-6 text-base")}>
                         <UploadIcon className="h-5 w-5" />
                         {cta.sendBoq}
@@ -231,7 +256,6 @@ export function SparkHero({ locale, h1, intro, cta }: { locale: Locale; h1: stri
                   </>
                 ) : (
                   <>
-                    {s.detail ? <p className="sk-detail">{s.detail}</p> : null}
                     <div className="sk-ctas">
                       {i === last ? (
                         <a href="#capabilities" className={buttonClass("primary", "px-6 text-base")}>

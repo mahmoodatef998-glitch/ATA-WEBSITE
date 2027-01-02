@@ -4,6 +4,7 @@
  *   1 Engineering  the canopy opens out around the set: radiator, engine, alternator, controller
  *   2 Assembly     the panel arrives in parts (door, breakers, busbars, plate) and assembles itself
  *   3 Switchgear   the door swings open, the current reaches the panel, the changeover lever flips, the MDBs light
+ *                  (the set steps out of this close view, so it never sits under the copy)
  *   4 Integration  the camera pulls back: current runs on to the building and its floors light up in turn
  * The camera moves between one key view per scene; small screens frame the subject tighter.
  */
@@ -37,7 +38,7 @@ function keys(w: World): Key[] {
     { t: [L * 0.5, 1.0, 0], yaw: 34, pitch: 17, dist: 12, zoom: 142, small: 1.3 },
     { t: [L * 0.55, 1.0, 0], yaw: 54, pitch: 27, dist: 8.5, zoom: 162, small: 1.3 },
     { t: [P + pw / 2, 1.05, 0.55], yaw: -32, pitch: 13, dist: 9, zoom: 215, small: 1.22 },
-    { t: [P + 1.45, 1.1, 0.25], yaw: -15, pitch: 9, dist: 7, zoom: 200, small: 1.12 },
+    { t: [P + 1.45, 1.1, 0.25], yaw: -6, pitch: 10, dist: 7, zoom: 214, small: 1.05 },
     { t: [(B + bw) / 2, 2.4, -1], yaw: 30, pitch: 23, dist: 34, zoom: 50, small: 1 },
   ];
 }
@@ -85,6 +86,9 @@ function poses(w: World, st: State): Record<string, Pose> {
   const ghostCanopy = c > 0.12;
   const out = 0.9 * c;
   const inside = c < 0.04; // the set's insides show only once the canopy opens
+  // Scene 4 frames the panel close up: the set, at the edge of the view, would sit under the copy, so it steps out
+  // (behind the beam, scenes.ts) and back in on the way to scene 5; its cable still brings the current in.
+  const aside = st.p > 2.5 && st.p < 3.5;
   const pp = st.panel; // 1 = in parts, 0 = assembled
   const early = pp > 0.98; // before the panel's scene it waits as a blueprint
   const away = st.p < 1.15; // and before that it is not drawn at all (scenes 1–2 stay on the set)
@@ -94,11 +98,12 @@ function poses(w: World, st: State): Record<string, Pose> {
   const doorPivot: V3 = [w.at.P, 0, 0.315];
   const leverPivot: V3 = [w.at.P + w.at.pw / 2, 1.12, -0.08];
   const r: Record<string, Pose> = {
-    "cw-f": { t: [0, 0, out], ghost: ghostCanopy },
-    "cw-b": { t: [0, 0, -out], ghost: ghostCanopy },
-    "cw-l": { t: [-out, 0, 0], ghost: ghostCanopy },
-    "cw-r": { t: [out, 0, 0], ghost: ghostCanopy },
-    roof: { t: [0, 1.25 * c, 0], ghost: ghostCanopy },
+    "cw-f": { t: [0, 0, out], ghost: ghostCanopy, hide: aside },
+    "cw-b": { t: [0, 0, -out], ghost: ghostCanopy, hide: aside },
+    "cw-l": { t: [-out, 0, 0], ghost: ghostCanopy, hide: aside },
+    "cw-r": { t: [out, 0, 0], ghost: ghostCanopy, hide: aside },
+    roof: { t: [0, 1.25 * c, 0], ghost: ghostCanopy, hide: aside },
+    base: { hide: aside },
     rad: { hide: inside },
     eng: { hide: inside },
     alt: { hide: inside, hot: hotGen },
